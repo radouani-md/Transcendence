@@ -397,7 +397,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
-  Listing: 'Listing'
+  Listing: 'Listing',
+  ProductBuyer: 'ProductBuyer'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -413,7 +414,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "listing"
+    modelProps: "listing" | "productBuyer"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -491,6 +492,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProductBuyer: {
+      payload: Prisma.$ProductBuyerPayload<ExtArgs>
+      fields: Prisma.ProductBuyerFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductBuyerFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductBuyerFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload>
+        }
+        findFirst: {
+          args: Prisma.ProductBuyerFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductBuyerFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload>
+        }
+        findMany: {
+          args: Prisma.ProductBuyerFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload>[]
+        }
+        create: {
+          args: Prisma.ProductBuyerCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload>
+        }
+        createMany: {
+          args: Prisma.ProductBuyerCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProductBuyerCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload>[]
+        }
+        delete: {
+          args: Prisma.ProductBuyerDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload>
+        }
+        update: {
+          args: Prisma.ProductBuyerUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductBuyerDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductBuyerUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductBuyerUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProductBuyerUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductBuyerPayload>
+        }
+        aggregate: {
+          args: Prisma.ProductBuyerAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductBuyer>
+        }
+        groupBy: {
+          args: Prisma.ProductBuyerGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductBuyerGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductBuyerCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductBuyerCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -542,6 +617,16 @@ export const ListingScalarFieldEnum = {
 } as const
 
 export type ListingScalarFieldEnum = (typeof ListingScalarFieldEnum)[keyof typeof ListingScalarFieldEnum]
+
+
+export const ProductBuyerScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  buyerId: 'buyerId',
+  createdAt: 'createdAt'
+} as const
+
+export type ProductBuyerScalarFieldEnum = (typeof ProductBuyerScalarFieldEnum)[keyof typeof ProductBuyerScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -801,6 +886,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   listing?: Prisma.ListingOmit
+  productBuyer?: Prisma.ProductBuyerOmit
 }
 
 /* Types for Logging */

@@ -248,6 +248,7 @@ export type ListingWhereInput = {
   status?: Prisma.EnumListingStatusFilter<"Listing"> | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
+  buyers?: Prisma.ProductBuyerListRelationFilter
 }
 
 export type ListingOrderByWithRelationInput = {
@@ -259,6 +260,7 @@ export type ListingOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  buyers?: Prisma.ProductBuyerOrderByRelationAggregateInput
 }
 
 export type ListingWhereUniqueInput = Prisma.AtLeast<{
@@ -273,6 +275,7 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumListingStatusFilter<"Listing"> | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
+  buyers?: Prisma.ProductBuyerListRelationFilter
 }, "id">
 
 export type ListingOrderByWithAggregationInput = {
@@ -313,6 +316,7 @@ export type ListingCreateInput = {
   status?: $Enums.ListingStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  buyers?: Prisma.ProductBuyerCreateNestedManyWithoutProductInput
 }
 
 export type ListingUncheckedCreateInput = {
@@ -324,6 +328,7 @@ export type ListingUncheckedCreateInput = {
   status?: $Enums.ListingStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  buyers?: Prisma.ProductBuyerUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ListingUpdateInput = {
@@ -334,6 +339,7 @@ export type ListingUpdateInput = {
   status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  buyers?: Prisma.ProductBuyerUpdateManyWithoutProductNestedInput
 }
 
 export type ListingUncheckedUpdateInput = {
@@ -345,6 +351,7 @@ export type ListingUncheckedUpdateInput = {
   status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  buyers?: Prisma.ProductBuyerUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ListingCreateManyInput = {
@@ -424,6 +431,11 @@ export type ListingSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
 }
 
+export type ListingScalarRelationFilter = {
+  is?: Prisma.ListingWhereInput
+  isNot?: Prisma.ListingWhereInput
+}
+
 export type IntFieldUpdateOperationsInput = {
   set?: number
   increment?: number
@@ -452,6 +464,107 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type ListingCreateNestedOneWithoutBuyersInput = {
+  create?: Prisma.XOR<Prisma.ListingCreateWithoutBuyersInput, Prisma.ListingUncheckedCreateWithoutBuyersInput>
+  connectOrCreate?: Prisma.ListingCreateOrConnectWithoutBuyersInput
+  connect?: Prisma.ListingWhereUniqueInput
+}
+
+export type ListingUpdateOneRequiredWithoutBuyersNestedInput = {
+  create?: Prisma.XOR<Prisma.ListingCreateWithoutBuyersInput, Prisma.ListingUncheckedCreateWithoutBuyersInput>
+  connectOrCreate?: Prisma.ListingCreateOrConnectWithoutBuyersInput
+  upsert?: Prisma.ListingUpsertWithoutBuyersInput
+  connect?: Prisma.ListingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ListingUpdateToOneWithWhereWithoutBuyersInput, Prisma.ListingUpdateWithoutBuyersInput>, Prisma.ListingUncheckedUpdateWithoutBuyersInput>
+}
+
+export type ListingCreateWithoutBuyersInput = {
+  sellerId: number
+  title: string
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  imageUrl: string
+  status?: $Enums.ListingStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ListingUncheckedCreateWithoutBuyersInput = {
+  id?: number
+  sellerId: number
+  title: string
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  imageUrl: string
+  status?: $Enums.ListingStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ListingCreateOrConnectWithoutBuyersInput = {
+  where: Prisma.ListingWhereUniqueInput
+  create: Prisma.XOR<Prisma.ListingCreateWithoutBuyersInput, Prisma.ListingUncheckedCreateWithoutBuyersInput>
+}
+
+export type ListingUpsertWithoutBuyersInput = {
+  update: Prisma.XOR<Prisma.ListingUpdateWithoutBuyersInput, Prisma.ListingUncheckedUpdateWithoutBuyersInput>
+  create: Prisma.XOR<Prisma.ListingCreateWithoutBuyersInput, Prisma.ListingUncheckedCreateWithoutBuyersInput>
+  where?: Prisma.ListingWhereInput
+}
+
+export type ListingUpdateToOneWithWhereWithoutBuyersInput = {
+  where?: Prisma.ListingWhereInput
+  data: Prisma.XOR<Prisma.ListingUpdateWithoutBuyersInput, Prisma.ListingUncheckedUpdateWithoutBuyersInput>
+}
+
+export type ListingUpdateWithoutBuyersInput = {
+  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ListingUncheckedUpdateWithoutBuyersInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type ListingCountOutputType
+ */
+
+export type ListingCountOutputType = {
+  buyers: number
+}
+
+export type ListingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  buyers?: boolean | ListingCountOutputTypeCountBuyersArgs
+}
+
+/**
+ * ListingCountOutputType without action
+ */
+export type ListingCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ListingCountOutputType
+   */
+  select?: Prisma.ListingCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ListingCountOutputType without action
+ */
+export type ListingCountOutputTypeCountBuyersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductBuyerWhereInput
+}
 
 
 export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -463,6 +576,8 @@ export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  buyers?: boolean | Prisma.Listing$buyersArgs<ExtArgs>
+  _count?: boolean | Prisma.ListingCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["listing"]>
 
 export type ListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -499,10 +614,18 @@ export type ListingSelectScalar = {
 }
 
 export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sellerId" | "title" | "price" | "imageUrl" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["listing"]>
+export type ListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  buyers?: boolean | Prisma.Listing$buyersArgs<ExtArgs>
+  _count?: boolean | Prisma.ListingCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type ListingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type ListingIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Listing"
-  objects: {}
+  objects: {
+    buyers: Prisma.$ProductBuyerPayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     sellerId: number
@@ -906,6 +1029,7 @@ readonly fields: ListingFieldRefs;
  */
 export interface Prisma__ListingClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  buyers<T extends Prisma.Listing$buyersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Listing$buyersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductBuyerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -960,6 +1084,10 @@ export type ListingFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
+  /**
    * Filter, which Listing to fetch.
    */
   where: Prisma.ListingWhereUniqueInput
@@ -978,6 +1106,10 @@ export type ListingFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extension
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
+  /**
    * Filter, which Listing to fetch.
    */
   where: Prisma.ListingWhereUniqueInput
@@ -995,6 +1127,10 @@ export type ListingFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the Listing
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
   /**
    * Filter, which Listing to fetch.
    */
@@ -1044,6 +1180,10 @@ export type ListingFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
+  /**
    * Filter, which Listing to fetch.
    */
   where?: Prisma.ListingWhereInput
@@ -1091,6 +1231,10 @@ export type ListingFindManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the Listing
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
   /**
    * Filter, which Listings to fetch.
    */
@@ -1140,6 +1284,10 @@ export type ListingCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
+  /**
    * The data needed to create a Listing.
    */
   data: Prisma.XOR<Prisma.ListingCreateInput, Prisma.ListingUncheckedCreateInput>
@@ -1187,6 +1335,10 @@ export type ListingUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Omit specific fields from the Listing
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
   /**
    * The data needed to update a Listing.
    */
@@ -1254,6 +1406,10 @@ export type ListingUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
+  /**
    * The filter to search for the Listing to update in case it exists.
    */
   where: Prisma.ListingWhereUniqueInput
@@ -1280,6 +1436,10 @@ export type ListingDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
+  /**
    * Filter which Listing to delete.
    */
   where: Prisma.ListingWhereUniqueInput
@@ -1300,6 +1460,30 @@ export type ListingDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * Listing.buyers
+ */
+export type Listing$buyersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductBuyer
+   */
+  select?: Prisma.ProductBuyerSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductBuyer
+   */
+  omit?: Prisma.ProductBuyerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductBuyerInclude<ExtArgs> | null
+  where?: Prisma.ProductBuyerWhereInput
+  orderBy?: Prisma.ProductBuyerOrderByWithRelationInput | Prisma.ProductBuyerOrderByWithRelationInput[]
+  cursor?: Prisma.ProductBuyerWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductBuyerScalarFieldEnum | Prisma.ProductBuyerScalarFieldEnum[]
+}
+
+/**
  * Listing without action
  */
 export type ListingDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1311,4 +1495,8 @@ export type ListingDefaultArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Listing
    */
   omit?: Prisma.ListingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ListingInclude<ExtArgs> | null
 }
