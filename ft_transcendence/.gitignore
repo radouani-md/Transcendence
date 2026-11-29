@@ -1,2 +1,9 @@
 # Uploaded images and videos from social-service
 ft_transcendence/services/social-service/images/
+
+# TypeScript generated files
+*.tsbuildinfo
+
+# Uploaded files
+**/marketplace-upload/
+**/social-service/upload/
