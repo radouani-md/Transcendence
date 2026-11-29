@@ -1,17 +1,17 @@
-import ClubCard from "../components/PostCard";
+import Navbar from "../components/components-auth/Navbar";
+import HeroSection from "../components/components-auth/HeroSection"
+import FeaturedMatches from "../components/components-auth/FeaturedMatches";
+import StandingsPreview from "../components/components-auth/StandingsPreview";
+import Footer from "../components/components-auth/Footer";
 
-export default function Home1() {
-    return (
-        <div>
-            <h2></h2>
-            <p></p>
-
-            <button>
-                Liked ❤️
-            </button>
-        </div>
-    );
-}    
-
-
-     
+export default function Home() {
+  return (
+    <main>
+      <Navbar />
+      <HeroSection />
+      <FeaturedMatches />
+      <StandingsPreview />
+      <Footer />
+    </main>
+  );
+}
