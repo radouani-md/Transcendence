@@ -172,7 +172,7 @@ services:
         condition: service_healthy
 
   frontend:
-    command: npm run dev
+    command: npm run dev -- --hostname 0.0.0.0
 
     build:
       context: ./frontend
@@ -181,7 +181,7 @@ services:
     restart: unless-stopped
 
     ports:
-      - "127.0.0.1:3000:3000"
+      - "3000:3000"
 
     volumes:
       - ./frontend:/app
