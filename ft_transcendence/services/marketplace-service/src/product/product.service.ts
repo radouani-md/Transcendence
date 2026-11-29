@@ -1,6 +1,6 @@
-import { ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { ProductDto } from "./dtos/product.dto.js";
+import { ProductDto, UpdateProductDto } from "./dtos/product.dto.js";
 import { fileTypeFromFile } from 'file-type';
 import { unlink } from "node:fs/promises";
 import { join } from 'node:path';
@@ -77,6 +77,70 @@ export class ProductService {
         return ({ product, hasMoreProduct, nextCursor });
     }
 
+
+
+    public async updateProduct(updatePostDto: UpdateProductDto, productId: number, userId: number, file?: Express.Multer.File) {
+        const { title, price } = updatePostDto;
+        const allowedMimeTypes = [
+            'image/png',
+            'image/jpeg',
+            'image/webp',
+        ];
+        let fileBinary;
+        if (file) {
+            try {
+                fileBinary = await fileTypeFromFile(file.path);
+
+                if (!fileBinary || !allowedMimeTypes.includes(fileBinary.mime)) {
+                    throw new UnsupportedMediaTypeException('Unknown file type');
+                }
+            }
+            catch (error) {
+                try {
+                    await unlink(file.path);
+                } catch (deleteError) {
+                    console.error('Failed to delete file:', deleteError);
+                }
+            }
+        }
+        const product = await this.prisma.listing.findUnique({
+            where: { id: productId },
+        })
+
+        if (!product)
+            throw new NotFoundException("The product deosn't exist");
+
+        if (product?.sellerId !== userId)
+            throw new ForbiddenException('you cannot delete product of someone else');
+
+        if (title === undefined && price === undefined && !file)
+            throw new BadRequestException('Try to Update atleast one element');
+
+        const oldMedia = product.imageUrl;
+
+        const updatedProduct = await this.prisma.listing.update({
+            where: {
+                id: productId,
+            },
+            data: {
+                ...(title !== undefined && { title }),
+                ...(price !== undefined && { price }),
+                ...(file && { imageUrl: file.path }),
+            },
+
+        })
+        if (file && oldMedia) {
+            try {
+                const imagePath = join(process.cwd(), `./${oldMedia}`)
+                unlinkSync(imagePath);
+            } catch {
+                throw new BadRequestException('<Custom>: The file is already removed from server')
+            }
+        }
+
+        return ({ updatedProduct });
+    }
+
     public async deleteProduct(productId: number, userId: number) {
 
         const product = await this.prisma.listing.findUnique({
@@ -103,6 +167,35 @@ export class ProductService {
         }
 
         return ({ message: "The product deleted successfully" })
+    }
+
+    async buyProduct(productId: number, buyerId: number) {
+        const product = await this.prisma.listing.findUnique({
+            where: { id: productId },
+        });
+
+        if (!product) {
+            throw new NotFoundException('Product not found');
+        }
+
+        if (product.sellerId === buyerId) {
+            throw new BadRequestException('You cannot buy your own product');
+        }
+
+        const productBuy = this.prisma.productBuyer.upsert({
+            where: {
+                productId_buyerId: {
+                    productId,
+                    buyerId,
+                },
+            },
+            update: {},
+            create: {
+                productId,
+                buyerId,
+            },
+        });
+        return ({ productBuy });
     }
 
 

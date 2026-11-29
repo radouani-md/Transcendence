@@ -1,6 +1,7 @@
 'use client'
 
 import ProductCard from "@/components/ProductCard";
+import ProductCardEdit from "@/components/ProductCardEdit";
 import { getProduct, postProduct } from "@/lib/api/marketplace";
 import { ProductResponse } from "@/types/product";
 import { Product } from "@/types/product";
@@ -13,7 +14,8 @@ import { toast } from "react-toastify";
 
 export default function Marcketplace() {
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk1NzA4OTU2LCJleHAiOjE3OTU3OTUzNTZ9.o6Givryyc73HApTVphk2iIP6SOVWl0F9JmrsV-t1ZWk" // club;
+    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk1Nzk4MjQ2LCJleHAiOjE3OTU4ODQ2NDZ9.5oY5frPdDAfaGEVbipdMLnODDX1z67yumG2o57MXExA" // club;
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk1ODczNDAxLCJleHAiOjE3OTU5NTk4MDF9.vRPYLTvpJV5BH_jK51jp2i0itWdvOxY2EPpsjDztp2U" // fan;
     const [media, setMedia] = useState<File | null>(null);
     const [products, setProduct] = useState<Product[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
@@ -23,8 +25,10 @@ export default function Marcketplace() {
     const [price, setPrice] = useState('')
     const loadingRef = useRef(false);
     const observerRef = useRef<HTMLDivElement | null>(null);
+    const [activeTab, setActiveTab] = useState<"all" | "mine">("all");
 
-    let activeTab: string = "all";
+
+    // let activeTab: string = "all";
 
 
     async function loadMorePosts() {
@@ -132,6 +136,13 @@ export default function Marcketplace() {
 
     }
 
+    const visibleProduct = products.filter((product) => {
+        if (activeTab === 'all')
+            return (true);
+        return (product.sellerId === 2);
+    })
+
+
     return (
         <div className="flex flex-col gap-6 p-4 lg:p-6">
             <input
@@ -170,7 +181,7 @@ export default function Marcketplace() {
                     <button
                         type="button"
                         onClick={() => document.getElementById('photo-upload')?.click()}
-                        className={`flex items-center justify-center gap-2 bg-[#0055FF] ${media?.type.startsWith('image') ? "border-2 bg-[#eaedf2] border-amber-50" : "border-2 bg-[#000000] border-amber-50"} text-white px-2 sm:px-3 h-10 rounded-lg font-medium text-sm lg:text-base cursor-pointer hover:bg-[#0044CC] transition-colors duration-200 shrink-0`}
+                        className={`flex items-center justify-center gap-2 bg-[#0055FF] ${media?.type.startsWith('image') ? "border-2 bg-[#0055ff88] border-amber-50" : "border-2 bg-[#000000] border-amber-50"} text-white px-2 sm:px-3 h-10 rounded-lg font-medium text-sm lg:text-base cursor-pointer hover:bg-[#0044CC] transition-colors duration-200 shrink-0`}
                     >
                         <span className="">Upload Product</span>
                     </button>
@@ -224,34 +235,43 @@ export default function Marcketplace() {
                     </button>
                 </div>
             </section>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 mb-4">
+                <div>
+                    <h2 className="text-sm font-semibold text-[#111111]">
+                        Marketplace
+                    </h2>
+                    <p className="text-xs text-gray-500">
+                        Browse and manage products
+                    </p>
+                </div>
 
-            <div className=" gap-2 mb-6 bg-white p-2 rounded-xl w-[20%] border border-[#E5E7EB]">
-                <button
-                    // onClick={() => setActiveTab("all")}
-                    className={`w-[30%] p-1 rounded-lg ${activeTab === "all"
-                            ? "bg-[#0055FF] text-white"
-                            : "bg-[#F3F4F6] text-[#111111]"
-                        }`}
-                >
-                    All Products
-                </button>
-
-                <button
-                    // onClick={() => setActiveTab("mine")}
-                    className={`w-[30%] p-1 rounded-lg ${activeTab === "mine"
-                            ? "bg-[#0055FF] text-white"
-                            : "bg-[#F3F4F6] text-[#111111]"
-                        }`}
-                >
-                    My Products
-                </button>
+                <div className="flex gap-1 rounded-lg  bg-[#F3F4F6] p-1">
+                    {(["all", "mine"] as const).map((tab) => (
+                        <button
+                            key={tab}
+                            onClick={() => setActiveTab(tab)}
+                            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors border border-transparent cursor-pointer ${activeTab === tab
+                                ? "bg-[#0055FF] text-white"
+                                : "text-gray-600 hover:bg-white hover:border hover:border-[#632106]"
+                                }`}
+                        >
+                            {tab === "all" ? "All Products" : "My Products"}
+                        </button>
+                    ))}
+                </div>
             </div>
 
             <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
 
-                {products.map((product) => (
+                {/* {products.map((product) => (
                     <ProductCard key={product.id} product={product} />
-                ))}
+                ))}  */}
+                {visibleProduct.map((product) =>
+                    activeTab === 'all'?(
+                        <ProductCard key={product.id} product={product} />
+                    ) : (
+                        <ProductCardEdit key={product.id} product={product} />
+                ))} 
 
             </section>
 
