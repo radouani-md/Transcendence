@@ -19,8 +19,7 @@ import { error } from "console";
 
 
 export default function HomePage() {
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk1Nzk4MjQ2LCJleHAiOjE3OTU4ODQ2NDZ9.5oY5frPdDAfaGEVbipdMLnODDX1z67yumG2o57MXExA" // club;
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk1ODczNDAxLCJleHAiOjE3OTU5NTk4MDF9.vRPYLTvpJV5BH_jK51jp2i0itWdvOxY2EPpsjDztp2U" //fan;
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2MjA1NTA5LCJleHAiOjE3OTYyOTE5MDl9.1gKVg3HO31YjMgqDN4NAvIlDjxkokDaKiZgJWj8B5EQ";
     const [posts, setPosts] = useState<Post[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
     const [hasMorePosts, setHasMorePosts] = useState(true);

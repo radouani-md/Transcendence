@@ -16,7 +16,7 @@ type ProductCardProps = {
 const ProductCard = ({ product }: ProductCardProps) => {
 
     const [isBought, setIsBought] = useState(false);
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk1ODczNDAxLCJleHAiOjE3OTU5NTk4MDF9.vRPYLTvpJV5BH_jK51jp2i0itWdvOxY2EPpsjDztp2U" // club;
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2MjA1NTA5LCJleHAiOjE3OTYyOTE5MDl9.1gKVg3HO31YjMgqDN4NAvIlDjxkokDaKiZgJWj8B5EQ";
 
     async function handelBuying()
     {
