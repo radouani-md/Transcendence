@@ -1,6 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module.js';
+import { PrismaService } from './prisma/prisma.service.js';
+import { seedAdmin } from './admin/seed-admin.js';
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
@@ -11,6 +13,10 @@ async function bootstrap() {
             transform: true
         })
     );
+
+    const prisma = app.get(PrismaService);
+    await seedAdmin(prisma);
+
 
     await app.listen(process.env.PORT ?? 3000);
 }
