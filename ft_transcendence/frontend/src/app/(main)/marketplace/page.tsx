@@ -43,7 +43,7 @@ export default function Marcketplace() {
         setIsLoadingMore(true);
         try {
             const data = await getProduct(token, nextCursor);
-            setProduct((prev) => [...prev, ...data.product]);
+            setProduct((prev) => [...prev, ...data.newProduct]);
             setNextCursor(data.nextCursor);
             setHasMorePosts(data.hasMoreProduct);
         }
@@ -68,7 +68,7 @@ export default function Marcketplace() {
             try {
                 const data: ProductResponse = await getProduct(token);
                 if (cancelled) return;
-                setProduct(data.product);
+                setProduct(data.newProduct);
                 setNextCursor(data.nextCursor);
                 setHasMorePosts(data.hasMoreProduct);
 
