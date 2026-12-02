@@ -61,6 +61,12 @@ export class ProductService {
             take: limit + 1,
 
             orderBy: { id: 'desc' },
+            include: {
+                buyers: {
+                    where: { buyerId: userId },
+                    select: { buyerId: true },
+                },
+            },
         })
 
         // if (!posts.at(0))
@@ -74,7 +80,11 @@ export class ProductService {
         const nextCursor = hasMoreProduct ?
             product[limit - 1].id
             : null
-        return ({ product, hasMoreProduct, nextCursor });
+        const newProduct = product.map((item) => ({
+            ...item,
+            isBought: item.buyers.length > 0,
+        }));
+        return ({ newProduct, hasMoreProduct, nextCursor });
     }
 
 
@@ -182,7 +192,7 @@ export class ProductService {
             throw new BadRequestException('You cannot buy your own product');
         }
 
-        const productBuy = this.prisma.productBuyer.upsert({
+        const productBuy = await this.prisma.productBuyer.upsert({
             where: {
                 productId_buyerId: {
                     productId,

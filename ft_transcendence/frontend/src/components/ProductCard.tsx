@@ -15,13 +15,14 @@ type ProductCardProps = {
 
 const ProductCard = ({ product }: ProductCardProps) => {
 
-    const [isBought, setIsBought] = useState(false);
+    const [isBought, setIsBought] = useState(product.isBought);
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2MjA1NTA5LCJleHAiOjE3OTYyOTE5MDl9.1gKVg3HO31YjMgqDN4NAvIlDjxkokDaKiZgJWj8B5EQ";
-
+    console.log(isBought);
     async function handelBuying()
     {
         if (!token)
             return ;
+        //if () mo9aranat user m3a his product ERROR: The seller can't buy his product
         try {
             await postBuyingProducts(token, product.id);
             setIsBought(true);
@@ -72,7 +73,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
                         {product.price} MAD
                     </p>
                     <button
-                        className={`bg-[#FF4D00]  text-white text-sm h-8 w-14 px-2 py-1 rounded-lg font-medium cursor-pointer hover:bg-[#E64500] ${isBought? "bg-white text-black hover:bg-[#00000075]": ""} transition-colors duration-200`}
+                        className={` text-sm h-8 px-2 py-1 rounded-lg font-medium cursor-pointer  ${isBought? "bg-[#0055FF] text-white hover:bg-[#0055ffe0]": "hover:bg-[#E64500] bg-[#FF4D00]  text-white"} transition-colors duration-200`}
                         onClick={() => {
                             isBought ?
                             redirecting()
@@ -80,7 +81,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
                             handelBuying()
                         }}
                     >
-                        Buy
+                        {isBought? "Message":"Buy"}
                     </button>
                 </div>
             </div>
