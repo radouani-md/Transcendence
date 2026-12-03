@@ -2,7 +2,6 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUserDto, UpdateUserDto } from './dto/admin.dto.js';
 import * as bcrypt from 'bcryptjs'
-import { awaitAll } from '../../node_modules_backup/effect/src/Fiber.js';
 
 
 @Injectable()
