@@ -1,0 +1,116 @@
+import { BadRequestException, UnauthorizedException, Injectable, NotFoundException, } from '@nestjs/common';
+import { RegisterDto } from './dto/register.dto.js';
+import { LoginDto } from './dto/login.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import * as bcrypt from 'bcryptjs';
+import { JwtService } from '@nestjs/jwt';
+import { JWTPayloadType, AccessTokenType } from '../utils/type.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
+
+@Injectable()
+export class UserService {
+
+    constructor (
+            private readonly prisma : PrismaService,
+            private readonly jwtService: JwtService,
+        ){}
+
+    public async register(registerDto: RegisterDto): Promise<AccessTokenType> {
+        const { email, password, username } = registerDto;
+
+        const userFromDB = await this.prisma.user.findUnique({
+            where: { email },
+        });
+
+        if (userFromDB)
+            throw new BadRequestException("user already exist");
+
+        const hashedPassword = await this.hashPassword(password);
+
+        const newUser = await this.prisma.user.create({
+            data: {
+                email,
+                username,
+                password: hashedPassword,
+            },
+        });
+
+        const payload: JWTPayloadType = {
+            id: newUser.id,
+            userType: newUser.userType,
+        };
+        const accessToken = await this.genretJWT(payload);
+
+        return { accessToken };
+    }
+
+    public async getCurentUser(id : number) {
+        
+        const user = await this.prisma.user.findUnique({where: { id } });
+        if (!user)
+            throw new NotFoundException("user not found");
+        return user;
+    }
+
+
+    public async Login(loginDto : LoginDto) : Promise<AccessTokenType> { 
+        const { email, password} = loginDto;
+
+        const user = await this.prisma.user.findUnique({where:{email}});
+        if (!user)
+            throw new UnauthorizedException("Invalid email or password");
+
+        const isPasswordMatch = await bcrypt.compare(password, user.password);
+        if (!isPasswordMatch)
+            throw new UnauthorizedException("Invalid email or password");
+        
+        const payload: JWTPayloadType =  { id: user.id, userType: user.userType};
+        const accessToken = await  this.genretJWT(payload);
+
+        return {accessToken};
+    }
+
+    
+
+    
+
+
+public async update(id: number, updateUserDto: UpdateUserDto) {
+  const { password, username } = updateUserDto;
+
+  const user = await this.prisma.user.findUnique({ where: { id },});
+
+  if (!user) {
+    throw new NotFoundException('User not found');
+  }
+
+  const updatedUser = await this.prisma.user.update({
+    where: { id },
+    data: {
+      ...(username !== undefined && { username }),
+      ...(password !== undefined && { password: await this.hashPassword(password),}),
+    },
+    select: {
+      id: true,
+      username: true,
+      email: true,
+      userType: true,
+    },
+  });
+
+  return updatedUser;
+}
+
+
+    private genretJWT(payload: JWTPayloadType) : Promise<string> {
+        return this.jwtService.signAsync(payload);
+    }
+
+    private async hashPassword(password: string) {
+        const salt = await bcrypt.genSalt(10);
+        return bcrypt.hash(password, salt);
+    }
+    public getAll(){
+        return "ok";
+    }
+}

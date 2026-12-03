@@ -2,17 +2,39 @@
 "use client";
 import Image from "next/image";
 import { Share2, Grid3X3, Bookmark ,Heart, MessageCircle, Bell} from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ImagePost from "@/components/components-profile/ImagePost";
 import ImageAvatar from "@/components/components-profile/ImageAvatar";
 import ImageCover from "@/components/components-profile/ImageCover";
 import InfoUser from "@/components/components-profile/InfoUser";
+import {getMyProfile} from "@/lib/api/profile";
+import type { Profile } from "@/lib/api/profile";
 
 export default function ProfilePage() {
 
   const [activeTab, setActiveTab] = useState("posts");
   const [userTab, setuserTab] = useState(true);
+  const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+
+  useEffect(() => {
+    // const token = sessionStorage.getItem("access_token");
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidXNlclR5cGUiOiJVU0VSIiwiaWF0IjoxNzk2MzIyODIzLCJleHAiOjE3OTY0MDkyMjN9.A2tMWTPttLmvoFVLsRRurteLKqts9_D3du4NGB15cjw";
+    if (!token)
+      return;
+    const loadProfile = async () => {
+      try {
+        const data = await getMyProfile(token);
+        setProfile(data);
+      } catch(error){
+        console.error("Failed to load profile:", error);
+      }
+    };
+    loadProfile();
+  }, []);
   
+  console.log("Profile data:", profile);
+
   const photos = [
     { id:1, src: "/images/posts1.png", alt: "Football photo 1"},
     { id:2, src: "/images/posts2.png", alt: "Football photo 2"},
@@ -26,7 +48,7 @@ export default function ProfilePage() {
     { id:10, src: "/images/posts4.png", alt: "Football photo 4"},
   ];
 
-  const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+
 
   return (
     <main className="min-h-screen bg-[#ebebeb] p-4">
@@ -45,7 +67,12 @@ export default function ProfilePage() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6">
 
           {/* User information */}
-          < InfoUser />
+          {/* < InfoUser /> */}
+          <div className=" h-full w-[350px]">
+            <h1 className="text-2xl font-bold">{profile?.username}</h1>
+            <p className="text-xl font-medium text-[#6B7280]">@ylagzoul</p>
+            <p className="mt-2">Football fan who loves watching matches. ljkgs ag ...</p>
+          </div>
 
           {/* Profile actions */}
           <div className="ml-auto self-end md:self-start flex items-center gap-2 font-medium">

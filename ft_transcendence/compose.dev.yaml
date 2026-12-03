@@ -38,45 +38,81 @@ services:
       - ./infrastructure/nginx/ssl:/etc/nginx/ssl:ro
     depends_on:
       - frontend
-      - auth-service
+      - auth-service-youssef
       - social-service
     networks:
       - app
 
-  auth-service:
-    command: sh -c "npx prisma generate && npm run start:dev -- --no-shell"
-    build:
-      context: ./services/auth-service
+  # auth-service:
+  #   command: sh -c "npx prisma generate && npm run start:dev -- --no-shell"
+  #   build:
+  #     context: ./services/auth-service
 
-    container_name: touchline-auth
+  #   container_name: touchline-auth
 
-    env_file:
-      - .env
+  #   env_file:
+  #     - .env
 
-    environment:
-      DATABASE_URL: ${AUTH_DATABASE_URL}
-      JWT_SECRET: ${JWT_SECRET}
-      ADMIN_EMAIL: ${ADMIN_EMAIL}
-      ADMIN_USERNAME: ${ADMIN_USERNAME}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      PORT: "3000"
+  #   environment:
+  #     DATABASE_URL: ${AUTH_DATABASE_URL}
+  #     JWT_SECRET: ${JWT_SECRET}
+  #     ADMIN_EMAIL: ${ADMIN_EMAIL}
+  #     ADMIN_USERNAME: ${ADMIN_USERNAME}
+  #     ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+  #     PORT: "3000"
 
-    restart: unless-stopped
+  #   restart: unless-stopped
 
-    ports:
-      - "127.0.0.1:3001:3000"
+  #   ports:
+  #     - "127.0.0.1:3001:3000"
 
-    volumes:
-      - ./services/auth-service:/app
-      - /app/node_modules
+  #   volumes:
+  #     - ./services/auth-service:/app
+  #     - /app/node_modules
 
-    networks:
-      - database
-      - app
+  #   networks:
+  #     - database
+  #     - app
 
-    depends_on:
-      postgres:
-        condition: service_healthy
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+
+  auth-service-youssef:
+      command: sh -c "npx prisma generate && npm run start:dev -- --no-shell"
+      build:
+        context: ./services/auth-service-youssef
+
+      container_name: touchline-auth
+
+      env_file:
+        - .env
+
+      environment:
+        DATABASE_URL: ${AUTH_DATABASE_URL}
+        JWT_SECRET: ${JWT_SECRET}
+        ADMIN_EMAIL: ${ADMIN_EMAIL}
+        ADMIN_USERNAME: ${ADMIN_USERNAME}
+        ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+        PORT: "3000"
+
+      restart: unless-stopped
+
+      ports:
+        - "127.0.0.1:3001:3000"
+
+      volumes:
+        - ./services/auth-service-youssef:/app
+        - /app/node_modules
+
+      networks:
+        - database
+        - app
+
+      depends_on:
+        postgres:
+          condition: service_healthy
+
 
   social-service:
     command: sh -c "npx prisma generate && npm run start:dev -- --no-shell"
@@ -157,7 +193,7 @@ services:
       DATABASE_URL: ${SOCIAL_DATABASE_URL}
       JWT_SECRET: ${JWT_SECRET}
       PORT: "3000"
-      AUTH_SERVICE_URL: http://auth-service:3000
+      AUTH_SERVICE_URL: http://auth-service-youssef:3000
 
     ports:
       - "127.0.0.1:3003:3000"
@@ -192,7 +228,7 @@ services:
       - frontend_next:/app/.next
 
     environment:
-      AUTH_SERVICE_URL: http://auth-service:3000
+      AUTH_SERVICE_URL: http://auth-service-youssef:3000
       SOCIAL_SERVICE_URL: http://social-service:3000
 
     networks:
