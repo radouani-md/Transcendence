@@ -19,7 +19,9 @@ import { error } from "console";
 
 
 export default function HomePage() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2MjA1NTA5LCJleHAiOjE3OTYyOTE5MDl9.1gKVg3HO31YjMgqDN4NAvIlDjxkokDaKiZgJWj8B5EQ";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI";
+    const role = "ADMIN";
+    const role2 = "FAN"
     const [posts, setPosts] = useState<Post[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
     const [hasMorePosts, setHasMorePosts] = useState(true);
@@ -168,54 +170,56 @@ export default function HomePage() {
                 }}
             />
             <section className="lg:col-span-2 flex flex-col gap-6">
-                <div className="flex flex-col gap-6 bg-white rounded-xl border border-[#E5E7EB] p-4">
+                {(role !== "ADMIN" && role2 !== "FAN") && (
 
-                    <div className="flex items-center gap-3">
-                        <ProfilePicture path="" size="size-12" />
-                        <input
-                            type="text"
-                            value={text}
-                            placeholder="What's on your mind ?"
-                            maxLength={255} //add this
-                            onChange={(e) => setText(e.target.value)}
-                            className={`flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none ${text.length > 250 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
-                        />
-                    </div>
+                    <div className="flex flex-col gap-6 bg-white rounded-xl border border-[#E5E7EB] p-4">
 
-                    <div className="border-t border-[#E5E7EB]" />
+                        <div className="flex items-center gap-3">
+                            <ProfilePicture path="" size="size-12" />
+                            <input
+                                type="text"
+                                value={text}
+                                placeholder="What's on your mind ?"
+                                maxLength={255} //add this
+                                onChange={(e) => setText(e.target.value)}
+                                className={`flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none ${text.length > 250 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
+                            />
+                        </div>
 
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <div className="border-t border-[#E5E7EB]" />
+
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => document.getElementById('photo-upload')?.click()}
+                                    className={`flex items-center gap-2 px-2 sm:px-3 py-2 font-medium ${media?.type.startsWith('image') ? "border bg-[#d0d9eb]" : ""} rounded-lg bg-[#F3F4F6] text-[#0055FF] cursor-pointer hover:bg-[#d0d9eb] transition-colors duration-200`}
+                                >
+                                    <ImageIcon className="w-5 h-5 text-[#0055FF]" />
+                                    <span>Photo</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => document.getElementById('video-upload')?.click()}
+                                    className={`flex items-center gap-2 bg-[#F3F4F6] text-[#FF4D00] px-2 sm:px-3 py-2 ${media?.type.startsWith('video') ? "border bg-[#d0d9eb]" : ""} rounded-lg cursor-pointer hover:bg-[#d0d9eb] transition-colors duration-200`}
+                                >
+                                    <Video className="w-5 h-5 text-[#FF4D00]" />
+                                    Video
+                                </button>
+                            </div>
+
                             <button
+                                onClick={postPostsHandler}
                                 type="button"
-                                onClick={() => document.getElementById('photo-upload')?.click()}
-                                className={`flex items-center gap-2 px-2 sm:px-3 py-2 font-medium ${media?.type.startsWith('image') ? "border bg-[#d0d9eb]" : ""} rounded-lg bg-[#F3F4F6] text-[#0055FF] cursor-pointer hover:bg-[#d0d9eb] transition-colors duration-200`}
+                                className="bg-[#0055FF] px-3 sm:px-5 py-2 rounded-lg text-white font-medium cursor-pointer hover:bg-[#0044CC] transition-colors duration-200"
                             >
-                                <ImageIcon className="w-5 h-5 text-[#0055FF]" />
-                                <span>Photo</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => document.getElementById('video-upload')?.click()}
-                                className={`flex items-center gap-2 bg-[#F3F4F6] text-[#FF4D00] px-2 sm:px-3 py-2 ${media?.type.startsWith('video') ? "border bg-[#d0d9eb]" : ""} rounded-lg cursor-pointer hover:bg-[#d0d9eb] transition-colors duration-200`}
-                            >
-                                <Video className="w-5 h-5 text-[#FF4D00]" />
-                                Video
+                                Share Post
                             </button>
                         </div>
 
-                        <button
-                            onClick={postPostsHandler}
-                            type="button"
-                            className="bg-[#0055FF] px-3 sm:px-5 py-2 rounded-lg text-white font-medium cursor-pointer hover:bg-[#0044CC] transition-colors duration-200"
-                        >
-                            Share Post
-                        </button>
                     </div>
-
-                </div>
-
+                )}
 
                 {posts.map((post) => (
                     <PostCard key={post.id} post={post} />

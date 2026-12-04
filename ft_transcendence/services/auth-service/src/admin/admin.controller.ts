@@ -24,6 +24,7 @@ export class AdminController {
     constructor(private readonly adminService: AdminService) { }
 
     @Get('users')
+    @UseGuards(JwtAuthGuard)
     public getAllUsers(@Req() request: AuthRequest) {
         const payload = request.user
 
