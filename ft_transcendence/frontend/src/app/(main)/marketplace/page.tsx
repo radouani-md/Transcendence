@@ -14,7 +14,8 @@ import { toast } from "react-toastify";
 
 export default function Marcketplace() {
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2MjA1NTA5LCJleHAiOjE3OTYyOTE5MDl9.1gKVg3HO31YjMgqDN4NAvIlDjxkokDaKiZgJWj8B5EQ";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI";
+    const role = "ADMIN";
     const [media, setMedia] = useState<File | null>(null);
     const [products, setProduct] = useState<Product[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
@@ -159,106 +160,112 @@ export default function Marcketplace() {
                         toast.error("error uploading must be video");
                 }}
             />
+            {role !== "ADMIN" && (
 
-            <section className=" bg-white border border-[#E5E7EB] rounded-xl p-4 flex flex-col gap-4 justify-between w-full">
-                <div className="flex justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-[#EFF6FF] p-4 rounded-xl shrink-0">
-                            <CloudUpload className="w-5 h-5 text-[#0055FF]" />
+                <section className=" bg-white border border-[#E5E7EB] rounded-xl p-4 flex flex-col gap-4 justify-between w-full">
+                    <div className="flex justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="bg-[#EFF6FF] p-4 rounded-xl shrink-0">
+                                <CloudUpload className="w-5 h-5 text-[#0055FF]" />
+                            </div>
+
+                            <div className="flex flex-col gap-1 min-w-0">
+                                <h2 className="text-lg font-bold">
+                                    Sell a Product
+                                </h2>
+
+                                <p className="text-sm text-[#6B7280] ">
+                                    List your football items for the community.
+                                </p>
+                            </div>
                         </div>
-
-                        <div className="flex flex-col gap-1 min-w-0">
-                            <h2 className="text-lg font-bold">
-                                Sell a Product
-                            </h2>
-
-                            <p className="text-sm text-[#6B7280] ">
-                                List your football items for the community.
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => document.getElementById('photo-upload')?.click()}
-                        className={`flex items-center justify-center gap-2 bg-[#0055FF] ${media?.type.startsWith('image') ? "border-2 bg-[#0055ff88] border-amber-50" : "border-2 bg-[#000000] border-amber-50"} text-white px-2 sm:px-3 h-10 rounded-lg font-medium text-sm lg:text-base cursor-pointer hover:bg-[#0044CC] transition-colors duration-200 shrink-0`}
-                    >
-                        <span className="">Upload Product</span>
-                    </button>
-
-                </div>
-
-                <div className="flex flex-col gap-2">
-                    <label
-                        htmlFor="product-name"
-                        className="text-sm font-medium text-[#111111]"
-                    >
-                        Product Name
-                    </label>
-
-                    <input
-                        id="product-name"
-                        value={titleTxt}
-                        type="text"
-                        onChange={(e) => setTitleTxt(e.target.value)}
-                        placeholder="Enter product name..."
-                        className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
-                    />
-                </div>
-                <div className="flex flex-col gap-2">
-                    <label
-                        htmlFor="product-name"
-                        className="text-sm font-medium text-[#111111]"
-                    >
-                        Product Price (MAD)
-                    </label>
-
-                    <input
-                        id="product-name"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        placeholder="Enter product price..."
-                        value={price}
-                        onChange={(e) => setPrice(e.target.value)}
-
-                        className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
-                    />
-                </div>
-                <div className="flex justify-end">
-                    <button
-                        type="submit"
-                        onClick={postProductHandler}
-                        className="bg-[#FF4D00]  text-white px-5 py-2 rounded-lg font-medium cursor-pointer hover:bg-[#E64500] transition-colors duration-200"
-                    >
-                        Submit
-                    </button>
-                </div>
-            </section>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 mb-4">
-                <div>
-                    <h2 className="text-sm font-semibold text-[#111111]">
-                        Marketplace
-                    </h2>
-                    <p className="text-xs text-gray-500">
-                        Browse and manage products
-                    </p>
-                </div>
-
-                <div className="flex gap-1 rounded-lg  bg-[#F3F4F6] p-1">
-                    {(["all", "mine"] as const).map((tab) => (
                         <button
-                            key={tab}
-                            onClick={() => setActiveTab(tab)}
-                            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors border border-transparent cursor-pointer ${activeTab === tab
-                                ? "bg-[#0055FF] text-white"
-                                : "text-gray-600 hover:bg-white hover:border hover:border-[#632106]"
-                                }`}
+                            type="button"
+                            onClick={() => document.getElementById('photo-upload')?.click()}
+                            className={`flex items-center justify-center gap-2 bg-[#0055FF] ${media?.type.startsWith('image') ? "border-2 bg-[#0055ff88] border-amber-50" : "border-2 bg-[#000000] border-amber-50"} text-white px-2 sm:px-3 h-10 rounded-lg font-medium text-sm lg:text-base cursor-pointer hover:bg-[#0044CC] transition-colors duration-200 shrink-0`}
                         >
-                            {tab === "all" ? "All Products" : "My Products"}
+                            <span className="">Upload Product</span>
                         </button>
-                    ))}
+
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        <label
+                            htmlFor="product-name"
+                            className="text-sm font-medium text-[#111111]"
+                        >
+                            Product Name
+                        </label>
+
+                        <input
+                            id="product-name"
+                            value={titleTxt}
+                            type="text"
+                            onChange={(e) => setTitleTxt(e.target.value)}
+                            placeholder="Enter product name..."
+                            className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
+                        />
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <label
+                            htmlFor="product-name"
+                            className="text-sm font-medium text-[#111111]"
+                        >
+                            Product Price (MAD)
+                        </label>
+
+                        <input
+                            id="product-name"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Enter product price..."
+                            value={price}
+                            onChange={(e) => setPrice(e.target.value)}
+
+                            className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
+                        />
+                    </div>
+                    <div className="flex justify-end">
+                        <button
+                            type="submit"
+                            onClick={postProductHandler}
+                            className="bg-[#FF4D00]  text-white px-5 py-2 rounded-lg font-medium cursor-pointer hover:bg-[#E64500] transition-colors duration-200"
+                        >
+                            Submit
+                        </button>
+                    </div>
+                </section>
+            )}
+            {role !== "ADMIN" && (
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 mb-4">
+
+                    <div>
+                        <h2 className="text-sm font-semibold text-[#111111]">
+                            Marketplace
+                        </h2>
+                        <p className="text-xs text-gray-500">
+                            Browse and manage products
+                        </p>
+                    </div>
+
+                    <div className="flex gap-1 rounded-lg  bg-[#F3F4F6] p-1">
+                        {(["all", "mine"] as const).map((tab) => (
+                            <button
+                                key={tab}
+                                onClick={() => setActiveTab(tab)}
+                                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors border border-transparent cursor-pointer ${activeTab === tab
+                                    ? "bg-[#0055FF] text-white"
+                                    : "text-gray-600 hover:bg-white hover:border hover:border-[#632106]"
+                                    }`}
+                            >
+                                {tab === "all" ? "All Products" : "My Products"}
+                            </button>
+                        ))}
+                    </div>
                 </div>
-            </div>
+            )}
 
             <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
 
@@ -266,11 +273,11 @@ export default function Marcketplace() {
                     <ProductCard key={product.id} product={product} />
                 ))}  */}
                 {visibleProduct.map((product) =>
-                    activeTab === 'all'?(
+                    activeTab === 'all' ? (
                         <ProductCard key={product.id} product={product} />
                     ) : (
                         <ProductCardEdit key={product.id} product={product} />
-                ))} 
+                    ))}
 
             </section>
 
