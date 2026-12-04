@@ -16,18 +16,26 @@ export default function ProfilePage() {
   const [userTab, setuserTab] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidXNlclR5cGUiOiJVU0VSIiwiaWF0IjoxNzk2MzIyODIzLCJleHAiOjE3OTY0MDkyMjN9.A2tMWTPttLmvoFVLsRRurteLKqts9_D3du4NGB15cjw";
+    
     if (!token)
       return;
     const loadProfile = async () => {
       try {
+
         const data = await getMyProfile(token);
         setProfile(data);
-      } catch(error){
+
+      } catch(error) {
         console.error("Failed to load profile:", error);
+        setError("Failed to load profile");
+      } finally {
+        setIsLoading(false);
       }
     };
     loadProfile();
@@ -68,8 +76,12 @@ export default function ProfilePage() {
 
           {/* User information */}
           {/* < InfoUser /> */}
+          {error && (
+            <p>{error}</p>
+          )}
+          
           <div className=" h-full w-[350px]">
-            <h1 className="text-2xl font-bold">{profile?.username}</h1>
+            <h1 className="text-2xl font-bold">{profile?.username ?? "looding..."}</h1>
             <p className="text-xl font-medium text-[#6B7280]">@ylagzoul</p>
             <p className="mt-2">Football fan who loves watching matches. ljkgs ag ...</p>
           </div>
