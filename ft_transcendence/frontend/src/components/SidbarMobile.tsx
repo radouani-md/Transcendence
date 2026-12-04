@@ -3,16 +3,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import profile from "../../public/images/mradouan7.jpg"
-import { House, Users, Monitor, UserRound, Store, Ticket, Settings, MessageCircle, MessagesSquare} from "lucide-react";
+import { House, Users, Monitor, UserRound, Store, Ticket, Settings, MessageCircle, MessagesSquare, LayoutDashboard } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { LiaTvSolid } from "react-icons/lia";
 import path from "path";
 
 
 
-const SidbarMobile = () =>
-{
+const SidbarMobile = () => {
     const pathname = usePathname();
+    const role = "ADMIN";
     const isHome = pathname === '/home';
     const isUsers = pathname === '/users';
     const isMarketplace = pathname === '/marketplace';
@@ -20,31 +20,41 @@ const SidbarMobile = () =>
     const isProfile = pathname === '/profile';
     const isMatches = pathname === '/matches';
     const isChat = pathname === '/chat';
-    
+
 
 
     return (
-            <aside >
-               <nav className="px-1 sm:px-2 py-2 fixed bottom-0 left-0 w-full lg:hidden z-50 border-t border-[#E5E7EB] bg-white">
-                    <div className="flex items-center justify-between w-full gap-1">
+        <aside >
+            <nav className="px-1 sm:px-2 py-2 fixed bottom-0 left-0 w-full lg:hidden z-50 border-t border-[#E5E7EB] bg-white">
+                <div className="flex items-center justify-between w-full gap-1">
 
-                        <Link href="/home" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isHome ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
-                            <House className="size-5" />
-                            <span> Home </span>
+                    <Link href="/home" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isHome ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
+                        <House className="size-5" />
+                        <span> Home </span>
+
+                    </Link>
+                    {role === "ADMIN" && (
+
+                        <Link href="/admin" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isHome ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
+                            <LayoutDashboard className="size-5" />
+                            <span> Dashboard </span>
 
                         </Link>
-                        <Link href="/matches" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isMatches ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
-                            <Monitor className="size-5" />
-                            <span> Matches </span>
-                        </Link>
-                        <Link href="/marketplace" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isMarketplace ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
-                            <Store className="size-5" />
-                            <span> Marketplace </span>
-                        </Link>
-                        <Link href="/chat" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isChat ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
-                            <MessagesSquare className="size-5" />
-                            <span> Chat </span>
-                        </Link>
+                    )}
+                    <Link href="/matches" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isMatches ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
+                        <Monitor className="size-5" />
+                        <span> Matches </span>
+                    </Link>
+                    <Link href="/marketplace" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isMarketplace ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
+                        <Store className="size-5" />
+                        <span> Marketplace </span>
+                    </Link>
+                    <Link href="/chat" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isChat ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
+                        <MessagesSquare className="size-5" />
+                        <span> Chat </span>
+                    </Link>
+                    {role !== "ADMIN" && (
+
                         <Link href="/profile" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isProfile ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
                             {/* <Image 
                                     src={profile}
@@ -54,12 +64,13 @@ const SidbarMobile = () =>
                             <UserRound className="w-7 h-7" />
                             <span> Profile </span>
                         </Link>
+                    )}
 
-                    </div>
+                </div>
 
-                    
-                </nav>
-            </aside>
+
+            </nav>
+        </aside>
     );
 }
 

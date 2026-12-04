@@ -3,12 +3,13 @@
 import "../app/globals.css";
 import Image from "next/image";
 import profile from "../../public/images/mradouan7.jpg"
-import { Bell } from 'lucide-react'
+import { Bell, Languages } from 'lucide-react'
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { Store } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { ProfilePicture } from "./ProfilePicture";
+import { useEffect, useState } from "react";
 
 
 
@@ -16,6 +17,27 @@ import { ProfilePicture } from "./ProfilePicture";
 const Header = () => {
     const pathname = usePathname();
     const isNotification = pathname === "/notification"
+    const [language, setLanguage] = useState<"en" | "ar">("en");
+
+    useEffect(() => {
+        const savedLanguage = localStorage.getItem("language");
+
+        if (savedLanguage === "ar" || savedLanguage === "en") {
+            setLanguage(savedLanguage);
+            document.documentElement.dir = savedLanguage === "ar" ? "rtl" : "ltr";
+            document.documentElement.lang = savedLanguage;
+        }
+    }, []);
+
+    const changeLanguage = () => {
+        const newLanguage = language === "en" ? "ar" : "en";
+
+        setLanguage(newLanguage);
+        localStorage.setItem("language", newLanguage);
+
+        document.documentElement.dir = newLanguage === "ar" ? "rtl" : "ltr";
+        document.documentElement.lang = newLanguage;
+    };
 
     return (
         <header className="fixed top-0 right-0 left-67 z-30 h-20 bg-white border-b border-[#E5E7EB]">
@@ -51,7 +73,14 @@ const Header = () => {
                         <Store className="w-4 h-4 shrink-0" />
                         <span className="hidden xl:inline">Marketplace</span>
                     </Link>
-
+                    <button
+                        type="button"
+                        onClick={() => changeLanguage(language === "en" ? "ar" : "en")}
+                        className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2 text-sm font-medium hover:bg-[#E5E7EB]"
+                    >
+                        <Languages className="h-4 w-4" />
+                        {language === "en" ? "EN" : "AR"}
+                    </button>
                     <Link href="/notification" className="relative shrink-0">
                         <Bell
                             className={`h-6 w-6 ${isNotification ? "text-[#0055FF]" : "text-[#111111]"
@@ -65,7 +94,7 @@ const Header = () => {
                     <Link href="/profile" className="flex items-center gap-3 shrink-0">
 
                         <ProfilePicture size="size-10" path={`${profile}`} />
-                        
+
                         <div className="hidden xl:flex flex-col min-w-0 max-w-40">
                             <p className="text-sm font-semibold truncate">
                                 mohammed radouani
