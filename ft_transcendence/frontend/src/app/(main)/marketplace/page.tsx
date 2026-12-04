@@ -6,6 +6,7 @@ import { getProduct, postProduct } from "@/lib/api/marketplace";
 import { ProductResponse } from "@/types/product";
 import { Product } from "@/types/product";
 import { CloudUpload, Plus } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -14,8 +15,8 @@ import { toast } from "react-toastify";
 
 export default function Marcketplace() {
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI";
-    const role = "ADMIN";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NDIzNjU4LCJleHAiOjE3OTY1MTAwNTh9.YwTnQ588uk4d3D_Z9BhkNhnYzFvw4uy07B9Z_1lKeOU"; //club
+    const role = "FAN";
     const [media, setMedia] = useState<File | null>(null);
     const [products, setProduct] = useState<Product[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
@@ -26,6 +27,8 @@ export default function Marcketplace() {
     const loadingRef = useRef(false);
     const observerRef = useRef<HTMLDivElement | null>(null);
     const [activeTab, setActiveTab] = useState<"all" | "mine">("all");
+    const t = useTranslations();
+    const format = useFormatter();
 
 
     // let activeTab: string = "all";
@@ -77,7 +80,7 @@ export default function Marcketplace() {
 
             }
             catch (error) {
-                toast.error("Failed to fetch product");
+                toast.error(t("loadProductsFailedToast"));
             }
             finally {
                 loadingRef.current = false;
@@ -119,8 +122,8 @@ export default function Marcketplace() {
         if (!media || price === "" || price.length > 7 || !titleTxt.trim()) {
             // console.log(`${media}, ${price}, ${titleTxt}`)
             if (price.length > 7)
-                toast.error("Price too large");
-            toast.error("Please try to fill fields");
+                toast.error(("productPriceTooLongToast"));
+            toast.error(t("productFieldsRequiredToast"));
             return;
         }
         try {
@@ -128,10 +131,10 @@ export default function Marcketplace() {
             await postProduct(token, media, titleTxt, Number(price));
             setTitleTxt('');
             setPrice('');
-            toast.success('The post added successfully');
+            toast.success(("productListedToast"));
         }
         catch (error) {
-            console.log("Failed to post Product");
+            toast.error(t("listProductFailedToast"));
         }
 
     }
@@ -153,14 +156,14 @@ export default function Marcketplace() {
                 onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file && file?.size > 50 * 1024 * 1024)
-                        toast.error("error size too large");
+                        toast.error(("productImageTooLargeToast"));
                     else if (file) setMedia(file);
 
                     if (!file?.type.startsWith('image'))
-                        toast.error("error uploading must be video");
+                        toast.error(("productImageRequiredToast"));
                 }}
             />
-            {role !== "ADMIN" && (
+            {role === "FAN" && (
 
                 <section className=" bg-white border border-[#E5E7EB] rounded-xl p-4 flex flex-col gap-4 justify-between w-full">
                     <div className="flex justify-between">
@@ -171,11 +174,11 @@ export default function Marcketplace() {
 
                             <div className="flex flex-col gap-1 min-w-0">
                                 <h2 className="text-lg font-bold">
-                                    Sell a Product
+                                    {t("sellProduct")}
                                 </h2>
 
                                 <p className="text-sm text-[#6B7280] ">
-                                    List your football items for the community.
+                                    {t("sellProductDescription")}
                                 </p>
                             </div>
                         </div>
@@ -184,7 +187,7 @@ export default function Marcketplace() {
                             onClick={() => document.getElementById('photo-upload')?.click()}
                             className={`flex items-center justify-center gap-2 bg-[#0055FF] ${media?.type.startsWith('image') ? "border-2 bg-[#0055ff88] border-amber-50" : "border-2 bg-[#000000] border-amber-50"} text-white px-2 sm:px-3 h-10 rounded-lg font-medium text-sm lg:text-base cursor-pointer hover:bg-[#0044CC] transition-colors duration-200 shrink-0`}
                         >
-                            <span className="">Upload Product</span>
+                            <span className="">{t("uploadProduct")}</span>
                         </button>
 
                     </div>
@@ -194,7 +197,7 @@ export default function Marcketplace() {
                             htmlFor="product-name"
                             className="text-sm font-medium text-[#111111]"
                         >
-                            Product Name
+                            {t("productName")}
                         </label>
 
                         <input
@@ -202,7 +205,7 @@ export default function Marcketplace() {
                             value={titleTxt}
                             type="text"
                             onChange={(e) => setTitleTxt(e.target.value)}
-                            placeholder="Enter product name..."
+                            placeholder={t("productNamePlaceholder")}
                             className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
                         />
                     </div>
@@ -211,7 +214,7 @@ export default function Marcketplace() {
                             htmlFor="product-name"
                             className="text-sm font-medium text-[#111111]"
                         >
-                            Product Price (MAD)
+                            {t("productPrice")}
                         </label>
 
                         <input
@@ -219,7 +222,7 @@ export default function Marcketplace() {
                             type="number"
                             min="0"
                             step="0.01"
-                            placeholder="Enter product price..."
+                            placeholder={t("productPricePlaceholder")}
                             value={price}
                             onChange={(e) => setPrice(e.target.value)}
 
@@ -232,21 +235,21 @@ export default function Marcketplace() {
                             onClick={postProductHandler}
                             className="bg-[#FF4D00]  text-white px-5 py-2 rounded-lg font-medium cursor-pointer hover:bg-[#E64500] transition-colors duration-200"
                         >
-                            Submit
+                            {t("submit")}
                         </button>
                     </div>
                 </section>
             )}
-            {role !== "ADMIN" && (
+            {role === "FAN" && (
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 mb-4">
 
                     <div>
                         <h2 className="text-sm font-semibold text-[#111111]">
-                            Marketplace
+                            {t("marketplace")}
                         </h2>
                         <p className="text-xs text-gray-500">
-                            Browse and manage products
+                            {t("marketplaceDescription")}
                         </p>
                     </div>
 
@@ -260,7 +263,7 @@ export default function Marcketplace() {
                                     : "text-gray-600 hover:bg-white hover:border hover:border-[#632106]"
                                     }`}
                             >
-                                {tab === "all" ? "All Products" : "My Products"}
+                                {tab === "all" ? t("allProducts") : t("myProducts")}
                             </button>
                         ))}
                     </div>

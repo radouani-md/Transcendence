@@ -14,6 +14,7 @@ import CommentCard from "./CommentCard";
 import { getComments, postComment } from "@/lib/api/comment";
 import { ToastContainer, Bounce, toast } from "react-toastify";
 import { deletePost } from "@/lib/api/social";
+import { useTranslations } from "next-intl";
 
 type ClubCardProps = {
     name: string;
@@ -43,6 +44,7 @@ export default function PostCard({ post }: PostCardProps) {
     const [isCommented, setComment] = useState(false);
     const [commentsCount, setCommentsCount] = useState(post._count.comments);
     const dialogRef = useRef<HTMLDialogElement | null>(null);
+    const t = useTranslations();
 
 
 
@@ -96,7 +98,7 @@ export default function PostCard({ post }: PostCardProps) {
         try {
             await postComment(token, post.id, text);
             setText('');
-            toast.success("Comment added successfully!", {
+            toast.success(t("commentAddedToast"), {
                 containerId: toastId,
                 autoClose: 3000,
             })
@@ -106,7 +108,7 @@ export default function PostCard({ post }: PostCardProps) {
 
         }
         catch (error) {
-            toast.error("Failed to add comment!", {
+            toast.error(t("addCommentFailedToast"), {
                 containerId: "comments-toast"
             })
             console.log("Failed to post comment:", error);
@@ -140,15 +142,46 @@ export default function PostCard({ post }: PostCardProps) {
             await deletePost(token, post.id);
             setIsMenuOpen(false);
             seIsDeleted(true);
-            toast.success("Post has been deleted successfully!")
+            toast.success(t("postDeletedToast"))
         }
         catch (error) {
-            toast.error("Failed remove post!", {
+            toast.error(t("deletePostFailedToast"), {
                 containerId: "comments-toast"
             })
         }
 
     }
+
+    const confirmDelete = () => {
+        toast(
+            ({ closeToast }) => (
+                <div>
+                    <p className="text-black">{t("confirmDeletePost")}</p>
+
+                    <p className="text-black">{t("deletePostWarning")}</p>
+
+                    <div className="flex gap-2 mt-4">
+                        <button className="cursor-pointer px-3 py-2 rounded-lg hover:bg-[#e6e0e0]" onClick={closeToast}>
+                            {t("cancel")}
+                        </button>
+
+                        <button
+                            onClick={() => deletePostHnadler()}
+                            className="bg-red-500 text-white px-3 py-2 rounded-lg cursor-pointer hover:bg-[#fb2c36d2]"
+                        >
+                            {t("delete")}
+                        </button>
+                    </div>
+                </div>
+            ),
+            {
+                position: "bottom-right",
+                autoClose: false,
+                closeButton: false
+            }
+        );
+    };
+
 
 
     return (
@@ -176,14 +209,14 @@ export default function PostCard({ post }: PostCardProps) {
                             <Ellipsis className="size-5" />
                         </button>
                         {isMenuOpen && (
-                            <div className="absolute right-0 top-7 mt-2 w-44 bg-white border border-[#E5E7EB] rounded-lg shadow-lg p-1">
+                            <div className="absolute right-0 top-7 mt-2 w-44 bg-white border border-[#E5E7EB] rounded-lg shadow-lg p-1 z-70">
                                 <button
                                     type="button"
-                                    onClick={deletePostHnadler}
+                                    onClick={confirmDelete}
                                     className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#EF4444] hover:bg-[#FEF2F2] rounded-md cursor-pointer"
                                 >
                                     <Trash2 className="size-4" />
-                                    <span>Delete Post</span>
+                                    <span>{t("deletePost")}</span>
                                 </button>
                             </div>
                         )}
@@ -248,7 +281,7 @@ export default function PostCard({ post }: PostCardProps) {
                             />
                             <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] shrink-0">
                                 <MessageCircle className="size-6" />
-                                <h2 className="font-bold text-[16px]"> Comments({commentsCount}) </h2>
+                                <h2 className="font-bold text-[16px]"> {t('commentsTitle')} ({commentsCount}) </h2>
                                 <button
                                     onClick={() => dialogRef.current?.close()}
                                     className="cursor-pointer"
@@ -271,7 +304,7 @@ export default function PostCard({ post }: PostCardProps) {
                                 <ProfilePicture path="" size="size-12" />
                                 <input
                                     type="text"
-                                    placeholder="Write a Comment... "
+                                    placeholder={t('writeComment')}
                                     value={text}
                                     maxLength={250}
                                     onChange={(e) => setText(e.target.value)}

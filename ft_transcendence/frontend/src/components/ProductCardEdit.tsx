@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { CloudUpload, MessageCircle, SquarePen } from "lucide-react";
 import { MdClear } from "react-icons/md";
 import { AiFillHeart } from "react-icons/ai";
+import { useTranslations } from "next-intl";
 
 
 type ProductCardProps = {
@@ -26,13 +27,15 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
     const [titleTxt, setTitleTxt] = useState('')
     const [price, setPrice] = useState('')
     const toastId = `product-${product.id}`;
+    const t = useTranslations();
+
 
 
     async function UpdateProductHandler() {
         if (!token)
             return;
         if (!media && price === "" && !titleTxt.trim()) {
-            toast.error("Please try to fill at least one feild", {
+            toast.error(t("productEditRequiredToast"), {
                 containerId: toastId,
                 autoClose: 3000,
             });
@@ -44,8 +47,8 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
             setPrice("");
             dialogRef.current?.close();
 
-            toast.success("Product updatetd successfully!")
-        
+            toast.success(t("productUpdatedToast"))
+
         }
         catch (error) {
             console.log('Failled to update Product');
@@ -59,11 +62,11 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
         if (!token) return;
         try {
             await deleteProduct(token, product.id);
-            toast.success("Post has been deleted successfully!")
+            toast.success(t("productDeletedToast"))
             setIsDeleted(true);
         }
         catch (error) {
-            toast.error("Failed remove post!")
+            toast.error(t("deleteProductFailedToast"))
         }
 
     }
@@ -83,7 +86,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
             />
             <div className="flex flex-col gap-4 p-4">
                 <div className="bg-[#f1f6f5] w-13 text-[#6b7280b7] text-[12px] text-center rounded-full font-medium">
-                    <span> NEW </span>
+                    <span> {t("newProductBadge")} </span>
                 </div>
                 <h3 className="text-sm font-semibold text-[#111111] truncate">
                     {product.title}
@@ -92,25 +95,25 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                     {/* <ProfilePicture path="" size="size-8" /> */}
 
                     <span className="text-xs text-[#6B7280] truncate">
-                        By Mohammed Radouani
+                        {t("productSeller")} Mohammed Radouani
                     </span>
                 </div>
                 <div className="flex justify-between">
                     <p className="lg:text-[14px] font-bold text-[#0055FF] mt-1 md:text-[14px] ">
-                        {product.price} MAD
+                        {product.price} {t("currencyMAD")}
                     </p>
                     <div className="flex gap-2">
                         <button
                             className=" bg-[#0055FF]  text-white text-sm h-8 w-15 px-2 py-1 rounded-lg font-medium cursor-pointer hover:bg-[#0055ffc2] transition-colors duration-200"
-                            onClick={() => {dialogRef.current?.showModal()}}
+                            onClick={() => { dialogRef.current?.showModal() }}
                         >
-                            Edit
+                            {t("edit")}
                         </button>
                         <button
                             className=" text-white hover:bg-[#ff2222b7]  bg-[#ff2222] text-sm h-8 w-15 px-2 py-1 rounded-lg font-medium cursor-pointer transition-colors duration-200"
                             onClick={deleteProductHandler}
                         >
-                            Delete
+                            {t("delete")}
                         </button>
                         <dialog
                             ref={dialogRef}
@@ -130,7 +133,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                 <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] shrink-0">
 
                                     <SquarePen className="size-6" />
-                                    <h2 className="font-bold text-[16px]"> Edit Product </h2>
+                                    <h2 className="font-bold text-[16px]"> {t("editProduct")} </h2>
                                     <button
                                         onClick={() => dialogRef.current?.close()}
                                         className="cursor-pointer"
@@ -150,13 +153,13 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
                                             if (file && file?.size > 50 * 1024 * 1024)
-                                                toast.error("error size too large",{
+                                                toast.error(t("productImageTooLargeToast"), {
                                                     containerId: toastId
                                                 });
                                             else if (file) setMedia(file);
 
                                             if (!file?.type.startsWith('image'))
-                                                toast.error("error uploading must be video",{
+                                                toast.error(t("productImageRequiredToast"), {
                                                     containerId: toastId
                                                 });
                                         }}
@@ -169,11 +172,11 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
 
                                             <div className="flex flex-col gap-1 min-w-0">
                                                 <h2 className="text-lg font-bold">
-                                                    Sell a Product
+                                                    {t("sellProduct")}
                                                 </h2>
 
                                                 <p className="text-sm text-[#6B7280] ">
-                                                    List your football items for the community.
+                                                    {t("sellProductDescription")}
                                                 </p>
                                             </div>
                                         </div>
@@ -182,7 +185,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                             onClick={() => document.getElementById('photo-upload')?.click()}
                                             className={`flex items-center justify-center gap-2 bg-[#0055FF] ${media?.type.startsWith('image') ? "border-2 bg-[#0055ff88] border-amber-50" : "border-2 bg-[#000000] border-amber-50"} text-white min-w-0 max-w-full px-2 sm:px-3 h-10 rounded-lg font-medium text-xs sm:text-sm lg:text-base cursor-pointer hover:bg-[#0044CC] transition-colors duration-200`}
                                         >
-                                            <span className="">Upload Product</span>
+                                            <span className=""> {t("uploadProduct")} </span>
                                         </button>
 
                                     </div>
@@ -192,7 +195,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                             htmlFor="product-name"
                                             className="text-sm font-medium text-[#111111]"
                                         >
-                                            Product Name
+                                           {t("productName")}
                                         </label>
 
                                         <input
@@ -200,7 +203,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                             value={titleTxt}
                                             type="text"
                                             onChange={(e) => setTitleTxt(e.target.value)}
-                                            placeholder="Enter product name..."
+                                            placeholder={t("productNamePlaceholder")}
                                             className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
                                         />
                                     </div>
@@ -209,7 +212,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                             htmlFor="product-price"
                                             className="text-sm font-medium text-[#111111]"
                                         >
-                                            Product Price (MAD)
+                                            {t("productPrice")}
                                         </label>
 
                                         <input
@@ -217,7 +220,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                             type="number"
                                             min="0"
                                             step="0.01"
-                                            placeholder="Enter product price..."
+                                            placeholder={t("productPricePlaceholder")}
                                             value={price}
                                             onChange={(e) => setPrice(e.target.value)}
 
@@ -230,7 +233,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                             onClick={UpdateProductHandler}
                                             className="bg-[#FF4D00]  text-white px-5 py-2 rounded-lg font-medium cursor-pointer hover:bg-[#E64500] transition-colors duration-200"
                                         >
-                                            Submit
+                                            {t("submit")}
                                         </button>
                                     </div>
                                 </section>
