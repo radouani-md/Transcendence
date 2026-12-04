@@ -2,7 +2,7 @@
 
 import ClubCard from "@/components/PostCard";
 import Image from "next/image";
-import { AwardIcon, ImageIcon, Video } from 'lucide-react'
+import { AwardIcon, CalendarDays, CheckCircle2, ChevronRight, Compass, ImageIcon, MessageCircle, ShieldCheck, Store, Video } from 'lucide-react'
 import profile from "../../../../public/images/mradouan7.jpg"
 import raja from "../../../../public/images/raja.jpg"
 import widad from "../../../../public/images/widad.jpg"
@@ -14,14 +14,17 @@ import { useEffect, useRef, useState } from "react";
 import { getPosts, postPostMedia } from "@/lib/api/social";
 import { Post, PostsResponse } from "@/types/post";
 import { toast } from "react-toastify";
-import { error } from "console";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 
 
 export default function HomePage() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI";
-    const role = "ADMIN";
-    const role2 = "FAN"
+    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI"; //admin
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NDIzNjU4LCJleHAiOjE3OTY1MTAwNTh9.YwTnQ588uk4d3D_Z9BhkNhnYzFvw4uy07B9Z_1lKeOU"; //club
+    
+    // const role = "ADMIN";
+    const role2 = "CLUB"
     const [posts, setPosts] = useState<Post[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
     const [hasMorePosts, setHasMorePosts] = useState(true);
@@ -30,6 +33,7 @@ export default function HomePage() {
     const loadingRef = useRef(false);
     const [text, setText] = useState('');
     const [media, setMedia] = useState<File | null>(null);
+    const t = useTranslations();
 
 
     async function loadMorePosts() {
@@ -170,7 +174,7 @@ export default function HomePage() {
                 }}
             />
             <section className="lg:col-span-2 flex flex-col gap-6">
-                {(role !== "ADMIN" && role2 !== "FAN") && (
+                {(role2 === "CLUB") && (
 
                     <div className="flex flex-col gap-6 bg-white rounded-xl border border-[#E5E7EB] p-4">
 
@@ -179,7 +183,7 @@ export default function HomePage() {
                             <input
                                 type="text"
                                 value={text}
-                                placeholder="What's on your mind ?"
+                                placeholder={t("postPlaceholder")}
                                 maxLength={255} //add this
                                 onChange={(e) => setText(e.target.value)}
                                 className={`flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none ${text.length > 250 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
@@ -196,7 +200,7 @@ export default function HomePage() {
                                     className={`flex items-center gap-2 px-2 sm:px-3 py-2 font-medium ${media?.type.startsWith('image') ? "border bg-[#d0d9eb]" : ""} rounded-lg bg-[#F3F4F6] text-[#0055FF] cursor-pointer hover:bg-[#d0d9eb] transition-colors duration-200`}
                                 >
                                     <ImageIcon className="w-5 h-5 text-[#0055FF]" />
-                                    <span>Photo</span>
+                                    <span>{t("photo")}</span>
                                 </button>
 
                                 <button
@@ -205,7 +209,7 @@ export default function HomePage() {
                                     className={`flex items-center gap-2 bg-[#F3F4F6] text-[#FF4D00] px-2 sm:px-3 py-2 ${media?.type.startsWith('video') ? "border bg-[#d0d9eb]" : ""} rounded-lg cursor-pointer hover:bg-[#d0d9eb] transition-colors duration-200`}
                                 >
                                     <Video className="w-5 h-5 text-[#FF4D00]" />
-                                    Video
+                                    {t("video")}
                                 </button>
                             </div>
 
@@ -214,7 +218,7 @@ export default function HomePage() {
                                 type="button"
                                 className="bg-[#0055FF] px-3 sm:px-5 py-2 rounded-lg text-white font-medium cursor-pointer hover:bg-[#0044CC] transition-colors duration-200"
                             >
-                                Share Post
+                                {t("sharePost")}
                             </button>
                         </div>
 
@@ -231,79 +235,124 @@ export default function HomePage() {
 
             </section>
 
-            <aside className="hidden lg:flex flex-col gap-6 p-4 lg:sticky lg:top-24  max-h-[calc(100vh-6rem)] ">
-                <div className="bg-white rounded-xl border border-[#E5E7EB] flex flex-col gap-3 p-4">
-                    <div>
-                        <h2 className="font-bold text-[15px]"> Trending News </h2>
+            <aside className="hidden lg:flex flex-col gap-6 p-4 lg:sticky lg:top-24 max-h-[calc(100vh-6rem)]">
+
+                {/* Explore Touchline */}
+                <div className="bg-white rounded-xl border border-[#E5E7EB] flex flex-col gap-4 p-5">
+
+                    <div className="flex items-center gap-2">
+                        <Compass className="w-5 h-5 text-[#0055FF]" />
+                        <h2 className="font-bold text-[15px]">
+                            {t("exploreTouchline")}
+                        </h2>
                     </div>
-                    <div>
-                        <p className="text-[#3675f4] font-medium text-sm">#ClashOfChampions</p>
-                        <p className="text-[11px] text-[#6B7280]">Male Tournament ⚬ 4 posts</p>
+
+                    <div className="border-t border-[#E5E7EB]" />
+
+                    {/* Matches */}
+                    <Link
+                        href="/matches"
+                        className="flex items-center gap-3 rounded-lg hover:bg-[#F3F4F6] p-2 transition"
+                    >
+                        <div className="bg-[#EFF6FF] rounded-lg p-2">
+                            <CalendarDays className="w-5 h-5 text-[#0055FF]" />
+                        </div>
+
+                        <div className="flex-1 min-w-0 text-start">
+                            <p className="text-sm font-medium text-[#111111]">
+                                {t("footballMatches")}
+                            </p>
+                            <p className="text-xs text-[#6B7280]">
+                                {t("exploreFixtures")}
+                            </p>
+                        </div>
+
+                        <ChevronRight className="w-4 h-4 text-[#9CA3AF] shrink-0 rtl:rotate-180" />
+                    </Link>
+
+                    {/* Marketplace */}
+                    <Link
+                        href="/marketplace"
+                        className="flex items-center gap-3 rounded-lg hover:bg-[#F3F4F6] p-2 transition"
+                    >
+                        <div className="bg-[#FFF0E8] rounded-lg p-2">
+                            <Store className="w-5 h-5 text-[#FF4D00]" />
+                        </div>
+
+                        <div className="flex-1 min-w-0 text-start">
+                            <p className="text-sm font-medium text-[#111111]">
+                                {t("marketplace")}
+                            </p>
+                            <p className="text-xs text-[#6B7280]">
+                                {t("buySell")}
+                            </p>
+                        </div>
+
+                        <ChevronRight className="w-4 h-4 text-[#9CA3AF] shrink-0 rtl:rotate-180" />
+                    </Link>
+
+                    {/* Chat */}
+                    <Link
+                        href="/chat"
+                        className="flex items-center gap-3 rounded-lg hover:bg-[#F3F4F6] p-2 transition"
+                    >
+                        <div className="bg-[#EFF6FF] rounded-lg p-2">
+                            <MessageCircle className="w-5 h-5 text-[#0055FF]" />
+                        </div>
+
+                        <div className="flex-1 min-w-0 text-start">
+                            <p className="text-sm font-medium text-[#111111]">
+                                {t("messages")}
+                            </p>
+                            <p className="text-xs text-[#6B7280]">
+                                {t("connectFans")}
+                            </p>
+                        </div>
+
+                        <ChevronRight className="w-4 h-4 text-[#9CA3AF] shrink-0 rtl:rotate-180" />
+                    </Link>
+
+                </div>
+
+                {/* Community Guidelines */}
+                <div className="bg-white rounded-xl border border-[#E5E7EB] flex flex-col gap-4 p-5">
+
+                    <div className="flex items-center gap-2">
+                        <ShieldCheck className="w-5 h-5 text-[#0055FF]" />
+                        <h2 className="font-bold text-[15px]">
+                            {t("communityGuidelines")}
+                        </h2>
                     </div>
-                    <div>
-                        <p className="text-[#3675f4] font-medium text-sm">#GoldenBootStricker</p>
-                        <p className="text-[11px] text-[#6B7280]">Player State ⚬ 54 posts</p>
+
+                    <div className="border-t border-[#E5E7EB]" />
+
+                    <div className="flex items-start gap-3">
+                        <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
+                        <p className="text-sm text-[#6B7280]">
+                            {t("respectFans")}
+                        </p>
                     </div>
-                    <div>
-                        <p className="text-[#3675f4] font-medium text-sm">#UnitedFanZone</p>
-                        <p className="text-[11px] text-[#6B7280]">Fan Clubs ⚬ 12 posts</p>
+
+                    <div className="flex items-start gap-3">
+                        <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
+                        <p className="text-sm text-[#6B7280]">
+                            {t("friendlyDiscussions")}
+                        </p>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                        <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
+                        <p className="text-sm text-[#6B7280]">
+                            {t("sharePassion")}
+                        </p>
                     </div>
 
                 </div>
 
-                <div className="bg-white rounded-xl border border-[#E5E7EB] flex flex-col gap-3 p-4">
-                    <div>
-                        <h2 className="font-bold text-[15px]"> Popular Clubs </h2>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <Image
-                            src={raja}
-                            alt="Real Madrid"
-                            className="w-10 h-10 rounded-full border border-[#6B7280]  object-contain shrink-0"
-                        />
-                        <div className="min-w-0">
-                            <p className="text-sm font-medium truncate">
-                                Raja
-                            </p>
-                            <p className="text-xs text-[#6B7280]">
-                                Football Club
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        <Image
-                            src={widad}
-                            alt="FC Barcelona"
-                            className="w-10 h-10 rounded-full border border-[#6B7280] object-contain shrink-0"
-                        />
-                        <div className="min-w-0">
-                            <p className="text-sm font-medium truncate">
-                                Widade
-                            </p>
-                            <p className="text-xs text-[#6B7280]">
-                                Football Club
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        <Image
-                            src={far}
-                            alt="Manchester City"
-                            className="w-10 h-10 rounded-full border border-[#6B7280]  object-contain shrink-0"
-                        />
-                        <div className="min-w-0">
-                            <p className="text-sm font-medium truncate">
-                                FAR
-                            </p>
-                            <p className="text-xs text-[#6B7280]">
-                                Football Club
-                            </p>
-                        </div>
-                    </div>
-
-                </div>
+                {/* Footer */}
+                <p className="text-center text-xs text-[#9CA3AF]">
+                    {t("footerCopyright")}
+                </p>
 
             </aside>
 

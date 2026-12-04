@@ -7,6 +7,7 @@ import { House, Users, Store, Ticket, Settings, Monitor, MessagesSquare, UserRou
 import { usePathname } from "next/navigation";
 import { LiaTvSolid } from "react-icons/lia";
 import path from "path";
+import { useTranslations } from "next-intl";
 
 
 const Sidbar = () => {
@@ -21,6 +22,8 @@ const Sidbar = () => {
     const isMatches = pathname === '/matches';
     const isChat = pathname === '/chat';
     const isProfile = pathname === '/profile'
+    const t = useTranslations();
+    
 
 
 
@@ -39,7 +42,7 @@ const Sidbar = () => {
 
                 <Link href="/home" className={`flex items-center gap-3 px-4 py-2  hover:bg-[#EFF6FF] hover:text-[#0055FF] hover:border-r-4 hover:border-[#0055FF] transition-colors duration-200 rounded-xl ${isHome ? "bg-[#EFF6FF] text-[#0055FF] border-r-4 border-[#0055FF]" : ""}`} >
                     <House className="w-5 h-5" />
-                    <span> Home </span>
+                    <span> {t("home")} </span>
                 </Link>
 
                 {role === "ADMIN" && (
@@ -51,33 +54,33 @@ const Sidbar = () => {
                             }`}
                     >
                         <LayoutDashboard className="w-5 h-5" />
-                        <span>Dashboard</span>
+                        <span>{t("dashboard")}</span>
                     </Link>
                 )}
 
                 <Link href="/marketplace" className={`flex items-center gap-3 px-4 py-2  hover:bg-[#EFF6FF] hover:text-[#0055FF] hover:border-r-4 hover:border-[#0055FF] transition-colors duration-200 rounded-xl ${isMarketplace ? "bg-[#EFF6FF] text-[#0055FF] border-r-4 border-[#0055FF]" : ""}`} >
                     <Store className="w-5 h-5" />
-                    <span> Marketplace </span>
+                    <span> {t("marketplace")} </span>
                 </Link>
 
                 <Link href="/tickets" className={`flex items-center gap-3 px-4 py-2  hover:bg-[#EFF6FF] hover:text-[#0055FF] hover:border-r-4 hover:border-[#0055FF] transition-colors duration-200 rounded-xl ${isTickets ? "bg-[#EFF6FF] text-[#0055FF] border-r-4 border-[#0055FF]" : ""}`} >
                     <Ticket className="w-5 h-5" />
-                    <span> Tickets </span>
+                    <span> {t("tickets")} </span>
                 </Link>
                 <Link href="/matches" className={`flex items-center gap-3 px-4 py-2  hover:bg-[#EFF6FF] hover:text-[#0055FF] hover:border-r-4 hover:border-[#0055FF] transition-colors duration-200 rounded-xl ${isMatches ? "bg-[#EFF6FF] text-[#0055FF] border-r-4 border-[#0055FF]" : ""}`} >
                     <Monitor className="w-5 h-5" />
-                    <span> Matches </span>
+                    <span> {t("matches")} </span>
                 </Link>
 
                 <Link href="/chat" className={`flex items-center gap-3 px-4 py-2  hover:bg-[#EFF6FF] hover:text-[#0055FF] hover:border-r-4 hover:border-[#0055FF] transition-colors duration-200 rounded-xl ${isChat ? "bg-[#EFF6FF] text-[#0055FF] border-r-4 border-[#0055FF]" : ""}`} >
                     <MessagesSquare className="w-5 h-5" />
-                    <span> Chat </span>
+                    <span> {t("chat")} </span>
                 </Link>
                 {role !== "ADMIN" && (
 
                     <Link href="/profile" className={`flex items-center gap-3 px-4 py-2  hover:bg-[#EFF6FF] hover:text-[#0055FF] hover:border-r-4 hover:border-[#0055FF] transition-colors duration-200 rounded-xl ${isProfile ? "bg-[#EFF6FF] text-[#0055FF] border-r-4 border-[#0055FF]" : ""}`} >
                         <UserRound className="w-5 h-5" />
-                        <span> Profile </span>
+                        <span> {t("profile")} </span>
                     </Link>
                 )}
 
@@ -85,7 +88,7 @@ const Sidbar = () => {
 
                     <Link href="/settings" className={`flex items-center gap-3 px-4 py-2  hover:bg-[#EFF6FF] hover:text-[#0055FF] hover:border-r-4 hover:border-[#0055FF] transition-colors duration-200 rounded-xl ${isSettings ? "bg-[#EFF6FF] text-[#0055FF] border-r-4 border-[#0055FF]" : ""}`} >
                         <Settings className="w-5 h-5" />
-                        <span> Settings </span>
+                        <span> {t("settings")} </span>
                     </Link>
                 )}
 

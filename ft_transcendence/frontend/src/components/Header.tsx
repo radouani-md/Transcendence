@@ -7,9 +7,10 @@ import { Bell, Languages } from 'lucide-react'
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { Store } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl"; 
 import { ProfilePicture } from "./ProfilePicture";
-import { useEffect, useState } from "react";
+import { translations } from "@/lib/translations";
 
 
 
@@ -17,27 +18,17 @@ import { useEffect, useState } from "react";
 const Header = () => {
     const pathname = usePathname();
     const isNotification = pathname === "/notification"
-    const [language, setLanguage] = useState<"en" | "ar">("en");
 
-    useEffect(() => {
-        const savedLanguage = localStorage.getItem("language");
+    const language = useLocale();
+    const t = useTranslations();
+    const router = useRouter();
 
-        if (savedLanguage === "ar" || savedLanguage === "en") {
-            setLanguage(savedLanguage);
-            document.documentElement.dir = savedLanguage === "ar" ? "rtl" : "ltr";
-            document.documentElement.lang = savedLanguage;
-        }
-    }, []);
-
-    const changeLanguage = () => {
+    function changeLanguage() {
         const newLanguage = language === "en" ? "ar" : "en";
 
-        setLanguage(newLanguage);
-        localStorage.setItem("language", newLanguage);
-
-        document.documentElement.dir = newLanguage === "ar" ? "rtl" : "ltr";
-        document.documentElement.lang = newLanguage;
-    };
+        document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        router.refresh();
+    }
 
     return (
         <header className="fixed top-0 right-0 left-67 z-30 h-20 bg-white border-b border-[#E5E7EB]">
@@ -46,7 +37,7 @@ const Header = () => {
                 {/* LEFT: Title */}
                 <div className="shrink-0">
                     <h1 className="text-3xl font-bold text-[#111111] whitespace-nowrap">
-                        Global Feed
+                        {t("globalFeed")}
                     </h1>
                 </div>
 
@@ -57,7 +48,7 @@ const Header = () => {
 
                         <input
                             type="text"
-                            placeholder="Search..."
+                            placeholder={t("searchPlaceholder")}
                             className="w-full min-w-0 bg-transparent focus:outline-none"
                         />
                     </div>
@@ -71,11 +62,11 @@ const Header = () => {
                         className="flex items-center gap-2 shrink-0 whitespace-nowrap bg-[#FFF0E8] text-[#FF4D00] px-3 xl:px-4 py-1.5 text-sm rounded-full hover:text-[#FFF0E8] hover:bg-[#FF4D00] font-medium transition-colors duration-200"
                     >
                         <Store className="w-4 h-4 shrink-0" />
-                        <span className="hidden xl:inline">Marketplace</span>
+                        <span className="hidden xl:inline">	{t("marketplace")}</span>
                     </Link>
                     <button
                         type="button"
-                        onClick={() => changeLanguage(language === "en" ? "ar" : "en")}
+                        onClick={changeLanguage}
                         className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2 text-sm font-medium hover:bg-[#E5E7EB]"
                     >
                         <Languages className="h-4 w-4" />

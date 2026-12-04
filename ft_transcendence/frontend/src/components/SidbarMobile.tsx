@@ -7,6 +7,7 @@ import { House, Users, Monitor, UserRound, Store, Ticket, Settings, MessageCircl
 import { usePathname } from "next/navigation";
 import { LiaTvSolid } from "react-icons/lia";
 import path from "path";
+import { useTranslations } from "next-intl";
 
 
 
@@ -20,6 +21,7 @@ const SidbarMobile = () => {
     const isProfile = pathname === '/profile';
     const isMatches = pathname === '/matches';
     const isChat = pathname === '/chat';
+    const t = useTranslations();
 
 
 
@@ -30,28 +32,28 @@ const SidbarMobile = () => {
 
                     <Link href="/home" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isHome ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
                         <House className="size-5" />
-                        <span> Home </span>
+                        <span>  {t("home")} </span>
 
                     </Link>
                     {role === "ADMIN" && (
 
                         <Link href="/admin" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isHome ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
                             <LayoutDashboard className="size-5" />
-                            <span> Dashboard </span>
+                            <span> {t("dashboard")} </span>
 
                         </Link>
                     )}
                     <Link href="/matches" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isMatches ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
                         <Monitor className="size-5" />
-                        <span> Matches </span>
+                        <span> {t("matches")} </span>
                     </Link>
                     <Link href="/marketplace" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isMarketplace ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
                         <Store className="size-5" />
-                        <span> Marketplace </span>
+                        <span> {t("marketplace")} </span>
                     </Link>
                     <Link href="/chat" className={`min-w-0 flex-1 px-0.5 sm:px-2 py-2 text-[10px] sm:text-xs flex flex-col items-center gap-1 text-center hover:text-[#0055FF] transition-colors duration-200 ${isChat ? "text-[#0055FF]" : "text-[#6B7280]"}`} >
                         <MessagesSquare className="size-5" />
-                        <span> Chat </span>
+                        <span> {t("chat")} </span>
                     </Link>
                     {role !== "ADMIN" && (
 
@@ -62,7 +64,7 @@ const SidbarMobile = () => {
                                     className={`rounded-full h-7 w-7 text-base object-cover text-[#6B7280] ${isProfile? "text-[#0055FF]":""}`} 
                                 /> */}
                             <UserRound className="w-7 h-7" />
-                            <span> Profile </span>
+                            <span> {t("profile")} </span>
                         </Link>
                     )}
 
