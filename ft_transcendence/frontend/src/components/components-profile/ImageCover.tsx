@@ -1,14 +1,30 @@
 import Image from "next/image";
+import {useState, useEffect} from "react";
 
-export default function ImageCover() {
-    return (
-        <div className="relative h-[220px] w-full">
-            <Image
-            src="/images/cover.png"
-            alt="Profile cover"
-            fill
-            className="rounded-t-2xl object-cover hover:opacity-80 transition-opacity cursor-pointer"
-            />
-        </div>
-    );
+type ImageCoverProps = {
+  coverUrl: string | null;
+};
+
+export default function ImageCover({ coverUrl }: ImageCoverProps) {
+  const [hasError, setHasError] = useState(false);
+  const IMAGE_BASE_URL = "http://localhost:3003/images/cover";
+
+  useEffect(() => {
+    setHasError(false);
+  }, [coverUrl]);
+
+  const imageUrl = !hasError ? `${IMAGE_BASE_URL}/${coverUrl}` : `${IMAGE_BASE_URL}/default-cover.jpeg` ;
+
+  return (
+    <div className="relative h-[220px] w-full">
+      <Image
+        src = {imageUrl}
+        alt = "Profile cover"
+        fill
+        unoptimized
+        onError = {() => setHasError(true)}
+        className="rounded-t-2xl object-cover hover:opacity-80 transition-opacity cursor-pointer"
+      />
+    </div>
+  );
 }
