@@ -1,6 +1,7 @@
 
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { Share2, Grid3X3, Bookmark ,Heart, MessageCircle, Bell} from "lucide-react";
 import { useState, useEffect } from "react";
 import ImagePost from "@/components/components-profile/ImagePost";
@@ -21,24 +22,36 @@ export default function ProfilePage() {
 
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidXNlclR5cGUiOiJVU0VSIiwiaWF0IjoxNzk2MzIyODIzLCJleHAiOjE3OTY0MDkyMjN9.A2tMWTPttLmvoFVLsRRurteLKqts9_D3du4NGB15cjw";
-    
-    if (!token)
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwidXNlclR5cGUiOiJVU0VSIiwiaWF0IjoxNzk2NDE5NTE2LCJleHAiOjE3OTY1MDU5MTZ9.Eb5Bu6OA79krOpPSOHnSJye4o0vfxULsjeWwgaRSPRQ";
+    let cancelled = false;
+
+    if (!token) {
+      setError("You are not logged in.");
+      setIsLoading(false);
       return;
+    }
     const loadProfile = async () => {
       try {
 
         const data = await getMyProfile(token);
-        setProfile(data);
+        if (!cancelled) {
+          setProfile(data);
+        }
 
       } catch(error) {
-        console.error("Failed to load profile:", error);
-        setError("Failed to load profile");
+        if (!cancelled) {
+          console.error("Failed to load profile:", error);
+          setError("Failed to load profile");
+        }
       } finally {
         setIsLoading(false);
       }
     };
     loadProfile();
+
+    return () => {
+      cancelled = true;
+    }
   }, []);
   
   console.log("Profile data:", profile);
@@ -63,10 +76,10 @@ export default function ProfilePage() {
       <div className="relative rounded-2xl bg-white">
 
         {/* Cover image */}
-        < ImageCover />
+        < ImageCover coverUrl={profile?.coverUrl ?? null}/>
 
         {/* Avatar image*/}
-        < ImageAvatar />
+        < ImageAvatar avatarUrl={profile?.avatarUrl ?? null}/>
 
         {/* Space below avatar */}
         <div className="h-12" />
@@ -76,26 +89,39 @@ export default function ProfilePage() {
 
           {/* User information */}
           {/* < InfoUser /> */}
-          {error && (
-            <p>{error}</p>
-          )}
+
+          
           
           <div className=" h-full w-[350px]">
-            <h1 className="text-2xl font-bold">{profile?.username ?? "looding..."}</h1>
-            <p className="text-xl font-medium text-[#6B7280]">@ylagzoul</p>
-            <p className="mt-2">Football fan who loves watching matches. ljkgs ag ...</p>
+            {isLoading ? ( 
+                <p className="text-[#6B7280]">Loading profile...</p>
+              ) : error ? (
+                <p className="text-red-500">{error}</p>
+              ) : (
+                <>
+                  <h1 className="text-2xl font-bold">{profile?.username ?? "Unknown user"}</h1>
+                  <p className="text-xl font-medium text-[#6B7280]">@{profile?.username ?? ""}</p>
+                  <p className="mt-2">{profile?.bio ?? "No bio yet."}</p>
+                </>
+              )
+            }
           </div>
 
           {/* Profile actions */}
           <div className="ml-auto self-end md:self-start flex items-center gap-2 font-medium">
 
-            <button
-              type="button"
-              className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
-            >
-              {userTab === true ? "Edit Profile" : "Follow"}
-              
-            </button>
+            { userTab === true ? 
+              <Link
+                href="/settings"
+                className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
+              > Edit Profile </Link>
+            : 
+              <button
+                type="button"
+                className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
+              > Follow </button>
+            }
+            
 
             {/* Share */}
             <button

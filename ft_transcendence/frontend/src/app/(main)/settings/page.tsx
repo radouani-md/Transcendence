@@ -1,7 +1,20 @@
+"use client";
+import Link from "next/link"
+
 const Settings = () => {
   return (
     <div>
-      <h1>Settings</h1>
+      <Link 
+        href="/profile"
+        className="text-[#0000d8]"
+      >
+        ← Back to Fan Profile
+      </Link>
+
+      <button
+      >
+        Save Changes
+      </button>
     </div>
   );
 };
