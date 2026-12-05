@@ -2,7 +2,7 @@
 
 import ClubCard from "@/components/PostCard";
 import Image from "next/image";
-import { AwardIcon, CalendarDays, CheckCircle2, ChevronRight, Compass, ImageIcon, MessageCircle, ShieldCheck, Store, Video } from 'lucide-react'
+import { AwardIcon, CalendarDays, CheckCircle2, ChevronRight, Compass, ImageIcon, MessageCircle, Newspaper, ShieldCheck, Store, Video } from 'lucide-react'
 import profile from "../../../../public/images/mradouan7.jpg"
 import raja from "../../../../public/images/raja.jpg"
 import widad from "../../../../public/images/widad.jpg"
@@ -22,7 +22,7 @@ import Link from "next/link";
 export default function HomePage() {
     // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI"; //admin
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NDIzNjU4LCJleHAiOjE3OTY1MTAwNTh9.YwTnQ588uk4d3D_Z9BhkNhnYzFvw4uy07B9Z_1lKeOU"; //club
-    
+
     // const role = "ADMIN";
     const role2 = "CLUB"
     const [posts, setPosts] = useState<Post[]>([]);
@@ -224,12 +224,25 @@ export default function HomePage() {
 
                     </div>
                 )}
+                {posts.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-10 text-center">
 
-                {posts.map((post) => (
-                    <PostCard key={post.id} post={post} />
-                ))}
+                        <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
 
+                        <h2 className="text-xl font-semibold text-[#111111]">
+                            {t("noPostsTitle")}
+                        </h2>
 
+                        <p className="text-sm text-[#6B7280] mt-2">
+                            {t("noPostsDescription")}
+                        </p>
+
+                    </div>
+                ) : (
+                    posts.map((post) => (
+                        <PostCard key={post.id} post={post} />
+                    ))
+                )}
 
                 <div ref={observerRef} />
 

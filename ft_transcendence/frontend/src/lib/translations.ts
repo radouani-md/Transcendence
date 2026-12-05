@@ -79,6 +79,11 @@ export const translations = {
         productDeletedToast: "Product deleted.",
         deleteProductFailedToast: "Couldn’t delete the product. Please try again.",
 
+        noPostsTitle: "No posts yet",
+        noPostsDescription: "There are no posts to show right now. Check back later for updates from your favorite clubs!",
+        noProductsTitle: "No products yet",
+        noProductsDescription: "There are no products available right now. Check back later for new items!",
+
     },
 
     ar: {
@@ -161,6 +166,10 @@ export const translations = {
         productDeletedToast: "تم حذف المنتج.",
         deleteProductFailedToast: "تعذّر حذف المنتج. حاول مرة أخرى.",
 
+        noPostsTitle: "لا توجد منشورات بعد",
+        noPostsDescription: "لا توجد منشورات لعرضها حاليًا. عُد لاحقًا للاطّلاع على آخر أخبار أنديتك المفضّلة!",
+        noProductsTitle: "لا توجد منتجات بعد",
+        noProductsDescription: "لا توجد منتجات متاحة حاليًا. عُد لاحقًا للاطّلاع على المنتجات الجديدة!",
 
     },
 };

@@ -5,17 +5,17 @@ import ProductCardEdit from "@/components/ProductCardEdit";
 import { getProduct, postProduct } from "@/lib/api/marketplace";
 import { ProductResponse } from "@/types/product";
 import { Product } from "@/types/product";
-import { CloudUpload, Plus } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { CloudUpload, Plus, ShoppingBag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import { useTranslations } from "use-intl";
 
 
 
 
 export default function Marcketplace() {
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NDIzNjU4LCJleHAiOjE3OTY1MTAwNTh9.YwTnQ588uk4d3D_Z9BhkNhnYzFvw4uy07B9Z_1lKeOU"; //club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI";
     const role = "FAN";
     const [media, setMedia] = useState<File | null>(null);
     const [products, setProduct] = useState<Product[]>([]);
@@ -28,7 +28,6 @@ export default function Marcketplace() {
     const observerRef = useRef<HTMLDivElement | null>(null);
     const [activeTab, setActiveTab] = useState<"all" | "mine">("all");
     const t = useTranslations();
-    const format = useFormatter();
 
 
     // let activeTab: string = "all";
@@ -80,7 +79,7 @@ export default function Marcketplace() {
 
             }
             catch (error) {
-                toast.error(t("loadProductsFailedToast"));
+                toast.error("Failed to fetch product");
             }
             finally {
                 loadingRef.current = false;
@@ -122,8 +121,8 @@ export default function Marcketplace() {
         if (!media || price === "" || price.length > 7 || !titleTxt.trim()) {
             // console.log(`${media}, ${price}, ${titleTxt}`)
             if (price.length > 7)
-                toast.error(("productPriceTooLongToast"));
-            toast.error(t("productFieldsRequiredToast"));
+                toast.error("Price too large");
+            toast.error("Please try to fill fields");
             return;
         }
         try {
@@ -131,10 +130,10 @@ export default function Marcketplace() {
             await postProduct(token, media, titleTxt, Number(price));
             setTitleTxt('');
             setPrice('');
-            toast.success(("productListedToast"));
+            toast.success('The post added successfully');
         }
         catch (error) {
-            toast.error(t("listProductFailedToast"));
+            console.log("Failed to post Product");
         }
 
     }
@@ -156,11 +155,11 @@ export default function Marcketplace() {
                 onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file && file?.size > 50 * 1024 * 1024)
-                        toast.error(("productImageTooLargeToast"));
+                        toast.error("error size too large");
                     else if (file) setMedia(file);
 
                     if (!file?.type.startsWith('image'))
-                        toast.error(("productImageRequiredToast"));
+                        toast.error("error uploading must be video");
                 }}
             />
             {role === "FAN" && (
@@ -187,7 +186,7 @@ export default function Marcketplace() {
                             onClick={() => document.getElementById('photo-upload')?.click()}
                             className={`flex items-center justify-center gap-2 bg-[#0055FF] ${media?.type.startsWith('image') ? "border-2 bg-[#0055ff88] border-amber-50" : "border-2 bg-[#000000] border-amber-50"} text-white px-2 sm:px-3 h-10 rounded-lg font-medium text-sm lg:text-base cursor-pointer hover:bg-[#0044CC] transition-colors duration-200 shrink-0`}
                         >
-                            <span className="">{t("uploadProduct")}</span>
+                            <span className=""> {t("uploadProduct")} </span>
                         </button>
 
                     </div>
@@ -270,19 +269,31 @@ export default function Marcketplace() {
                 </div>
             )}
 
-            <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
+            {products.length === 0 ? (
+                <div className="flex flex-col items-center justify-center bg-transparent     rounded-xl p-10 text-center">
 
-                {/* {products.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                ))}  */}
-                {visibleProduct.map((product) =>
-                    activeTab === 'all' ? (
-                        <ProductCard key={product.id} product={product} />
-                    ) : (
-                        <ProductCardEdit key={product.id} product={product} />
-                    ))}
+                    <ShoppingBag className="w-12 h-12 text-[#FF4D00] mb-4" />
 
-            </section>
+                    <h2 className="text-xl font-semibold text-[#111111]">
+                       {t("noProductsTitle")}
+                    </h2>
+
+                    <p className="text-sm text-[#6B7280] mt-2 max-w-sm">
+                        {t("noProductsDescription")}
+                    </p>
+
+                </div>
+            ) : (
+                <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
+                    {visibleProduct.map((product) =>
+                        activeTab === 'all' ? (
+                            <ProductCard key={product.id} product={product} />
+                        ) : (
+                            <ProductCardEdit key={product.id} product={product} />
+                        ))}
+
+                </section>
+            )}
 
         </div>
     )
