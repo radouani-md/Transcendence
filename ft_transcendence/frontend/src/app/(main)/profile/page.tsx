@@ -22,7 +22,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwidXNlclR5cGUiOiJVU0VSIiwiaWF0IjoxNzk2NDE5NTE2LCJleHAiOjE3OTY1MDU5MTZ9.Eb5Bu6OA79krOpPSOHnSJye4o0vfxULsjeWwgaRSPRQ";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlclR5cGUiOiJVU0VSIiwiaWF0IjoxNzk2NDgzMDYzLCJleHAiOjE3OTY1Njk0NjN9.ajibQnjxkmqyo1lGv9jVGMaDBqf3UQwhZiPlhM1LsBA";
     let cancelled = false;
 
     if (!token) {

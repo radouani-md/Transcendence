@@ -39,6 +39,7 @@ services:
     depends_on:
       - frontend
       - auth-service-youssef
+      - profile-service
       - social-service
     networks:
       - app
