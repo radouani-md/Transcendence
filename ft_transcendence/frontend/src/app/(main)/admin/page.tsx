@@ -11,28 +11,38 @@ import {
 // import { cn } from "cn";
 import { createUserAD, deleteUser, getAdminUsers, updateUsername } from "@/lib/api/admin";
 import { CreateUser, User, UserAdResponse } from "@/types/admin";
-import { Users, Shield, UserRound, Sheet, X, Search, Plus, Pencil, Trash2 } from "lucide-react";
+import { Users, Shield, UserRound, Sheet, X, Search, Plus, Pencil, Trash2, Router } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { AdminUser } from "@/types/admin";
 import type { SubmitEvent } from "react";
 import { toast } from "react-toastify";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 
 
 
 export default function AdminPage() {
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NjMxNTU3NCwiZXhwIjoxNzk2NDAxOTc0fQ.zZHTbZgQD0KeVXIcFoCX4jXd3OumNmO_dyLn6X50nVk";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NjQ3NzMzMCwiZXhwIjoxNzk2NTYzNzMwfQ.SY-PjowTCsdSf6ezFJfPL5igzFKaXgCokzPS0062uns";
     const [search, setSearch] = useState("");
     const [editUsername, setEditUsername] = useState("");
     const [showAddUser, setShowAddUser] = useState(false);
     const [users, setUsers] = useState<User[]>([]);
     const [userToEdit, setUserToEdit] = useState<User | null>(null);
     const [userToDelete, setUserToDelete] = useState<User | null>(null);
+    const t = useTranslations();
+    const router = useRouter()
+
+    const roleLabels = {
+        CLUB: t("roleClub"),
+        FAN: t("roleFan"),
+        ADMIN: t("roleAdmin"),
+    };
     const [newUser, setNewUser] = useState<CreateUser>({
         username: "",
         email: "",
         password: "",
-        role: "FAN",
+        role: "FAN"
     });
 
 
@@ -45,7 +55,7 @@ export default function AdminPage() {
         const username = editUsername.trim();
 
         if (!username) {
-            toast.error("Username cannot be empty");
+            toast.error(t("usernameRequiredToast"));
             return;
         }
 
@@ -61,9 +71,9 @@ export default function AdminPage() {
             );
 
             setUserToEdit(null);
-            toast.success("Username updated successfully");
+            toast.success(t("usernameUpdatedToast"));
         } catch (error) {
-            toast.error("Failed to update username");
+            toast.error(t("updateUsernameFailedToast"));
         }
     };
 
@@ -98,7 +108,7 @@ export default function AdminPage() {
         e.preventDefault();
         try {
             const result = await createUserAD(token, newUser);
-            toast.success("User has been added successfully!");
+            toast.success(t("userCreatedToast"));
             setShowAddUser(false);
             setNewUser({
                 username: "",
@@ -107,12 +117,13 @@ export default function AdminPage() {
                 role: "FAN"
             })
             console.log("User created successfully");
-
+            // router.refresh();
+            // window.location.reload();
             setShowAddUser(false);
         } catch (error) {
             // console.error("Failed to create user:", error);
             setShowAddUser(false);
-            toast.error("Can't add user !");
+            toast.error(t("createUserFailedToast"));
 
         }
     };
@@ -120,20 +131,20 @@ export default function AdminPage() {
         toast(
             ({ closeToast }) => (
                 <div>
-                    <p className="text-black">Delete {user.username ?? user.email}?</p>
+                    <p className="text-black"> {t("delete")} {user.username ?? user.email}?</p>
 
-                    <p className="text-black">This action cannot be undone.</p>
+                    <p className="text-black"> {t("deletePostWarning")} </p>
 
                     <div className="flex gap-2 mt-4">
                         <button className="cursor-pointer px-3 py-2 rounded-lg hover:bg-[#e6e0e0]" onClick={closeToast}>
-                            Cancel
+                            {t("cancel")}
                         </button>
 
                         <button
                             onClick={() => handleDeleteUser(user.id, closeToast)}
                             className="bg-red-500 text-white px-3 py-2 rounded-lg cursor-pointer hover:bg-[#fb2c36d2]"
                         >
-                            Delete
+                            {t("delete")}
                         </button>
                     </div>
                 </div>
@@ -154,10 +165,10 @@ export default function AdminPage() {
 
             setUsers(prev => prev.filter(user => user.id !== userId));
 
-            toast.success("User deleted successfully");
+            toast.success(t("userDeletedToast"));
             closeToast();
         } catch (error) {
-            toast.error("Failed to delete user");
+            toast.error(t("deleteUserFailedToast"));
         }
     };
 
@@ -165,13 +176,13 @@ export default function AdminPage() {
     return (
         <div className="flex flex-col gap-6 p-4 lg:p-6">
             <h1 className="text-2xl font-bold text-[#111111]">
-                Admin Dashboard
+                {t("adminDashboard")}
             </h1>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="bg-white rounded-xl border border-[#E5E7EB] p-5">
                     <div className="flex items-center justify-between">
                         <h2 className="text-sm text-[#6B7280]">
-                            Total Users
+                            {t("totalUsers")}
                         </h2>
 
                         <Users className="w-6 h-6 text-[#0055FF]" />
@@ -184,7 +195,7 @@ export default function AdminPage() {
                 <div className="bg-white rounded-xl border border-[#E5E7EB] p-5">
                     <div className="flex items-center justify-between">
                         <h2 className="text-sm text-[#6B7280]">
-                            Clubs
+                            {t("clubs")}
                         </h2>
 
                         <Shield className="w-6 h-6 text-[#0055FF]" />
@@ -197,7 +208,7 @@ export default function AdminPage() {
                 <div className="bg-white rounded-xl border border-[#E5E7EB] p-5">
                     <div className="flex items-center justify-between">
                         <h2 className="text-sm text-[#6B7280]">
-                            Fans
+                            {t("fans")}
                         </h2>
 
                         <UserRound className="w-6 h-6 text-[#0055FF]" />
@@ -212,11 +223,11 @@ export default function AdminPage() {
                 <div className="flex items-center justify-between">
                     <div>
                         <h2 className="text-xl font-semibold text-[#111111]">
-                            Users Management
+                            {t("userManagement")}
                         </h2>
 
                         <p className="text-sm text-[#6B7280] mt-1">
-                            Manage registered users and clubs
+                            {t("userManagementDescription")}
                         </p>
                     </div>
 
@@ -231,7 +242,7 @@ export default function AdminPage() {
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search users..."
+                            placeholder={t("searchUsersPlaceholder")}
                             className="w-full pl-10 pr-4 py-2.5 border border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF]"
                         />
                     </div>
@@ -242,7 +253,7 @@ export default function AdminPage() {
                         className="flex items-center justify-center gap-2 bg-[#0055FF] text-white px-4 py-2.5 rounded-lg hover:bg-[#0044CC] cursor-pointer"
                     >
                         <Plus className="w-5 h-5" />
-                        Add User
+                        {t("addUser")}
                     </button>
 
                 </div>
@@ -251,15 +262,15 @@ export default function AdminPage() {
                         <thead className="bg-[#F9FAFB]">
                             <tr>
                                 <th className="px-4 py-3 text-sm font-semibold text-[#6B7280]">
-                                    User
+                                    {t("user")}
                                 </th>
 
                                 <th className="px-4 py-3 text-sm font-semibold text-[#6B7280]">
-                                    Type
+                                    {t("accountType")}
                                 </th>
 
                                 <th className="px-4 py-3 text-sm font-semibold text-[#6B7280]">
-                                    Actions
+                                    {t("actions")}
                                 </th>
                             </tr>
                         </thead>
@@ -281,7 +292,7 @@ export default function AdminPage() {
                                     </td>
 
                                     <td className="px-4 py-4">
-                                        {user.role}
+                                        {roleLabels[user.role]}
                                     </td>
 
                                     <td className="px-4 py-4">
@@ -317,16 +328,16 @@ export default function AdminPage() {
             >
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Add User</DialogTitle>
+                        <DialogTitle>{t("addUser")}</DialogTitle>
                         <DialogDescription>
-                            Add user's information.
+                            {t("addUserDescription")}
                         </DialogDescription>
                     </DialogHeader>
                     {showAddUser && (
                         <form onSubmit={handelCreateUser}>
                             <div className="mt-6">
                                 <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
-                                    Username
+                                    {t("username")}
                                 </label>
 
                                 <input
@@ -340,13 +351,13 @@ export default function AdminPage() {
                                         })
                                     }
                                     id="user-username"
-                                    placeholder="Enter username"
+                                    placeholder={t("usernamePlaceholder")}
                                     className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
                                 />
                             </div>
                             <div className="mt-4">
                                 <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-email">
-                                    Email
+                                    {t("email")}
                                 </label>
 
                                 <input
@@ -360,7 +371,7 @@ export default function AdminPage() {
                                             email: e.target.value,
                                         })
                                     }
-                                    placeholder="Enter email"
+                                    placeholder={t("emailPlaceholder")}
                                     className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
                                 />
                             </div>
@@ -369,7 +380,7 @@ export default function AdminPage() {
                                     htmlFor="user-password"
                                     className="block text-sm font-medium text-[#111111] mb-2"
                                 >
-                                    Password
+                                    {t("password")}
                                 </label>
 
                                 <input
@@ -383,7 +394,7 @@ export default function AdminPage() {
                                             password: e.target.value,
                                         })
                                     }
-                                    placeholder="Enter password"
+                                    placeholder={t("passwordPlaceholder")}
                                     className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
                                 />
                             </div>
@@ -392,7 +403,7 @@ export default function AdminPage() {
                                     htmlFor="role"
                                     className="block text-sm font-medium text-[#111111] mb-2"
                                 >
-                                    Account Type
+                                    {t("accountType")}
                                 </label>
 
                                 <select
@@ -406,8 +417,8 @@ export default function AdminPage() {
                                     }
                                     className="w-full px-4 py-3 border border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] bg-white"
                                 >
-                                    <option value="FAN">Fan</option>
-                                    <option value="CLUB">Club</option>
+                                    <option value="FAN">{t("roleFan")}</option>
+                                    <option value="CLUB">{t("roleClub")}</option>
                                 </select>
                             </div>
                             <div className="flex justify-end gap-3 mt-6">
@@ -416,14 +427,14 @@ export default function AdminPage() {
                                     onClick={() => setShowAddUser(false)}
                                     className="px-4 py-2 border border-[#E5E7EB] rounded-lg cursor-pointer"
                                 >
-                                    Cancel
+                                    {t("cancel")}
                                 </button>
 
                                 <button
                                     type="submit"
                                     className="px-4 py-2 bg-[#0055FF] text-white rounded-lg hover:bg-[#0044CC] cursor-pointer"
                                 >
-                                    Create User
+                                    {t("createUser")}
                                 </button>
                             </div>
 
@@ -437,11 +448,12 @@ export default function AdminPage() {
                     if (!open) setUserToEdit(null);
                 }}
             >
-                <DialogContent className="sm:max-w-md">
+                <DialogContent className="sm:max-w-md"
+                >
                     <DialogHeader>
-                        <DialogTitle>Edit User</DialogTitle>
+                        <DialogTitle> {t("editUser")}</DialogTitle>
                         <DialogDescription>
-                            Update the username {userToEdit?.username}.
+                            {t("editUser")} {userToEdit?.username}.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -452,7 +464,7 @@ export default function AdminPage() {
                                     htmlFor="edit-username"
                                     className="block text-sm font-medium mb-2"
                                 >
-                                    Username
+                                    {t("username")}
                                 </label>
 
                                 <input
@@ -470,16 +482,16 @@ export default function AdminPage() {
                                 <button
                                     type="button"
                                     onClick={() => setUserToEdit(null)}
-                                    className="px-4 py-2 border border-[#E5E7EB] rounded-lg"
+                                    className="px-4 py-2 cursor-pointer border border-[#E5E7EB] rounded-lg"
                                 >
-                                    Cancel
+                                    {t("cancel")}
                                 </button>
 
                                 <button
                                     type="submit"
-                                    className="px-4 py-2 bg-[#0055FF] text-white rounded-lg"
+                                    className="px-4 py-2 bg-[#0055FF] cursor-pointer text-white rounded-lg"
                                 >
-                                    Save Changes
+                                    {t("saveChanges")}
                                 </button>
                             </div>
                         </form>

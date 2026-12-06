@@ -26,7 +26,7 @@ type PostCardProps = {
 };
 
 export default function PostCard({ post }: PostCardProps) {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NTAyNjA5LCJleHAiOjE3OTY1ODkwMDl9.ldGDdLVL7Mcqm1zC24Q3ac2M55mcG7k4MZREA8m4g7A";
     const toastId = `comments-${post.id}`;
     const [isDeleted, seIsDeleted] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -137,7 +137,8 @@ export default function PostCard({ post }: PostCardProps) {
 
     async function deletePostHnadler() {
 
-        if (!token) return;
+        if (!token)
+            throw new Error("Token missing");
         try {
             await deletePost(token, post.id);
             setIsMenuOpen(false);
@@ -166,7 +167,14 @@ export default function PostCard({ post }: PostCardProps) {
                         </button>
 
                         <button
-                            onClick={() => deletePostHnadler()}
+                            onClick={async () => {
+                                try {
+                                    await deletePostHnadler();
+                                    closeToast();
+                                } catch (error) {
+                                    toast.error(t("deletePostFailedToast"));
+                                }
+                            }}
                             className="bg-red-500 text-white px-3 py-2 rounded-lg cursor-pointer hover:bg-[#fb2c36d2]"
                         >
                             {t("delete")}
@@ -176,7 +184,6 @@ export default function PostCard({ post }: PostCardProps) {
             ),
             {
                 position: "bottom-right",
-                autoClose: false,
                 closeButton: false
             }
         );

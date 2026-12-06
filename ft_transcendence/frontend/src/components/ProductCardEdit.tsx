@@ -18,7 +18,7 @@ type ProductCardProps = {
 };
 
 const ProductCardEdit = ({ product }: ProductCardProps) => {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NTAyNjA5LCJleHAiOjE3OTY1ODkwMDl9.ldGDdLVL7Mcqm1zC24Q3ac2M55mcG7k4MZREA8m4g7A";
     const [IsDeleted, setIsDeleted] = useState(false);
     const [media, setMedia] = useState<File | null>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -71,6 +71,36 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
 
     }
 
+        const confirmDelete = () => {
+        toast(
+            ({ closeToast }) => (
+                <div>
+                    <p className="text-black">{t("confirmDeletePost")}</p>
+
+                    <p className="text-black">{t("deletePostWarning")}</p>
+
+                    <div className="flex gap-2 mt-4">
+                        <button className="cursor-pointer px-3 py-2 rounded-lg hover:bg-[#e6e0e0]" onClick={closeToast}>
+                            {t("cancel")}
+                        </button>
+
+                        <button
+                            onClick={() => deleteProductHandler()}
+                            className="bg-red-500 text-white px-3 py-2 rounded-lg cursor-pointer hover:bg-[#fb2c36d2]"
+                        >
+                            {t("delete")}
+                        </button>
+                    </div>
+                </div>
+            ),
+            {
+                position: "bottom-right",
+                autoClose: false,
+                closeButton: false
+            }
+        );
+    };
+
 
 
     return (
@@ -111,7 +141,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                         </button>
                         <button
                             className=" text-white hover:bg-[#ff2222b7]  bg-[#ff2222] text-sm h-8 w-15 px-2 py-1 rounded-lg font-medium cursor-pointer transition-colors duration-200"
-                            onClick={deleteProductHandler}
+                            onClick={confirmDelete}
                         >
                             {t("delete")}
                         </button>
