@@ -122,14 +122,14 @@ export default function HomePage() {
     async function postPostsHandler() {
         if (!token) return;
         if (!media || !text.trim()) {
-            toast.error("Please try to fill fields");
+            toast.error(t("postFieldsRequiredToast"));
             return;
         }
         try {
 
             await postPostMedia(token, media, text);
             setText('');
-            toast.success('The post added successfully')
+            toast.success(t("postPublishedToast"))
         }
         catch (error) {
             console.log("Failed to post Post:", error);
@@ -149,11 +149,12 @@ export default function HomePage() {
                 onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file && file?.size > 50 * 1024 * 1024)
-                        toast.error("error size too large");
+                        toast.error(t("postFileTooLargeToast"));
+                    if (!file?.type.startsWith('image')) {
+                        toast.error(t("postImageRequiredToast"));
+                        return;
+                    }
                     else if (file) setMedia(file);
-
-                    if (!file?.type.startsWith('image'))
-                        toast.error("error uploading must be image");
 
                 }}
             />
@@ -166,11 +167,14 @@ export default function HomePage() {
                 onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file && file?.size > 50 * 1024 * 1024)
-                        toast.error("error size too large");
+                        toast.error(t("postFileTooLargeToast"));
+                    if (!file?.type.startsWith('video')){
+
+                        toast.error(t("postVideoRequiredToast"));
+                        return;
+                    }
                     else if (file) setMedia(file);
 
-                    if (!file?.type.startsWith('video'))
-                        toast.error("error uploading must be video");
                 }}
             />
             <section className="lg:col-span-2 flex flex-col gap-6">

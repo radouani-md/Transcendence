@@ -5,18 +5,23 @@ import ProductCardEdit from "@/components/ProductCardEdit";
 import { getProduct, postProduct } from "@/lib/api/marketplace";
 import { ProductResponse } from "@/types/product";
 import { Product } from "@/types/product";
-import { CloudUpload, Plus, ShoppingBag } from "lucide-react";
+import { CloudUpload, Plus, RollerCoaster, ShoppingBag } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useTranslations } from "use-intl";
 
 
-
+export type Role = {
+    roles: "FAN" | "CLUB" | "ADMIN";
+}
 
 export default function Marcketplace() {
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI";
-    const role = "FAN";
+    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NjQ3NzMzMCwiZXhwIjoxNzk2NTYzNzMwfQ.SY-PjowTCsdSf6ezFJfPL5igzFKaXgCokzPS0062uns"; admin
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NTAyNjA5LCJleHAiOjE3OTY1ODkwMDl9.ldGDdLVL7Mcqm1zC24Q3ac2M55mcG7k4MZREA8m4g7A";
+
+    const role: Role = { roles: "CLUB" };
     const [media, setMedia] = useState<File | null>(null);
     const [products, setProduct] = useState<Product[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
@@ -28,6 +33,7 @@ export default function Marcketplace() {
     const observerRef = useRef<HTMLDivElement | null>(null);
     const [activeTab, setActiveTab] = useState<"all" | "mine">("all");
     const t = useTranslations();
+    const router = useRouter()
 
 
     // let activeTab: string = "all";
@@ -79,7 +85,7 @@ export default function Marcketplace() {
 
             }
             catch (error) {
-                toast.error("Failed to fetch product");
+                toast.error(t("listProductFailedToast"));
             }
             finally {
                 loadingRef.current = false;
@@ -122,7 +128,7 @@ export default function Marcketplace() {
             // console.log(`${media}, ${price}, ${titleTxt}`)
             if (price.length > 7)
                 toast.error("Price too large");
-            toast.error("Please try to fill fields");
+            toast.error(t("productFieldsRequiredToast"));
             return;
         }
         try {
@@ -130,7 +136,8 @@ export default function Marcketplace() {
             await postProduct(token, media, titleTxt, Number(price));
             setTitleTxt('');
             setPrice('');
-            toast.success('The post added successfully');
+            toast.success(t("productListedToast"));
+            router.refresh();
         }
         catch (error) {
             console.log("Failed to post Product");
@@ -155,14 +162,14 @@ export default function Marcketplace() {
                 onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file && file?.size > 50 * 1024 * 1024)
-                        toast.error("error size too large");
+                        toast.error(t("productImageTooLargeToast"));
                     else if (file) setMedia(file);
 
                     if (!file?.type.startsWith('image'))
-                        toast.error("error uploading must be video");
+                        toast.error(t("productImageRequiredToast"));
                 }}
             />
-            {role === "FAN" && (
+            {role.roles !== "ADMIN" && (
 
                 <section className=" bg-white border border-[#E5E7EB] rounded-xl p-4 flex flex-col gap-4 justify-between w-full">
                     <div className="flex justify-between">
@@ -239,7 +246,7 @@ export default function Marcketplace() {
                     </div>
                 </section>
             )}
-            {role === "FAN" && (
+            {role.roles !== "ADMIN" && (
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 mb-4">
 
@@ -275,7 +282,7 @@ export default function Marcketplace() {
                     <ShoppingBag className="w-12 h-12 text-[#FF4D00] mb-4" />
 
                     <h2 className="text-xl font-semibold text-[#111111]">
-                       {t("noProductsTitle")}
+                        {t("noProductsTitle")}
                     </h2>
 
                     <p className="text-sm text-[#6B7280] mt-2 max-w-sm">

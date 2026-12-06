@@ -1,4 +1,5 @@
 import { PostMedia, PostsResponse } from "@/types/post";
+import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 
 const SOCIAL_API_URL =
@@ -60,15 +61,17 @@ export async function deletePost(token: string, postId: number) {
     const response = await fetch(url, {
         method: "DELETE",
         headers: {
-            Authorization: `Bearer ${token}`
-        }
+            Authorization: `Bearer ${token}`,
+        },
     });
 
     if (!response.ok) {
-        throw new Error(`Failed to unlike post: ${response.status}`);
+        const error = await response.text();
+
+        console.error("Delete API error:", response.status, error);
+
+        throw new Error(`Failed to delete post: ${response.status}`);
     }
-    const data = await response.json();
 
-
-    return (data);
+    return true;
 }
