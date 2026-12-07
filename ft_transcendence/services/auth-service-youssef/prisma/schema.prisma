@@ -5,29 +5,19 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas = ["public"]
 }
-
-enum UserType {
-  USER
+enum Role {
+  FAN
   CLUB
-
-  @@schema("public")
+  ADMIN
 }
 
 model User {
   id        Int      @id @default(autoincrement())
-  username  String
+  username  String   @unique
   email     String   @unique
   password  String
-  userType  UserType @default(USER)
-
-  bio       String?
-  avatarUrl String? @default("default-avatar.jpeg")
-  coverUrl  String? @default("default-cover.jpeg")
-
+  role      Role     @default(FAN)
   createdAt DateTime @default(now())
-  updatedAt DateTime? @default(now()) @updatedAt
-
-  @@schema("public")
+  updatedAt DateTime @updatedAt
 }

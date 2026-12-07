@@ -1,5 +1,5 @@
 import { SetMetadata } from "@nestjs/common";
-import { UserType } from "../utils/enums.js";
+import { Role } from "../utils/enums.js";
 
 
-export const Roles = (...roles: UserType[]) => SetMetadata('roles', roles);
+export const Roles = (...roles: Role[]) => SetMetadata('roles', roles);
