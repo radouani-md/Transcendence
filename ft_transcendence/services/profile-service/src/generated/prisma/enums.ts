@@ -9,9 +9,7 @@
 * 🟢 You can import this file directly.
 */
 
-export const UserType = {
-  USER: 'USER',
-  CLUB: 'CLUB'
-} as const
 
-export type UserType = (typeof UserType)[keyof typeof UserType]
+
+// This file is empty because there are no enums in the schema.
+export {}

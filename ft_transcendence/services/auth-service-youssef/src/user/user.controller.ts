@@ -6,7 +6,7 @@ import { AuthGuard  } from '../guards/auth.guard.js'
 import { AuthRolesGuard } from '../guards/auth-role.guard.js';
 import { CurrentUser } from '../decorators/current-user.decorator.js';
 import { Roles } from '../decorators/user-role.decorator.js';
-import { UserType } from '../utils/enums.js'; 
+import { Role } from '../utils/enums.js'; 
 import * as type from '../utils/type.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 
@@ -34,7 +34,7 @@ export class UserController {
     }
 
     @Get()
-    @Roles(UserType.ADMIN)
+    @Roles(Role.ADMIN)
     @UseGuards(AuthRolesGuard)
     public getAllUsers() {
         return this.userService.getAll();

@@ -51,7 +51,8 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  User: 'User'
+  Profile: 'Profile',
+  ProfilePhoto: 'ProfilePhoto'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -70,20 +71,25 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-export const UserScalarFieldEnum = {
+export const ProfileScalarFieldEnum = {
   id: 'id',
-  username: 'username',
-  email: 'email',
-  password: 'password',
-  userType: 'userType',
+  userId: 'userId',
   bio: 'bio',
   avatarUrl: 'avatarUrl',
-  coverUrl: 'coverUrl',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  coverUrl: 'coverUrl'
 } as const
 
-export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
+
+
+export const ProfilePhotoScalarFieldEnum = {
+  id: 'id',
+  imageUrl: 'imageUrl',
+  profileId: 'profileId',
+  createdAt: 'createdAt'
+} as const
+
+export type ProfilePhotoScalarFieldEnum = (typeof ProfilePhotoScalarFieldEnum)[keyof typeof ProfilePhotoScalarFieldEnum]
 
 
 export const SortOrder = {

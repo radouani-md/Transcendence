@@ -6,7 +6,7 @@ import * as bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 import { JWTPayloadType, AccessTokenType } from '../utils/type.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
-
+import { Role } from '../generated/prisma/enums.js';
 @Injectable()
 export class UserService {
 
@@ -16,7 +16,7 @@ export class UserService {
         ){}
 
     public async register(registerDto: RegisterDto): Promise<AccessTokenType> {
-        const { email, password, username } = registerDto;
+        const { email, password, username, role } = registerDto;
 
         const userFromDB = await this.prisma.user.findUnique({
             where: { email },
@@ -32,12 +32,34 @@ export class UserService {
                 email,
                 username,
                 password: hashedPassword,
+                role: role ?? Role.FAN,
             },
         });
 
+        const response = await fetch(
+            `${process.env.PROFILE_SERVICE_URL}/api/profile/me/internal`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-internal-key": process.env.INTERNAL_API_KEY!,
+                },
+                body: JSON.stringify({
+                    userId: newUser.id,
+                }),
+            },
+        );
+
+        if (!response.ok) {
+            console.error("Profile status:", response.status);
+            console.error("Profile error:", await response.text());
+
+            throw new Error("Failed to create user profile");
+        }
+
         const payload: JWTPayloadType = {
             id: newUser.id,
-            userType: newUser.userType,
+            role: newUser.role,
         };
         const accessToken = await this.genretJWT(payload);
 
@@ -64,7 +86,7 @@ export class UserService {
         if (!isPasswordMatch)
             throw new UnauthorizedException("Invalid email or password");
         
-        const payload: JWTPayloadType =  { id: user.id, userType: user.userType};
+        const payload: JWTPayloadType =  { id: user.id, role: user.role};
         const accessToken = await  this.genretJWT(payload);
 
         return {accessToken};

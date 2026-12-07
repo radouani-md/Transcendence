@@ -1,7 +1,7 @@
 
 export type JWTPayloadType = {
   id: number;
-  userType: string;
+  role: string;
 };
 
 export type AccessTokenType = {

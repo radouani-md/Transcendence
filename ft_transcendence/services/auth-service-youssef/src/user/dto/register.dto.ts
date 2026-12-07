@@ -3,10 +3,11 @@ import {IsString,
     IsEmail,
     MaxLength,
     MinLength,
-    Length
+    Length,
+    IsEnum
 } from 'class-validator'
 
-
+import { Role } from '../../generated/prisma/enums.js';
 export class RegisterDto {
     @IsEmail()
     @MaxLength(250)
@@ -21,5 +22,9 @@ export class RegisterDto {
     @IsString()
     @Length(2, 150)
     username:string;
+
+    @IsString()
+    @IsEnum(Role)
+    role?: Role;
 
 }

@@ -9,7 +9,7 @@ import type { Request } from 'express';
 
 interface AuthUser {
   id: number;
-  userType?: string;
+  role?: string;
 }
 
 interface AuthenticatedRequest extends Request {
@@ -20,7 +20,6 @@ interface AuthenticatedRequest extends Request {
 export class ProfileAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-
     const token = request.headers.authorization;
 
     if (!token?.startsWith('Bearer ')) {
@@ -50,13 +49,9 @@ export class ProfileAuthGuard implements CanActivate {
       );
     }
 
-    console.log("Auth status:", response.status);
-    console.log("Auth response:", await response.clone().text());
-    console.log("yuossef");
     if (response.status === 401 || response.status === 403) {
         throw new UnauthorizedException('Invalid token');
     }
-    console.log("yuossef");
 
     if (!response.ok) {
       throw new ServiceUnavailableException('Auth verification failed');

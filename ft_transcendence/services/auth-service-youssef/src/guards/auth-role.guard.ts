@@ -11,7 +11,7 @@ import type { JWTPayloadType } from '../utils/type.js';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
-import { UserType } from '../generated/prisma/enums.js';
+import { Role } from '../generated/prisma/enums.js';
 import { UserService } from '../user/user.service.js';
 import { CURRENT_USER_KEY } from '../constants/constants.js';
 
@@ -30,7 +30,7 @@ export class AuthRolesGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
 
-    const roles: UserType = this.reflector.getAllAndOverride('roles', [context.getHandler(), context.getClass()])
+    const roles: Role = this.reflector.getAllAndOverride('roles', [context.getHandler(), context.getClass()])
     if (!roles || roles.length === 0)
         return false;
 
@@ -53,7 +53,7 @@ export class AuthRolesGuard implements CanActivate {
         const user = await this.userService.getCurentUser(payload.id);
         if (!user) return false;
 
-        if (roles.includes(user.userType)) {
+        if (roles.includes(user.role)) {
             request[CURRENT_USER_KEY] = payload;
             return true;
         }
