@@ -1,6 +1,9 @@
 # Uploaded images and videos from social-service
 ft_transcendence/services/social-service/images/
 
+# A personal file where I explain concepts.
+ft_transcendence/youssef/
+
 # TypeScript generated files
 *.tsbuildinfo
 

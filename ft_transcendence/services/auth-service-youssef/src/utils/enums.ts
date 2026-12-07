@@ -1,5 +1,5 @@
 
-export enum UserType  {
+export enum Role  {
     ADMIN = 'admin',
-    NORMAL_USER = 'normal_user'
+    FAN = 'normal_user'
 };
