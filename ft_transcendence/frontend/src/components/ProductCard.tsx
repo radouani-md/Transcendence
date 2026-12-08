@@ -7,7 +7,7 @@ import { Product } from "@/types/product";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { postBuyingProducts } from "@/lib/api/marketplace";
-import {useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 
 type ProductCardProps = {
@@ -17,7 +17,9 @@ type ProductCardProps = {
 const ProductCard = ({ product }: ProductCardProps) => {
 
     const [isBought, setIsBought] = useState(product.isBought);
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NTAyNjA5LCJleHAiOjE3OTY1ODkwMDl9.ldGDdLVL7Mcqm1zC24Q3ac2M55mcG7k4MZREA8m4g7A";
+    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NTAyNjA5LCJleHAiOjE3OTY1ODkwMDl9.ldGDdLVL7Mcqm1zC24Q3ac2M55mcG7k4MZREA8m4g7A";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NjY2MzkzLCJleHAiOjE3OTY3NTI3OTN9.maIKICTzRX_CMvJTngRpDAHQM7mBsTyWLLou2IWTUSs";
+
     const t = useTranslations();
 
     async function handelBuying() {

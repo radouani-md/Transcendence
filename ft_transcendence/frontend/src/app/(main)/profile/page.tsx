@@ -24,8 +24,8 @@ export default function ProfilePage() {
 
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Nywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjU3OTQ5OSwiZXhwIjoxNzk2NjY1ODk5fQ.JyNMeyyDPvIBXJn4-g0plAOOI25c8pORrDEb_9K9Y7k";
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY2MzkzODAsImV4cCI6MTc5NjcyNTc4MH0.J_QRLDhxvnYAsnLVl3KryPhjZwNNmvSURWh-QQN3OyI";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NjY2MzkzLCJleHAiOjE3OTY3NTI3OTN9.maIKICTzRX_CMvJTngRpDAHQM7mBsTyWLLou2IWTUSs";
+    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY2MzkzODAsImV4cCI6MTc5NjcyNTc4MH0.J_QRLDhxvnYAsnLVl3KryPhjZwNNmvSURWh-QQN3OyI";
     let cancelled = false;
 
     if (!token) {
