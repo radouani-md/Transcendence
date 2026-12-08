@@ -214,27 +214,27 @@ export class ProfileService {
     }
 
     async uploadPhoto(userId: number, imageUrl: string) {
-    const profile = await this.getProfile(userId);
+        const profile = await this.getProfile(userId);
 
-    if (!profile) {
-        throw new NotFoundException("Profile not found");
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        return this.prisma.profilePhoto.create({
+            data: {
+                profileId: profile.id,
+                imageUrl,
+            },
+        });
     }
 
-    return this.prisma.profilePhoto.create({
-        data: {
-        profileId: profile.id,
-        imageUrl,
-        },
-    });
-    }
-
-    public async removeBio (id: number) {
-        const profile = await this.getProfile(id);
+    public async removeBio (userId: number) {
+        const profile = await this.getProfile(userId);
         if(!profile)
             throw new NotFoundException("Profile not found");
 
         await this.prisma.profile.update({
-            where: {id},
+            where: {userId},
             data: {
                 bio: null,
             }

@@ -9,8 +9,11 @@ import ImageAvatar from "@/components/components-profile/ImageAvatar";
 import ImageCover from "@/components/components-profile/ImageCover";
 import ImagePhoto from "@/components/components-profile/ImagePhoto";
 import InfoUser from "@/components/components-profile/InfoUser";
-import {getMyProfile, getMyProfilePhoto} from "@/lib/api/profile";
+import {getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto} from "@/lib/api/profile";
+// import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
 import type { Profile, ProfilePhoto } from "@/lib/api/profile";
+
+import { useSearchParams } from "next/navigation";
 
 export default function ProfilePage() {
 
@@ -22,60 +25,75 @@ export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    // const token = sessionStorage.getItem("access_token");
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Nywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjU3OTQ5OSwiZXhwIjoxNzk2NjY1ODk5fQ.JyNMeyyDPvIBXJn4-g0plAOOI25c8pORrDEb_9K9Y7k";
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY2MzkzODAsImV4cCI6MTc5NjcyNTc4MH0.J_QRLDhxvnYAsnLVl3KryPhjZwNNmvSURWh-QQN3OyI";
+  const searchParams =useSearchParams();
+
+  const friendId = searchParams.get("userId");
+
+ 
+    useEffect(() => {
+      // const token = sessionStorage.getItem("access_token");
+      // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTQsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Njc2NTM2LCJleHAiOjE3OTY3NjI5MzZ9.W5kz3gfylyYEUpMOduFJtqf7ThFpRTNXFoMLqDIsbR4";//club
+      const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Nywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjY3NDM0NiwiZXhwIjoxNzk2NzYwNzQ2fQ.Zipi_yMv9K4pHXjH9wW10Qb3J62MmK8XVCZHHC1_Pxg";
     let cancelled = false;
 
-    if (!token) {
-      setError("You are not logged in.");
-      setIsLoading(false);
-      return;
-    }
-    const loadProfile = async () => {
-      try {
+    async function loadData() {
+      setIsLoading(true);
+      setError(null);
+      setProfile(null);
+      setPhoto([]);
 
-        const data = await getMyProfile(token);
-        if (!cancelled) {
-          setProfile(data);
+      try {
+        if (!token) {
+          throw new Error("You are not logged in");
         }
+
+        let profileData: Profile;
+        let photosData: ProfilePhoto[];
+
+        if (friendId !== null) {
+          const userId = Number(friendId);
+
+          if (!Number.isSafeInteger(userId) || userId <= 0) {
+            throw new Error("Invalid user ID");
+          }
+
+          [profileData, photosData] = await Promise.all([
+            getPublicProfile(friendId),
+            getPublicProfilePhoto(friendId),
+          ]);
+          setuserTab(false);
+        } else {
+          [profileData, photosData] = await Promise.all([
+            getMyProfile(token),
+            getMyProfilePhoto(token),
+          ]);
+          
+          setuserTab(true);
+        }
+
+        if (cancelled) return;
+
+        setProfile(profileData);
+        setPhoto(photosData);
         
+      } catch (error) {
+        if (cancelled) return;
 
-      } catch(error) {
-        if (!cancelled) {
-          console.error("Failed to load profile:", error);
-          setError("Failed to load profile");
-        }
+        console.error("Failed to load profile:", error);
+        setError("Failed to load profile");
       } finally {
-        setIsLoading(false);
-      }
-    };
-    loadProfile();
-
-    const loadProfilePhoto = async () => {
-      try {
-
-        const photo = await getMyProfilePhoto(token);
         if (!cancelled) {
-          setPhoto(photo);
+          setIsLoading(false);
         }
-
-      } catch(error) {
-        if (!cancelled) {
-          console.error("Failed to load profile:", error);
-          setError("Failed to load profile");
-        }
-      } finally {
-        setIsLoading(false);
       }
-    };
-    loadProfilePhoto();
+    }
+
+    loadData();
 
     return () => {
       cancelled = true;
-    }
-  }, []);
+    };
+  }, [friendId]);
   
   // const isOwns = profile?.userId ===
 
@@ -133,13 +151,23 @@ export default function ProfilePage() {
             
 
             {/* Share */}
-            <button
-              type="button"
-              className="rounded-lg bg-[#F3F4F6] px-4 py-2 flex items-center gap-2"
-            >
-              < Share2 className="w-5 h-5"/>
-              Share
-            </button>
+            { userTab === true ? 
+              <button
+                type="button"
+                className="rounded-lg bg-[#F3F4F6] px-4 py-2 flex items-center gap-2"
+              >
+                < Share2 className="w-5 h-5"/>
+                Share
+              </button>
+            :
+              <Link
+                href="/chat"
+                className="rounded-lg bg-[#F3F4F6] px-4 py-2 flex items-center gap-2"
+              >
+                < MessageCircle className="w-5 h-5"/>
+                message
+              </Link>
+            }
           </div>
         </div>
 
@@ -170,13 +198,36 @@ export default function ProfilePage() {
             </div>
 
             <div className="border-t border-[#E5E7EB]"/>
-              {/* saved posts */}
-              {activeTab === "saved posts" && (
+              {/* saved posts and posts image */}
+              {activeTab === "posts" ? 
+                <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
+                  {profilePhotos.map((photo) => (
+                    <ImagePhoto
+                      key={photo.id}
+                      setSelectedPhoto={setSelectedPhoto}
+                      src={`http://localhost:3003/images/photos/${photo.imageUrl}`}
+                      alt={`Profile photo ${photo.id}`}
+                    />
+                  ))}
+                </div>
+
+              :
+                <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
+                  {profilePhotos.map((photo) => (
+                    <ImagePhoto
+                      key={photo.id}
+                      setSelectedPhoto={setSelectedPhoto}
+                      src={`http://localhost:3003/images/photos/${photo.imageUrl}`}
+                      alt={`Profile photo ${photo.id}`}
+                    />
+                  ))}
+                </div>
+
+              }
                 <p className="text-center pt-20 pb-110 text-[#6B7280]">
                   <Bookmark className="w-5 h-5"/>
                   No saved posts yet.
                 </p>
-              )}
 
               {/* posts image */}
               {activeTab === "posts" && (

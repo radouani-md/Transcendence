@@ -12,7 +12,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { ProfilePicture } from "./ProfilePicture";
 import { translations } from "@/lib/translations";
 
-
+// add youssef
+import { useEffect, useState } from "react";
+import { getMyProfile } from "@/lib/api/profile";
+import type { Profile } from "@/lib/api/profile";
 
 
 const Header = () => {
@@ -29,6 +32,19 @@ const Header = () => {
         document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
         router.refresh();
     }
+    
+    const [profile, setProfile] = useState<Profile | null>(null);
+    
+    useEffect(() => {
+        // const token = sessionStorage.getItem("access_token"); // add youssef
+        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Nywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjY3NDM0NiwiZXhwIjoxNzk2NzYwNzQ2fQ.Zipi_yMv9K4pHXjH9wW10Qb3J62MmK8XVCZHHC1_Pxg"; // add youssef
+
+        if (!token) return;
+
+        getMyProfile(token)
+            .then(setProfile)
+            .catch(console.error);
+    }, []);
 
     return (
         <header className="fixed top-0 right-0 left-67 z-30 h-20 bg-white border-b border-[#E5E7EB]">
@@ -84,14 +100,14 @@ const Header = () => {
 
                     <Link href="/profile" className="flex items-center gap-3 shrink-0">
 
-                        <ProfilePicture size="size-10" path={`${profile}`} />
+                        <ProfilePicture size="size-10" path={`/images/users/${profile?.avatarUrl}`} />
 
                         <div className="hidden xl:flex flex-col min-w-0 max-w-40">
                             <p className="text-sm font-semibold truncate">
-                                mohammed radouani
+                                {profile?.username}
                             </p>
                             <p className="text-xs text-[#6B7280] truncate">
-                                @radouani-md
+                                @{profile?.username}
                             </p>
                         </div>
                     </Link>

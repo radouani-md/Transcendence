@@ -27,6 +27,7 @@ export default function HomePage() {
     const role2 = "CLUB"
     const [posts, setPosts] = useState<Post[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
+    const [userId, setUserId] = useState<number | null>(null);//add youssef
     const [hasMorePosts, setHasMorePosts] = useState(true);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const observerRef = useRef<HTMLDivElement | null>(null);
@@ -77,6 +78,7 @@ export default function HomePage() {
                 setPosts(data.posts);
                 setNextCursor(data.nextCursor);
                 setHasMorePosts(data.hasMorePosts);
+                setUserId(data.userId);// add youssef
 
                 // setPosts((prev) => { console.log(prev); return prev })
 
@@ -183,7 +185,21 @@ export default function HomePage() {
                     <div className="flex flex-col gap-6 bg-white rounded-xl border border-[#E5E7EB] p-4">
 
                         <div className="flex items-center gap-3">
-                            <ProfilePicture path="" size="size-12" />
+                            {/* <ProfilePicture path="" size="size-12" /> */}
+
+                            <Link
+                                href={`/profile?userId=14`} //add youssef
+                                >
+                                <Image
+
+                                    src={profile}
+                                    // width={size}
+                                    // height={size}
+                                    alt="User profile"
+                                    className={`rounded-full size-12 shrink-0  object-cover`}
+                                />
+                            </Link>
+
                             <input
                                 type="text"
                                 value={text}

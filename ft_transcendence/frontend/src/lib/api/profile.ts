@@ -51,3 +51,51 @@ export async function getMyProfilePhoto(
 
   return response.json();
 }
+
+export async function getPublicProfilePhoto(userId: string) : Promise<ProfilePhoto[]> {
+    const response = await fetch(`/api/profile/users/${userId}/photos`,
+      {
+        method: "GET",
+        cache: "no-store",
+      }
+    );
+
+    if (!response.ok){
+      throw new Error(
+        `Failed to get profile photos: ${response.status}`
+      );
+    }
+
+    return response.json();
+}
+
+export async function getPublicProfile(userId: string) : Promise<Profile>{
+    const responseUser =  await fetch(`/auth/users/${userId}`);
+    const response = await fetch(`/api/profile/users/${userId}`);
+
+    if (!responseUser.ok){
+        throw new Error("Failed to get user");
+    }
+
+    if (!response.ok) {
+      const error = await response.text();
+
+      throw new Error(
+        `Failed to get profile: ${response.status} - ${error}`
+      );
+    }
+    const profile = await response.json();
+    const user = await responseUser.json();
+
+    return {
+      id: profile.id,
+      userId: profile.userId,
+      username: user.username,
+      email: "",
+      role: user.role,
+      bio: profile.bio,
+      avatarUrl: profile.avatarUrl,
+      coverUrl: profile.coverUrl,
+    };
+}
+

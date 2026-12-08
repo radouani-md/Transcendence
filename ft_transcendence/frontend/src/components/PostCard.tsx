@@ -15,7 +15,7 @@ import { getComments, postComment } from "@/lib/api/comment";
 import { ToastContainer, Bounce, toast } from "react-toastify";
 import { deletePost } from "@/lib/api/social";
 import { useTranslations } from "next-intl";
-
+import Link from "next/link";// add youssef
 type ClubCardProps = {
     name: string;
     description: string;
@@ -197,7 +197,10 @@ export default function PostCard({ post }: PostCardProps) {
                 <div className="flex justify-between">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-4">
-                            <ProfilePicture path="" size="size-12" />
+                            posts.id = 8;
+                            <Link href={`/profile?userId=${post.id}`}> // add youssef
+                                <ProfilePicture path="" size="size-12" />
+                            </Link>
                             <div>
                                 <p className="text-sm font-semibold">mohammed radouani</p>
                                 <p className="text-xs text-[#6B7280]">@radouani-md</p>

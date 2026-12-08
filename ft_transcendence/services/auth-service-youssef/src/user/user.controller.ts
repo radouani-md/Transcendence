@@ -1,4 +1,4 @@
-import { Controller, Post, Get,Patch, Put, Body, HttpStatus, HttpCode, UseGuards } from '@nestjs/common';
+import { Controller, Post,Param,ParseIntPipe, Get,Patch, Put, Body, HttpStatus, HttpCode, UseGuards, NotFoundException } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -15,6 +15,12 @@ export class UserController {
     constructor(
         private readonly userService : UserService
     ){}
+
+    @Get("users/:userId")
+    async getPublicUser( @Param("userId", ParseIntPipe) userId: number) {
+        return this.userService.getPublicUsers(userId);
+            
+    }
 
     @Post("register")
     public register(@Body() body: RegisterDto){

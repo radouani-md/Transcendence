@@ -10,4 +10,5 @@
  */
 export type * from './models/Profile.js'
 export type * from './models/ProfilePhoto.js'
+export type * from './models/SavedPost.js'
 export type * from './commonInputTypes.js'
