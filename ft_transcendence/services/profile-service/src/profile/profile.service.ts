@@ -59,79 +59,7 @@ export class ProfileService {
         return updatedUser;
     }
 
-    // async updateEmail(userId: number | undefined, newEmail: string | undefined) {
-
-    //     if (!Number.isInteger(userId) || !userId)
-    //         throw new UnauthorizedException();
-    //     if (!newEmail)
-    //         throw new BadRequestException('Email is required');
-
-    //     const profile = await this.getProfile(userId);
-
-    //     if (!profile)
-    //         throw new NotFoundException('Profile not found');
-
-    //     const existingUser = await this.prisma.user.findUnique({where: { email: newEmail },});
-    //     if (existingUser && existingUser.id !== userId)
-    //         throw new ConflictException('Email already in use');
-
-    //     const updatedUser = await this.prisma.user.update({
-    //         where:{id: userId},
-    //         data:{
-    //             email: newEmail,
-    //         },
-    //         omit: {
-    //             password: true,
-    //         }
-    //     });
-    //     return {
-    //         message: 'Email updated successfully',
-    //         user: updatedUser,
-    //     }
-    // }
-
-    // async changePassword(userId: number | undefined, currentPassword: string | undefined, newPassword: string | undefined, confirmPassword: string | undefined) {
-        
-    //     if (!Number.isInteger(userId) || !userId)
-    //         throw new UnauthorizedException();
-
-    //     if (newPassword != confirmPassword)
-    //         throw new BadRequestException('Passwords do not match');
-
-
-    //     const user = await this.prisma.user.findUnique({
-    //         where: {id: userId},
-    //         select:{
-    //             id: true,
-    //             password: true,
-    //         }
-    //     });
-    //     if (!user)
-    //         throw new NotFoundException('user not found');
-
-    //     if (!newPassword || !currentPassword || !confirmPassword) {
-    //         throw new BadRequestException('All password fields are required');
-    //     }
-
-    //     const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
-    //     if (!isCurrentPasswordValid)
-    //         throw new UnauthorizedException('Current password is incorrect');
-
-    //     const hashedPassword = await this.hashPassword(newPassword);
-
-    //     const updateUser = await this.prisma.user.update({
-    //         where:{id: userId},
-    //         data:{
-    //             password: hashedPassword,
-    //         },
-    //         omit:{
-    //             password: true,
-    //         },
-    //     });
-    //     return {
-    //         message: 'Password updated successfully',
-    //     };
-    // }
+    
 
     async updateBio(userId: number | undefined, newBio: string | undefined) {
 
@@ -207,11 +135,28 @@ export class ProfileService {
             where: {
                 profileId: profile.id,
             },
-                orderBy: {
+            orderBy: {
                 createdAt: "desc",
             },
         });
     }
+
+    async getSavePost(userId: number) {
+        const profile = await this.getProfile(userId);
+        if (!profile){
+            throw new NotFoundException("Profile not found");
+        }
+
+        return this.prisma.savedPost.findMany({
+            where: {
+                profileId: profile.id,
+            },
+            orderBy: {
+                createdAt: "desc",
+            },
+        });
+    }
+
 
     async uploadPhoto(userId: number, imageUrl: string) {
         const profile = await this.getProfile(userId);
@@ -298,6 +243,80 @@ export class ProfileService {
             message: 'Image delete successfully',
         }
     }
+
+    // async updateEmail(userId: number | undefined, newEmail: string | undefined) {
+
+    //     if (!Number.isInteger(userId) || !userId)
+    //         throw new UnauthorizedException();
+    //     if (!newEmail)
+    //         throw new BadRequestException('Email is required');
+
+    //     const profile = await this.getProfile(userId);
+
+    //     if (!profile)
+    //         throw new NotFoundException('Profile not found');
+
+    //     const existingUser = await this.prisma.user.findUnique({where: { email: newEmail },});
+    //     if (existingUser && existingUser.id !== userId)
+    //         throw new ConflictException('Email already in use');
+
+    //     const updatedUser = await this.prisma.user.update({
+    //         where:{id: userId},
+    //         data:{
+    //             email: newEmail,
+    //         },
+    //         omit: {
+    //             password: true,
+    //         }
+    //     });
+    //     return {
+    //         message: 'Email updated successfully',
+    //         user: updatedUser,
+    //     }
+    // }
+
+    // async changePassword(userId: number | undefined, currentPassword: string | undefined, newPassword: string | undefined, confirmPassword: string | undefined) {
+        
+    //     if (!Number.isInteger(userId) || !userId)
+    //         throw new UnauthorizedException();
+
+    //     if (newPassword != confirmPassword)
+    //         throw new BadRequestException('Passwords do not match');
+
+
+    //     const user = await this.prisma.user.findUnique({
+    //         where: {id: userId},
+    //         select:{
+    //             id: true,
+    //             password: true,
+    //         }
+    //     });
+    //     if (!user)
+    //         throw new NotFoundException('user not found');
+
+    //     if (!newPassword || !currentPassword || !confirmPassword) {
+    //         throw new BadRequestException('All password fields are required');
+    //     }
+
+    //     const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
+    //     if (!isCurrentPasswordValid)
+    //         throw new UnauthorizedException('Current password is incorrect');
+
+    //     const hashedPassword = await this.hashPassword(newPassword);
+
+    //     const updateUser = await this.prisma.user.update({
+    //         where:{id: userId},
+    //         data:{
+    //             password: hashedPassword,
+    //         },
+    //         omit:{
+    //             password: true,
+    //         },
+    //     });
+    //     return {
+    //         message: 'Password updated successfully',
+    //     };
+    // }
 
     // async deleteUser(id: number){
     //     const profile = await this.getProfile(id);

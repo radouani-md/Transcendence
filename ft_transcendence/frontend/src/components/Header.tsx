@@ -8,7 +8,7 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { Store } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl"; 
+import { useLocale, useTranslations } from "next-intl";
 import { ProfilePicture } from "./ProfilePicture";
 import { translations } from "@/lib/translations";
 
@@ -32,12 +32,12 @@ const Header = () => {
         document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
         router.refresh();
     }
-    
+
     const [profile, setProfile] = useState<Profile | null>(null);
-    
+
     useEffect(() => {
         // const token = sessionStorage.getItem("access_token"); // add youssef
-        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Nywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjY3NDM0NiwiZXhwIjoxNzk2NzYwNzQ2fQ.Zipi_yMv9K4pHXjH9wW10Qb3J62MmK8XVCZHHC1_Pxg"; // add youssef
+        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc0OTA3OSwiZXhwIjoxNzk2ODM1NDc5fQ.CJsFEK5i3-PxmVkW5C8II8GLNZoGXriuh7p2WxvYHZ0";//fan
 
         if (!token) return;
 
@@ -104,7 +104,7 @@ const Header = () => {
 
                         <div className="hidden xl:flex flex-col min-w-0 max-w-40">
                             <p className="text-sm font-semibold truncate">
-                                {profile?.username}
+                                {profile?.fullname}
                             </p>
                             <p className="text-xs text-[#6B7280] truncate">
                                 @{profile?.username}

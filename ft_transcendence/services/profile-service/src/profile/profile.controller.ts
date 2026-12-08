@@ -34,6 +34,7 @@ interface AuthenticateReqoust {
         userId?: number;
         sub?: number;
         username: string;
+        fullname: string;
         email: string;
         role: string;
     }
@@ -90,38 +91,13 @@ export class ProfileController {
 
         return {
             ...profile,
+            fullname: req.user?.fullname,
             username: req.user?.username,
             email: req.user?.email,
             role: req.user?.role,
             userId: req.user?.userId,
         }
     }
-
-    // @Patch('username')
-    // @UseGuards(ProfileAuthGuard)
-    // updateUsername(@Req() req:AuthenticateReqoust, @Body() body: UpdateUsernameDto) {
-        
-    //     return this.profileService.updateUsername(req.user?.id, body.username);
-    // }
-
-    // @Patch('email')
-    // @UseGuards(ProfileAuthGuard)
-    // updateEmail(@Req() req:AuthenticateReqoust, @Body() body: UpdateEmailDto) {
-
-    //     return this.profileService.updateEmail(req.user?.id, body.email);
-    // }
-
-    // @Patch('password')
-    // @UseGuards(ProfileAuthGuard)
-    // changePassword(@Req() req:AuthenticateReqoust, @Body() body: ChangePasswordDto) {
-
-    //     return this.profileService.changePassword(
-    //         req.user?.id,
-    //         body.currentPassword,
-    //         body.newPassword,
-    //         body.confirmPassword
-    //     );
-    // }
 
     @Patch('/me/bio')
     @UseGuards(ProfileAuthGuard)
@@ -131,7 +107,7 @@ export class ProfileController {
     }
 
 
-    @Patch('avatar')
+    @Patch('me/avatar')
     @UseGuards(ProfileAuthGuard)
     @UseInterceptors(
     FileInterceptor('file', {
@@ -268,6 +244,18 @@ export class ProfileController {
         return this.profileService.getPhotos(userId);
     }
 
+    @Get("me/savePosts")
+    @UseGuards(ProfileAuthGuard)
+    async getSavePosts(@Req() req: AuthenticateReqoust) {
+        const userId = req.user?.id;
+
+        if (!userId) {
+            throw new UnauthorizedException();
+        }
+
+        return this.profileService.getSavePost(userId);
+    }
+
 
     @Delete('/me/bio')
     @UseGuards(ProfileAuthGuard)
@@ -298,6 +286,32 @@ export class ProfileController {
 
         return this.profileService.removeCoverImgae(userId);
     }
+
+    // @Patch('username')
+    // @UseGuards(ProfileAuthGuard)
+    // updateUsername(@Req() req:AuthenticateReqoust, @Body() body: UpdateUsernameDto) {
+        
+    //     return this.profileService.updateUsername(req.user?.id, body.username);
+    // }
+
+    // @Patch('email')
+    // @UseGuards(ProfileAuthGuard)
+    // updateEmail(@Req() req:AuthenticateReqoust, @Body() body: UpdateEmailDto) {
+
+    //     return this.profileService.updateEmail(req.user?.id, body.email);
+    // }
+
+    // @Patch('password')
+    // @UseGuards(ProfileAuthGuard)
+    // changePassword(@Req() req:AuthenticateReqoust, @Body() body: ChangePasswordDto) {
+
+    //     return this.profileService.changePassword(
+    //         req.user?.id,
+    //         body.currentPassword,
+    //         body.newPassword,
+    //         body.confirmPassword
+    //     );
+    // }
 
     // @Delete()
     // @UseGuards(ProfileAuthGuard)

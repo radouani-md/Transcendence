@@ -18,10 +18,14 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 
+// add youssef
+import { getMyProfile } from "@/lib/api/profile";
+import type { Profile } from "@/lib/api/profile";
+
 
 export default function HomePage() {
     // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2Mzk0NjEwLCJleHAiOjE3OTY0ODEwMTB9.CU0hBhYtkBjEEGTJlMs3OTL1FowCO--lnmG1kyH-eVI"; //admin
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NDIzNjU4LCJleHAiOjE3OTY1MTAwNTh9.YwTnQ588uk4d3D_Z9BhkNhnYzFvw4uy07B9Z_1lKeOU"; //club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc0OTA3OSwiZXhwIjoxNzk2ODM1NDc5fQ.CJsFEK5i3-PxmVkW5C8II8GLNZoGXriuh7p2WxvYHZ0";//fan
 
     // const role = "ADMIN";
     const role2 = "CLUB"
@@ -139,7 +143,18 @@ export default function HomePage() {
 
     }
 
+    const [profile, setProfile] = useState<Profile | null>(null);
 
+    useEffect(() => {
+        // const token = sessionStorage.getItem("access_token"); // add youssef
+        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc0OTA3OSwiZXhwIjoxNzk2ODM1NDc5fQ.CJsFEK5i3-PxmVkW5C8II8GLNZoGXriuh7p2WxvYHZ0";//fan
+
+        if (!token) return;
+
+        getMyProfile(token)
+            .then(setProfile)
+            .catch(console.error);
+    }, []);
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6">
@@ -170,7 +185,7 @@ export default function HomePage() {
                     const file = e.target.files?.[0];
                     if (file && file?.size > 50 * 1024 * 1024)
                         toast.error(t("postFileTooLargeToast"));
-                    if (!file?.type.startsWith('video')){
+                    if (!file?.type.startsWith('video')) {
 
                         toast.error(t("postVideoRequiredToast"));
                         return;
@@ -188,14 +203,17 @@ export default function HomePage() {
                             {/* <ProfilePicture path="" size="size-12" /> */}
 
                             <Link
-                                href={`/profile?userId=14`} //add youssef
-                                >
+                                href={`/profile`} //add youssef
+                            >
                                 <Image
 
-                                    src={profile}
+                                    src={`/images/users/${profile?.avatarUrl}`}
                                     // width={size}
                                     // height={size}
                                     alt="User profile"
+                                    width={48} // add youssef
+                                    height={48} // add youssef
+                                    unoptimized // add youssef
                                     className={`rounded-full size-12 shrink-0  object-cover`}
                                 />
                             </Link>
