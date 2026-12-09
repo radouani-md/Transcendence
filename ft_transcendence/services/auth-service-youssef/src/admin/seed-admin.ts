@@ -5,8 +5,10 @@ export async function seedAdmin(prisma: PrismaService) {
     const email = process.env.ADMIN_EMAIL;
     const username = process.env.ADMIN_USERNAME;
     const password = process.env.ADMIN_PASSWORD;
+    const fullname = process.env.ADMIN_FULLNAME;
 
-    if (!email || !username || !password) {
+
+    if (!email || !username || !password || !fullname) {
         throw new Error('Admin credentials are missing');
     }
 
@@ -27,6 +29,7 @@ export async function seedAdmin(prisma: PrismaService) {
         data: {
             email,
             username,
+            fullname,
             password: hashedPassword,
             role: 'ADMIN',
         },
