@@ -2,7 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import BrandLogo from "./BrandLogo";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -21,26 +21,18 @@ export default function Login() {
   return (
     <main className="auth-background flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white px-8 py-10 shadow-2xl">
-        <div className="mb-6 flex justify-center">
-                  <Image
-                    src="/images/Logo.png"
-                    alt="FanZone Logo"
-                    width={150}
-                    height={50}
-                    className="object-contain"
-                  />
-                </div>
+
+        <BrandLogo />
+
         <p className="mt-4 mb-8 text-center text-sm text-gray-500">
           The Ultimate Fan Hub for a Global Community
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+
           {/* Email */}
           <div>
-            <label
-              htmlFor="email"
-              className="mb-2 block text-sm font-semibold text-gray-700"
-            >
+            <label htmlFor="email" className="mb-2 block text-sm font-semibold text-gray-700">
               Email Address
             </label>
             <input
@@ -58,10 +50,7 @@ export default function Login() {
           {/* Password */}
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label
-                htmlFor="password"
-                className="text-sm font-semibold text-gray-700"
-              >
+              <label htmlFor="password" className="text-sm font-semibold text-gray-700">
                 Password
               </label>
 
@@ -69,8 +58,8 @@ export default function Login() {
               <Link
                 href="/forgot-password"
                 className="text-xs font-semibold text-blue-600 hover:text-orange-500"
-              >
-                Forgot Password?
+                >
+                  Forgot Password?
               </Link>
             </div>
 
@@ -94,36 +83,14 @@ export default function Login() {
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
               >
                 {showPassword ? (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 3l18 18" />
                     <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
                     <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4 10 7-0.4 1.1-1.2 2.2-2.3 3.2" />
                     <path d="M6.2 6.2C4 7.5 2.5 9.5 2 12c1 3 5 7 10 7 1.1 0 2.2-.2 3.2-.6" />
                   </svg>
                 ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
                     <circle cx="12" cy="12" r="3" />
                   </svg>
@@ -138,6 +105,7 @@ export default function Login() {
           >
             Log In to FanZone
           </button>
+
         </form>
 
         {message && (
@@ -166,53 +134,36 @@ export default function Login() {
             className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
           >
             <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"
-              />
-              <path
-                fill="#34A853"
-                d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3z"
-              />
-              <path
-                fill="#EA4335"
-                d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.8 6.1-8.3 11.4-8.3z"
-              />
+            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/>
+            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/>
+            <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3z"/>
+            <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.8 6.1-8.3 11.4-8.3z"/>
             </svg>
-            Google
-          </button>
 
-          {/* Apple Sign-In */}
-          <button
-            type="button"
-            className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="currentColor"
-              aria-hidden="true"
+            Google
+            </button>
+
+            {/* Apple Sign-In */}
+            <button
+              type="button"
+              className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
             >
-              <path d="M16.4 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.1-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.8-1.4 0-2.8.9-3.5 2.2-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.1 2.6 2.1 1 0 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-1.9-.7-1.9-3.6zM14.3 6.5c.6-.8 1-1.9.9-3-.9 0-2 .6-2.6 1.3-.6.7-1.1 1.8-1 2.8 1 0 2-.5 2.7-1.1z" />
-            </svg>
-            Apple
-          </button>
-        </div>
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                <path d="M16.4 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.1-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.8-1.4 0-2.8.9-3.5 2.2-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.1 2.6 2.1 1 0 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-1.9-.7-1.9-3.6zM14.3 6.5c.6-.8 1-1.9.9-3-.9 0-2 .6-2.6 1.3-.6.7-1.1 1.8-1 2.8 1 0 2-.5 2.7-1.1z"/>
+              </svg>
+
+              Apple
+            </button>
+          </div>
 
         <p className="mt-7 text-center text-sm text-gray-500">
           New to FanZone?{" "}
-          <Link
-            href="/signup"
-            className="font-bold text-orange-500 hover:text-blue-600"
-          >
+          <Link href="/signup" className="font-bold text-orange-500 hover:text-blue-600">
             Create an Account
           </Link>
         </p>
+
       </div>
     </main>
   );
-}
+} 
