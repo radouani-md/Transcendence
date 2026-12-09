@@ -1,17 +1,9 @@
-
 name: touchline-dev
 
 services:
-
-  auth-db:
+  postgres:
     image: postgres:17-bookworm
-    container_name: touchline-auth-db
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_USER: ${AUTH_POSTGRES_USER:?required}
-      POSTGRES_PASSWORD: ${AUTH_POSTGRES_PASSWORD:?required}
-      POSTGRES_DB: ${AUTH_POSTGRES_DB:?required}
+    container_name: touchline-postgres
 
     healthcheck:
       test:
@@ -21,186 +13,43 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+    restart: unless-stopped
+  
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:?required}
 
     ports:
-      - "127.0.0.1:5491:5432"
-
+      - "127.0.0.1:5433:5432"
     volumes:
-      - auth_data:/var/lib/postgresql/data
-
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - database
 
-  auth-hajar-db:
-    image: postgres:17-bookworm
-    container_name: touchline-auth-db-hajar
-    restart: unless-stopped
 
-    environment:
-      POSTGRES_USER: ${AUTH_POSTGRES_HJ_USER:?required}
-      POSTGRES_PASSWORD: ${AUTH_POSTGRES_HJ_PASSWORD:?required}
-      POSTGRES_DB: ${AUTH_POSTGRES_HJ_DB:?required}
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-    # ports:
-    #   - "127.0.0.1:5434:5432"
-
-    volumes:
-      - auth-hajar_data:/var/lib/postgresql/data
-
-    networks:
-      - database
-
-  marketplace-db:
-    image: postgres:17-bookworm
-    container_name: touchline-marketplace-db
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_USER: ${MARKETPLACE_POSTGRES_USER:?required}
-      POSTGRES_PASSWORD: ${MARKETPLACE_POSTGRES_PASSWORD:?required}
-      POSTGRES_DB: ${MARKETPLACE_POSTGRES_DB:?required}
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-    ports:
-      - "127.0.0.1:5435:5432"
-
-    volumes:
-      - marketplace_data:/var/lib/postgresql/data
-
-    networks:
-      - database
-
-  chat-db:
-    image: postgres:17-bookworm
-    container_name: touchline-chat-db
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_USER: ${CHAT_POSTGRES_USER:?required}
-      POSTGRES_PASSWORD: ${CHAT_POSTGRES_PASSWORD:?required}
-      POSTGRES_DB: ${CHAT_POSTGRES_DB:?required}
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-    # ports:
-    #   - "127.0.0.1:5434:5432"
-
-    volumes:
-      - chat_data:/var/lib/postgresql/data
-
-    networks:
-      - database
-
-  social-db:
-    image: postgres:17-bookworm
-    container_name: touchline-social-db
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_USER: ${SOCIAL_POSTGRES_USER:?required}
-      POSTGRES_PASSWORD: ${SOCIAL_POSTGRES_PASSWORD:?required}
-      POSTGRES_DB: ${SOCIAL_POSTGRES_DB:?required}
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-    # ports:
-    #   - "127.0.0.1:5434:5432"
-
-    volumes:
-      - social_data:/var/lib/postgresql/data
-
-    networks:
-      - database
-
-  profile-db:
-    image: postgres:17-bookworm
-    container_name: touchline-profile-db
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_USER: ${PROFILE_POSTGRES_USER:?required}
-      POSTGRES_PASSWORD: ${PROFILE_POSTGRES_PASSWORD:?required}
-      POSTGRES_DB: ${PROFILE_POSTGRES_DB:?required}
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-    # ports:
-    #   - "127.0.0.1:5435:5432"
-
-    volumes:
-      - profile_data:/var/lib/postgresql/data
-
-    networks:
-      - database
-
-  auth-service-youssef:
+  auth-service:
     build:
-      context: ./services/auth-service-youssef
-
+      context: ./services/auth-service
+  
     container_name: touchline-auth
-    restart: unless-stopped
-
-    command: npm run start:dev -- --no-shell
 
     env_file:
       - .env
-
+      
     environment:
-      PROFILE_SERVICE_URL: http://profile-service:3000
-      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?required}
-      DATABASE_URL: ${AUTH_DATABASE_URL:?required}
-      AUTH_DATABASE_URL: ${AUTH_DATABASE_URL:?required}
-      JWT_SECRET: ${JWT_SECRET:?required}
-      ADMIN_EMAIL: ${ADMIN_EMAIL}
-      ADMIN_USERNAME: ${ADMIN_USERNAME}
-      ADMIN_FULLNAME: ${ADMIN_FULLNAME}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-
+      DATABASE_URL: ${AUTH_DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
       PORT: "3000"
+
+    restart: unless-stopped
 
     ports:
       - "127.0.0.1:3001:3000"
 
     volumes:
-      - ./services/auth-service-youssef:/app
+      - ./services/auth-service:/app
       - /app/node_modules
 
     networks:
@@ -208,236 +57,93 @@ services:
       - app
 
     depends_on:
-      auth-db:
-        condition: service_healthy
-
-  # =====================================
-  # AUTH SERVICE
-  # =====================================
-  auth-service-hajar:
-    build:
-      context: ./services/auth-service-hajar
-
-    container_name: touchline-auth-hajar
-    restart: unless-stopped
-
-    env_file:
-      - .env
-
-    environment:
-      DATABASE_URL: ${AUTH_DATABASE_HJ_URL}
-      AUTH_DATABASE_HJ_URL: ${AUTH_DATABASE_HJ_URL}
-      JWT_SECRET: ${JWT_SECRET:?required}
-      PORT: "3000"
-      ADMIN_EMAIL: ${ADMIN_EMAIL:?required}
-      ADMIN_USERNAME: ${ADMIN_USERNAME:?required}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
-
-    ports:
-      - "127.0.0.1:3009:3000"
-
-    volumes:
-      - ./services/auth-service-hajar:/app
-      - /app/node_modules
-
-    networks:
-      - database
-      - app
-
-    depends_on:
-      auth-hajar-db:
-        condition: service_healthy
-  
-  profile-service:
-    build:
-      context: ./services/profile-service
-
-    container_name: touchline-profile
-    restart: unless-stopped
-
-    command: npm run start:dev -- --no-shell
-
-    env_file:
-      - .env
-
-    environment:
-      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?required}
-      DATABASE_URL: ${PROFILE_DATABASE_URL:?required}
-      PROFILE_DATABASE_URL: ${PROFILE_DATABASE_URL:?required}
-      JWT_SECRET: ${JWT_SECRET:?required}
-      PORT: "3000"
-      AUTH_SERVICE_URL: http://auth-service-youssef:3000
-
-    ports:
-      - "127.0.0.1:3003:3000"
-
-    volumes:
-      - ./services/profile-service:/app
-      - /app/node_modules
-
-    networks:
-      - database
-      - app
-
-    depends_on:
-      profile-db:
-        condition: service_healthy
+        postgres:
+          condition: service_healthy
 
   social-service:
-    build:
+    build: 
       context: ./services/social-service
-
+    
     container_name: touchline-social
-    restart: unless-stopped
 
-    command: npm run start:dev -- --no-shell
+    restart: unless-stopped
 
     env_file:
       - .env
-
+    
     environment:
-      DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
-      SOCIAL_DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
-      JWT_SECRET: ${JWT_SECRET:?required}
+      DATABASE_URL: ${SOCIAL_DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
       PORT: "3000"
-
+    
     ports:
       - "127.0.0.1:3002:3000"
 
+    networks:
+      - database
+      - app
     volumes:
       - ./services/social-service:/app
       - /app/node_modules
 
-    networks:
-      - database
-      - app
-
     depends_on:
-      social-db:
+      postgres:
         condition: service_healthy
 
-  marketplace-service:
-    build:
-      context: ./services/marketplace-service
 
-    container_name: touchline-marketplace
-    restart: unless-stopped
 
-    command: npm run start:dev -- --no-shell
 
-    env_file:
-      - .env
 
-    environment:
-      DATABASE_URL: ${MARKETPLACE_DATABASE_URL:?required}
-      MARKETPLACE_DATABASE_URL: ${MARKETPLACE_DATABASE_URL:?required}
-      JWT_SECRET: ${JWT_SECRET:?required}
-      PORT: "3000"
 
-    ports:
-      - "127.0.0.1:3007:3000"
 
-    volumes:
-      - ./services/marketplace-service:/app
-      - /app/node_modules
 
-    networks:
-      - database
-      - app
-
-    depends_on:
-      marketplace-db:
-        condition: service_healthy
-  # chat-service:
-  #   build:
-  #     context: ./services/chat-service
-
-  #   container_name: touchline-chat
-  #   restart: unless-stopped
-
-  #   command: npm run start:dev -- --no-shell
-
-  #   env_file:
-  #     - .env
-
-  #   environment:
-  #     DATABASE_URL: ${CHAT_DATABASE_URL:?required}
-  #     CHAT_DATABASE_URL: ${CHAT_DATABASE_URL:?required}
-  #     JWT_SECRET: ${JWT_SECRET:?required}
-  #     PORT: "3000"
-
-  #   ports:
-  #     - "127.0.0.1:3006:3000"
-
-  #   volumes:
-  #     - ./services/chat-service:/app
-  #     - /app/node_modules
-
-  #   networks:
-  #     - database
-  #     - app
-
-  #   depends_on:
-  #     chat-db:
-  #       condition: service_healthy
 
   frontend:
     build:
       context: ./frontend
 
     container_name: touchline-frontend
+
     restart: unless-stopped
 
-    command: npm run dev -- --hostname 0.0.0.0
-
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
 
     volumes:
       - ./frontend:/app
-      - frontend_node_modules:/app/node_modules
-      - frontend_next:/app/.next
+      - /app/node_modules
+      - /app/.next
 
     environment:
-      AUTH_SERVICE_URL: http://auth-service-youssef:3000
+      AUTH_SERVICE_URL:   http://auth-service:3000
       SOCIAL_SERVICE_URL: http://social-service:3000
-      PROFILE_SERVICE_URL: http://profile-service:3000
 
     networks:
       - app
 
-  nginx:
-    image: nginx:alpine
-    container_name: touchline-nginx
-    restart: unless-stopped
 
-    ports:
-      - "8443:443"
 
-    volumes:
-      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./infrastructure/nginx/ssl:/etc/nginx/ssl:ro
 
-    depends_on:
-      - frontend
-      - auth-service-youssef
-      - profile-service
-      - social-service
-      - marketplace-service
 
-    networks:
-      - app
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 volumes:
   postgres_data:
-  auth_data:
-  profile_data:
-  marketplace_data:
-  auth-hajar_data:
-  chat_data:
-  social_data:
-  frontend_node_modules:
-  frontend_next:
 
 networks:
   database:
