@@ -1,3 +1,19 @@
+# FROM node:24-alpine
+
+# WORKDIR /app
+
+# COPY package*.json ./
+
+# RUN npm ci
+
+# COPY . .
+
+# EXPOSE 3000
+
+# RUN npm run build
+
+# CMD ["npm", "run", "start"]
+
 FROM node:24-alpine
 
 WORKDIR /app
@@ -10,6 +26,4 @@ COPY . .
 
 EXPOSE 3000
 
-RUN npm run build
-
-CMD ["npm", "run", "start"]
+CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]

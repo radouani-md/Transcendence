@@ -15,7 +15,7 @@ import { Role } from '../generated/prisma/enums.js';
 import { UserService } from '../user/user.service.js';
 import { CURRENT_USER_KEY } from '../constants/constants.js';
 
-type AuthenticatedRequest = Request & {
+export type AuthenticatedRequest = Request & {
   user?: JWTPayloadType;
 };
 

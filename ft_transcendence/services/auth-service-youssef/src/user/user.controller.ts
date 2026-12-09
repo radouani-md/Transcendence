@@ -36,6 +36,7 @@ export class UserController {
     @Get("current-user")
     @UseGuards(AuthGuard)
     public getCurrentUser(@CurrentUser() payload: any) {
+        
         return this.userService.getCurentUser(payload.id);
     }
 

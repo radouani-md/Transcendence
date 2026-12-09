@@ -11,7 +11,7 @@ import type { JWTPayloadType } from '../utils/type.js';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
-type AuthenticatedRequest = Request & {
+export type AuthenticatedRequest = Request & {
   user?: JWTPayloadType;
 };
 

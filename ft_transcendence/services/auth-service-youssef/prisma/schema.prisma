@@ -17,6 +17,7 @@ model User {
   username  String   @unique
   fullname  String
   email     String   @unique
+  isAdmin   Boolean  @default(false)
   password  String
   role      Role     @default(FAN)
   createdAt DateTime @default(now())
