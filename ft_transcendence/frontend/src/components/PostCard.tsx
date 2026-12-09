@@ -15,7 +15,7 @@ import { getComments, postComment } from "@/lib/api/comment";
 import { ToastContainer, Bounce, toast } from "react-toastify";
 import { deletePost } from "@/lib/api/social";
 import { useTranslations } from "next-intl";
-
+import Link from "next/link";// add youssef
 type ClubCardProps = {
     name: string;
     description: string;
@@ -27,7 +27,7 @@ type PostCardProps = {
 
 export default function PostCard({ post }: PostCardProps) {
     // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NTAyNjA5LCJleHAiOjE3OTY1ODkwMDl9.ldGDdLVL7Mcqm1zC24Q3ac2M55mcG7k4MZREA8m4g7A";
-        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NjY2MzkzLCJleHAiOjE3OTY3NTI3OTN9.maIKICTzRX_CMvJTngRpDAHQM7mBsTyWLLou2IWTUSs";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY4MTM0MDAsImV4cCI6MTc5Njg5OTgwMH0.AduCXcPrvKVAe_R5ULsnpgouNezeMNhAGovN4-drSFw";
 
     const toastId = `comments-${post.id}`;
     const [isDeleted, seIsDeleted] = useState(false);
@@ -199,7 +199,10 @@ export default function PostCard({ post }: PostCardProps) {
                 <div className="flex justify-between">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-4">
-                            <ProfilePicture path="" size="size-12" />
+                            posts.id = 8;
+                            <Link href={`/profile?userId=${post.id}`}> // add youssef
+                                <ProfilePicture path="" size="size-12" />
+                            </Link>
                             <div>
                                 <p className="text-sm font-semibold">mohammed radouani</p>
                                 <p className="text-xs text-[#6B7280]">@radouani-md</p>

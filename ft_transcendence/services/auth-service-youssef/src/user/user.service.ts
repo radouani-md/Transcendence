@@ -15,8 +15,26 @@ export class UserService {
             private readonly jwtService: JwtService,
         ){}
 
+    public async getPublicUsers(userId: number){
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                id: true,
+                fullname: true,
+                username: true,
+                role: true,
+            },
+        });
+
+        if (!user) {
+            throw new NotFoundException("User not found");
+        }
+
+        return user;
+    }
+
     public async register(registerDto: RegisterDto): Promise<AccessTokenType> {
-        const { email, password, username, role } = registerDto;
+        const { email, password, username, role, fullname } = registerDto;
 
         const userFromDB = await this.prisma.user.findUnique({
             where: { email },
@@ -31,6 +49,7 @@ export class UserService {
             data: {
                 email,
                 username,
+                fullname,
                 password: hashedPassword,
                 role: role ?? Role.FAN,
             },
@@ -115,6 +134,7 @@ public async update(id: number, updateUserDto: UpdateUserDto) {
     select: {
       id: true,
       username: true,
+      fullname: true,
       email: true,
       userType: true,
     },

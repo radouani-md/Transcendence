@@ -24,6 +24,10 @@ export class RegisterDto {
     username:string;
 
     @IsString()
+    @Length(2, 150)
+    fullname: string;
+
+    @IsString()
     @IsEnum(Role)
     role?: Role;
 

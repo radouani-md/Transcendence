@@ -18,15 +18,20 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 
+// add youssef
+import { getMyProfile } from "@/lib/api/profile";
+import type { Profile } from "@/lib/api/profile";
+
 
 export default function HomePage() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NjY2MzkzLCJleHAiOjE3OTY3NTI3OTN9.maIKICTzRX_CMvJTngRpDAHQM7mBsTyWLLou2IWTUSs";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY4MTM0MDAsImV4cCI6MTc5Njg5OTgwMH0.AduCXcPrvKVAe_R5ULsnpgouNezeMNhAGovN4-drSFw";
     // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NDIzNjU4LCJleHAiOjE3OTY1MTAwNTh9.YwTnQ588uk4d3D_Z9BhkNhnYzFvw4uy07B9Z_1lKeOU"; //club
 
     // const role = "ADMIN";
     const role2 = "CLUB"
     const [posts, setPosts] = useState<Post[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
+    const [userId, setUserId] = useState<number | null>(null);//add youssef
     const [hasMorePosts, setHasMorePosts] = useState(true);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const observerRef = useRef<HTMLDivElement | null>(null);
@@ -77,6 +82,7 @@ export default function HomePage() {
                 setPosts(data.posts);
                 setNextCursor(data.nextCursor);
                 setHasMorePosts(data.hasMorePosts);
+                setUserId(data.userId);// add youssef
 
                 // setPosts((prev) => { console.log(prev); return prev })
 
@@ -137,7 +143,18 @@ export default function HomePage() {
 
     }
 
+    const [profile, setProfile] = useState<Profile | null>(null);
 
+    useEffect(() => {
+        // const token = sessionStorage.getItem("access_token"); // add youssef
+        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc0OTA3OSwiZXhwIjoxNzk2ODM1NDc5fQ.CJsFEK5i3-PxmVkW5C8II8GLNZoGXriuh7p2WxvYHZ0";//fan
+
+        if (!token) return;
+
+        getMyProfile(token)
+            .then(setProfile)
+            .catch(console.error);
+    }, []);
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6">
@@ -180,7 +197,24 @@ export default function HomePage() {
                     <div className="flex flex-col gap-6 bg-white rounded-xl border border-[#E5E7EB] p-4">
 
                         <div className="flex items-center gap-3">
-                            <ProfilePicture path="" size="size-12" />
+                            {/* <ProfilePicture path="" size="size-12" /> */}
+
+                            <Link
+                                href={`/profile`} //add youssef
+                            >
+                                <Image
+
+                                    src={`/images/users/${profile?.avatarUrl}`}
+                                    // width={size}
+                                    // height={size}
+                                    alt="User profile"
+                                    width={48} // add youssef
+                                    height={48} // add youssef
+                                    unoptimized // add youssef
+                                    className={`rounded-full size-12 shrink-0  object-cover`}
+                                />
+                            </Link>
+
                             <input
                                 type="text"
                                 value={text}

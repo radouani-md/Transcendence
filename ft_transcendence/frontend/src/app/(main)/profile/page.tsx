@@ -2,15 +2,18 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { Share2, Grid3X3, Bookmark ,Heart, MessageCircle, Bell} from "lucide-react";
+import { Share2, Grid3X3, Bookmark, Heart, MessageCircle, Bell } from "lucide-react";
 import { useState, useEffect } from "react";
 import ImagePost from "@/components/components-profile/ImagePost";
 import ImageAvatar from "@/components/components-profile/ImageAvatar";
 import ImageCover from "@/components/components-profile/ImageCover";
 import ImagePhoto from "@/components/components-profile/ImagePhoto";
 import InfoUser from "@/components/components-profile/InfoUser";
-import {getMyProfile, getMyProfilePhoto} from "@/lib/api/profile";
-import type { Profile, ProfilePhoto } from "@/lib/api/profile";
+import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto } from "@/lib/api/profile";
+// import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
+import type { Profile, ProfilePhoto, Post } from "@/lib/api/profile";
+
+import { useSearchParams } from "next/navigation";
 
 export default function ProfilePage() {
 
@@ -19,64 +22,84 @@ export default function ProfilePage() {
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profilePhotos, setPhoto] = useState<ProfilePhoto[]>([]);
+  const [ProfileSavePosts, setSavePost] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const searchParams = useSearchParams();
+
+  const friendId = searchParams.get("userId");
+
+
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NjY2MzkzLCJleHAiOjE3OTY3NTI3OTN9.maIKICTzRX_CMvJTngRpDAHQM7mBsTyWLLou2IWTUSs";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY4MTM0MDAsImV4cCI6MTc5Njg5OTgwMH0.AduCXcPrvKVAe_R5ULsnpgouNezeMNhAGovN4-drSFw";
     // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY2MzkzODAsImV4cCI6MTc5NjcyNTc4MH0.J_QRLDhxvnYAsnLVl3KryPhjZwNNmvSURWh-QQN3OyI";
     let cancelled = false;
 
-    if (!token) {
-      setError("You are not logged in.");
-      setIsLoading(false);
-      return;
+    async function loadData() {
+      setIsLoading(true);
+      setError(null);
+      setProfile(null);
+      setPhoto([]);
+
+      try {
+        if (!token) {
+          throw new Error("You are not logged in");
+        }
+
+        let profileData: Profile;
+        let photosData: ProfilePhoto[];
+        let savedPostsData: Post[];
+
+        if (friendId !== null) {
+          const userId = Number(friendId);
+
+          if (!Number.isSafeInteger(userId) || userId <= 0) {
+            throw new Error("Invalid user ID");
+          }
+
+          [profileData, photosData] = await Promise.all([
+            getPublicProfile(friendId),
+            getPublicProfilePhoto(friendId),
+
+          ]);
+          setuserTab(false);
+        } else {
+          [profileData, photosData, savedPostsData] = await Promise.all([
+            getMyProfile(token),
+            getMyProfilePhoto(token),
+            getMyProfileSavePhoto(token),
+          ]);
+
+          setuserTab(true);
+          setSavePost(savedPostsData);
+        }
+
+        if (cancelled) return;
+
+        setProfile(profileData);
+        setPhoto(photosData);
+
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error("Failed to load profile:", error);
+        setError("Failed to load profile");
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
     }
-    const loadProfile = async () => {
-      try {
 
-        const data = await getMyProfile(token);
-        if (!cancelled) {
-          setProfile(data);
-        }
-        
-
-      } catch(error) {
-        if (!cancelled) {
-          console.error("Failed to load profile:", error);
-          setError("Failed to load profile");
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadProfile();
-
-    const loadProfilePhoto = async () => {
-      try {
-
-        const photo = await getMyProfilePhoto(token);
-        if (!cancelled) {
-          setPhoto(photo);
-        }
-
-      } catch(error) {
-        if (!cancelled) {
-          console.error("Failed to load profile:", error);
-          setError("Failed to load profile");
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadProfilePhoto();
+    loadData();
 
     return () => {
       cancelled = true;
-    }
-  }, []);
-  
+    };
+  }, [friendId]);
+
   // const isOwns = profile?.userId ===
 
 
@@ -85,10 +108,10 @@ export default function ProfilePage() {
       <div className="relative rounded-2xl bg-white">
 
         {/* Cover image */}
-        < ImageCover coverUrl={profile?.coverUrl ?? null}/>
+        < ImageCover coverUrl={profile?.coverUrl ?? null} />
 
         {/* Avatar image*/}
-        < ImageAvatar avatarUrl={profile?.avatarUrl ?? null}/>
+        < ImageAvatar avatarUrl={profile?.avatarUrl ?? null} />
 
         {/* Space below avatar */}
         <div className="h-12" />
@@ -99,100 +122,117 @@ export default function ProfilePage() {
           {/* User information */}
           {/* < InfoUser /> */}
 
-          
-          
+
+
           <div className=" h-full w-[350px]">
-            {isLoading ? ( 
-                <p className="text-[#6B7280]">Loading profile...</p>
-              ) : error ? (
-                <p className="text-red-500">{error}</p>
-              ) : (
-                <>
-                  <h1 className="text-2xl font-bold">{profile?.username ?? "Unknown user"}</h1>
-                  <p className="text-xl font-medium text-[#6B7280]">@{profile?.username ?? ""}</p>
-                  <p className="mt-2">{profile?.bio ?? "No bio yet."}</p>
-                </>
-              )
+            {isLoading ? (
+              <p className="text-[#6B7280]">Loading profile...</p>
+            ) : error ? (
+              <p className="text-red-500">{error}</p>
+            ) : (
+              <>
+                <h1 className="text-2xl font-bold">{profile?.fullname ?? "Unknown user"}</h1>
+                <p className="text-xl font-medium text-[#6B7280]">@{profile?.username ?? ""}</p>
+                <p className="mt-2">{profile?.bio ?? "No bio yet."}</p>
+              </>
+            )
             }
           </div>
 
           {/* Profile actions */}
           <div className="ml-auto self-end md:self-start flex items-center gap-2 font-medium">
 
-            { userTab === true ? 
+            {userTab === true ?
               <Link
                 href="/settings"
                 className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
               > Edit Profile </Link>
-            : 
+              :
               <button
                 type="button"
                 className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
               > Follow </button>
             }
-            
+
 
             {/* Share */}
-            <button
-              type="button"
-              className="rounded-lg bg-[#F3F4F6] px-4 py-2 flex items-center gap-2"
-            >
-              < Share2 className="w-5 h-5"/>
-              Share
-            </button>
+            {userTab === true ?
+              <button
+                type="button"
+                className="rounded-lg bg-[#F3F4F6] px-4 py-2 flex items-center gap-2"
+              >
+                < Share2 className="w-5 h-5" />
+                Share
+              </button>
+              :
+              <Link
+                href="/chat"
+                className="rounded-lg bg-[#F3F4F6] px-4 py-2 flex items-center gap-2"
+              >
+                < MessageCircle className="w-5 h-5" />
+                message
+              </Link>
+            }
           </div>
         </div>
 
         <div className="h-12" />
-        { profile?.role === "FAN" ? 
+        {profile?.role === "FAN" ?
           <div className="border-t border-[#E5E7EB] p-6">
-            
+
             <div className="flex gap-6">
               <button
                 type="button"
                 onClick={() => setActiveTab("posts")}
-                className={`  flex items-center gap-3 ${
-                  activeTab === "posts" ? "font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3" : "text-[#6B7280] pb-3" }`}
+                className={`  flex items-center gap-3 ${activeTab === "posts" ? "font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3" : "text-[#6B7280] pb-3"}`}
               >
-                <Grid3X3 className="w-4 h-4"/>
+                <Grid3X3 className="w-4 h-4" />
                 Posts
               </button>
 
-              <button 
+              <button
                 type="button"
                 onClick={() => setActiveTab("saved posts")}
-                className={`text-[#6B7280] pb-3 flex items-center gap-3 ${
-                  activeTab === "saved posts" ? "font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3" : "text-[#6B7280] pb-3" }`}
+                className={`text-[#6B7280] pb-3 flex items-center gap-3 ${activeTab === "saved posts" ? "font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3" : "text-[#6B7280] pb-3"}`}
               >
-                <Bookmark className="w-4 h-4"/>
+                <Bookmark className="w-4 h-4" />
                 Saved Posts
               </button>
             </div>
 
-            <div className="border-t border-[#E5E7EB]"/>
-              {/* saved posts */}
-              {activeTab === "saved posts" && (
-                <p className="text-center pt-20 pb-110 text-[#6B7280]">
-                  <Bookmark className="w-5 h-5"/>
-                  No saved posts yet.
-                </p>
-              )}
+            <div className="border-t border-[#E5E7EB]" />
+            {/* saved posts and posts image */}
+            {activeTab === "posts" ?
+              <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
+                {profilePhotos.map((photo) => (
+                  <ImagePhoto
+                    key={photo.id}
+                    setSelectedPhoto={setSelectedPhoto}
+                    src={`http://localhost:3003/images/photos/${photo.imageUrl}`}
+                    alt={`Profile photo ${photo.id}`}
+                  />
+                ))}
+              </div>
 
-              {/* posts image */}
-              {activeTab === "posts" && (
-                <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
-                  {profilePhotos.map((photo) => (
-                    <ImagePhoto
-                      key={photo.id}
-                      setSelectedPhoto={setSelectedPhoto}
-                      src={`http://localhost:3003/images/photos/${photo.imageUrl}`}
-                      alt={`Profile photo ${photo.id}`}
-                    />
-                  ))}
-                </div>
-              )}
-            
+              :
+              <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
+                {ProfileSavePosts.map((post) => (
+                  <p>post.content</p>
+                  //   <ImagePhoto
+                  //     key={post.id}
+                  //     setSelectedPhoto={setSelectedPhoto}
+                  //     src={`http://localhost:3002/images/photos/${post.media}`}
+                  //     alt={`Profile photo ${post.id}`}
+                  //   />
+                ))}
+              </div>
 
+              // <p className="text-center pt-20 pb-110 text-[#6B7280]">
+              //   <Bookmark className="w-5 h-5"/>
+              //   No saved posts yet.
+              // </p>
+
+            }
           </div>
 
           :

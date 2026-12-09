@@ -38,22 +38,22 @@ export type ProfilePhotoSumAggregateOutputType = {
 
 export type ProfilePhotoMinAggregateOutputType = {
   id: number | null
-  imageUrl: string | null
   profileId: number | null
+  imageUrl: string | null
   createdAt: Date | null
 }
 
 export type ProfilePhotoMaxAggregateOutputType = {
   id: number | null
-  imageUrl: string | null
   profileId: number | null
+  imageUrl: string | null
   createdAt: Date | null
 }
 
 export type ProfilePhotoCountAggregateOutputType = {
   id: number
-  imageUrl: number
   profileId: number
+  imageUrl: number
   createdAt: number
   _all: number
 }
@@ -71,22 +71,22 @@ export type ProfilePhotoSumAggregateInputType = {
 
 export type ProfilePhotoMinAggregateInputType = {
   id?: true
-  imageUrl?: true
   profileId?: true
+  imageUrl?: true
   createdAt?: true
 }
 
 export type ProfilePhotoMaxAggregateInputType = {
   id?: true
-  imageUrl?: true
   profileId?: true
+  imageUrl?: true
   createdAt?: true
 }
 
 export type ProfilePhotoCountAggregateInputType = {
   id?: true
-  imageUrl?: true
   profileId?: true
+  imageUrl?: true
   createdAt?: true
   _all?: true
 }
@@ -179,8 +179,8 @@ export type ProfilePhotoGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 
 export type ProfilePhotoGroupByOutputType = {
   id: number
-  imageUrl: string
   profileId: number
+  imageUrl: string
   createdAt: Date
   _count: ProfilePhotoCountAggregateOutputType | null
   _avg: ProfilePhotoAvgAggregateOutputType | null
@@ -209,16 +209,16 @@ export type ProfilePhotoWhereInput = {
   OR?: Prisma.ProfilePhotoWhereInput[]
   NOT?: Prisma.ProfilePhotoWhereInput | Prisma.ProfilePhotoWhereInput[]
   id?: Prisma.IntFilter<"ProfilePhoto"> | number
-  imageUrl?: Prisma.StringFilter<"ProfilePhoto"> | string
   profileId?: Prisma.IntFilter<"ProfilePhoto"> | number
+  imageUrl?: Prisma.StringFilter<"ProfilePhoto"> | string
   createdAt?: Prisma.DateTimeFilter<"ProfilePhoto"> | Date | string
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
 }
 
 export type ProfilePhotoOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   profile?: Prisma.ProfileOrderByWithRelationInput
 }
@@ -228,16 +228,16 @@ export type ProfilePhotoWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ProfilePhotoWhereInput | Prisma.ProfilePhotoWhereInput[]
   OR?: Prisma.ProfilePhotoWhereInput[]
   NOT?: Prisma.ProfilePhotoWhereInput | Prisma.ProfilePhotoWhereInput[]
-  imageUrl?: Prisma.StringFilter<"ProfilePhoto"> | string
   profileId?: Prisma.IntFilter<"ProfilePhoto"> | number
+  imageUrl?: Prisma.StringFilter<"ProfilePhoto"> | string
   createdAt?: Prisma.DateTimeFilter<"ProfilePhoto"> | Date | string
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
 }, "id">
 
 export type ProfilePhotoOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ProfilePhotoCountOrderByAggregateInput
   _avg?: Prisma.ProfilePhotoAvgOrderByAggregateInput
@@ -251,8 +251,8 @@ export type ProfilePhotoScalarWhereWithAggregatesInput = {
   OR?: Prisma.ProfilePhotoScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ProfilePhotoScalarWhereWithAggregatesInput | Prisma.ProfilePhotoScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"ProfilePhoto"> | number
-  imageUrl?: Prisma.StringWithAggregatesFilter<"ProfilePhoto"> | string
   profileId?: Prisma.IntWithAggregatesFilter<"ProfilePhoto"> | number
+  imageUrl?: Prisma.StringWithAggregatesFilter<"ProfilePhoto"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProfilePhoto"> | Date | string
 }
 
@@ -264,8 +264,8 @@ export type ProfilePhotoCreateInput = {
 
 export type ProfilePhotoUncheckedCreateInput = {
   id?: number
-  imageUrl: string
   profileId: number
+  imageUrl: string
   createdAt?: Date | string
 }
 
@@ -277,15 +277,15 @@ export type ProfilePhotoUpdateInput = {
 
 export type ProfilePhotoUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   profileId?: Prisma.IntFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProfilePhotoCreateManyInput = {
   id?: number
-  imageUrl: string
   profileId: number
+  imageUrl: string
   createdAt?: Date | string
 }
 
@@ -296,8 +296,8 @@ export type ProfilePhotoUpdateManyMutationInput = {
 
 export type ProfilePhotoUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   profileId?: Prisma.IntFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -313,8 +313,8 @@ export type ProfilePhotoOrderByRelationAggregateInput = {
 
 export type ProfilePhotoCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -325,15 +325,15 @@ export type ProfilePhotoAvgOrderByAggregateInput = {
 
 export type ProfilePhotoMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type ProfilePhotoMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  imageUrl?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -434,8 +434,8 @@ export type ProfilePhotoScalarWhereInput = {
   OR?: Prisma.ProfilePhotoScalarWhereInput[]
   NOT?: Prisma.ProfilePhotoScalarWhereInput | Prisma.ProfilePhotoScalarWhereInput[]
   id?: Prisma.IntFilter<"ProfilePhoto"> | number
-  imageUrl?: Prisma.StringFilter<"ProfilePhoto"> | string
   profileId?: Prisma.IntFilter<"ProfilePhoto"> | number
+  imageUrl?: Prisma.StringFilter<"ProfilePhoto"> | string
   createdAt?: Prisma.DateTimeFilter<"ProfilePhoto"> | Date | string
 }
 
@@ -466,36 +466,36 @@ export type ProfilePhotoUncheckedUpdateManyWithoutProfileInput = {
 
 export type ProfilePhotoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  imageUrl?: boolean
   profileId?: boolean
+  imageUrl?: boolean
   createdAt?: boolean
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profilePhoto"]>
 
 export type ProfilePhotoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  imageUrl?: boolean
   profileId?: boolean
+  imageUrl?: boolean
   createdAt?: boolean
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profilePhoto"]>
 
 export type ProfilePhotoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  imageUrl?: boolean
   profileId?: boolean
+  imageUrl?: boolean
   createdAt?: boolean
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profilePhoto"]>
 
 export type ProfilePhotoSelectScalar = {
   id?: boolean
-  imageUrl?: boolean
   profileId?: boolean
+  imageUrl?: boolean
   createdAt?: boolean
 }
 
-export type ProfilePhotoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "imageUrl" | "profileId" | "createdAt", ExtArgs["result"]["profilePhoto"]>
+export type ProfilePhotoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "imageUrl" | "createdAt", ExtArgs["result"]["profilePhoto"]>
 export type ProfilePhotoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -513,8 +513,8 @@ export type $ProfilePhotoPayload<ExtArgs extends runtime.Types.Extensions.Intern
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
-    imageUrl: string
     profileId: number
+    imageUrl: string
     createdAt: Date
   }, ExtArgs["result"]["profilePhoto"]>
   composites: {}
@@ -941,8 +941,8 @@ export interface Prisma__ProfilePhotoClient<T, Null = never, ExtArgs extends run
  */
 export interface ProfilePhotoFieldRefs {
   readonly id: Prisma.FieldRef<"ProfilePhoto", 'Int'>
-  readonly imageUrl: Prisma.FieldRef<"ProfilePhoto", 'String'>
   readonly profileId: Prisma.FieldRef<"ProfilePhoto", 'Int'>
+  readonly imageUrl: Prisma.FieldRef<"ProfilePhoto", 'String'>
   readonly createdAt: Prisma.FieldRef<"ProfilePhoto", 'DateTime'>
 }
     

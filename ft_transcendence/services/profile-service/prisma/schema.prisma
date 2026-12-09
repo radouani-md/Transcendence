@@ -7,22 +7,33 @@ datasource db {
   provider = "postgresql"
 }
 
-
 model Profile {
-  id        Int      @id @default(autoincrement())
-  userId    Int      @unique
+  id        Int     @id @default(autoincrement())
+  userId    Int     @unique
   bio       String?
-  avatarUrl String?  @default("default-avatar.jpeg")
-  coverUrl  String?  @default("default-cover.jpeg")
+  avatarUrl String? @default("default-avatar.jpeg")
+  coverUrl  String? @default("default-cover.jpeg")
 
-  ProfilePhotos     ProfilePhoto[]
+  ProfilePhotos ProfilePhoto[]
+  SavedPosts    SavedPost[]
 }
 
 model ProfilePhoto {
+  id           Int      @id @default(autoincrement())
+  profileId    Int
+  imageUrl     String
+  createdAt    DateTime @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model SavedPost {
   id        Int      @id @default(autoincrement())
-  imageUrl  String
   profileId Int
+  postId    Int
   createdAt DateTime @default(now())
 
-  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
-} 
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, postId])
+}

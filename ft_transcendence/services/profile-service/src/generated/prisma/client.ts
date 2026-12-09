@@ -51,3 +51,8 @@ export type Profile = Prisma.ProfileModel
  * 
  */
 export type ProfilePhoto = Prisma.ProfilePhotoModel
+/**
+ * Model SavedPost
+ * 
+ */
+export type SavedPost = Prisma.SavedPostModel

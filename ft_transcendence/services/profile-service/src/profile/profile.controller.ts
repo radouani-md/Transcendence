@@ -13,7 +13,9 @@ import {
     UploadedFile,
     BadGatewayException,
     BadRequestException,
-    NotFoundException
+    NotFoundException,
+    Param,
+    ParseIntPipe
 } from '@nestjs/common';
 import { ProfileService } from './profile.service.js';
 import { ProfileAuthGuard } from './guards/porfile-Auth.guard.js';
@@ -32,19 +34,20 @@ interface AuthenticateReqoust {
         userId?: number;
         sub?: number;
         username: string;
+        fullname: string;
         email: string;
         role: string;
     }
 }
 
-@Controller("api/profile/me")
+@Controller("api/profile")
 export class ProfileController {
 
     constructor (
         private readonly profileService: ProfileService,
     ){}
 
-    @Post("internal")
+    @Post("/me/internal")
     async createProfileInternal(
         @Body("userId") userId: number,
         @Headers("x-internal-key") key: string,
@@ -59,7 +62,21 @@ export class ProfileController {
         return this.profileService.createProfile(userId);
     }
 
-    @Get()
+    @Get("users/:usreId")
+    async getUserProfile(@Param("usreId", ParseIntPipe) userId: number) {
+
+        // const user = await this.getuserdata(userId);
+        const profile = await this.profileService.getProfile(userId);
+        if (!profile)
+            throw new NotFoundException("Profile not found");
+
+        return {
+            ...profile,
+        }
+
+    }
+
+    @Get("/me")
     @UseGuards(ProfileAuthGuard)
     async getMyProfile(@Req() req: AuthenticateReqoust) {
 
@@ -74,6 +91,7 @@ export class ProfileController {
 
         return {
             ...profile,
+            fullname: req.user?.fullname,
             username: req.user?.username,
             email: req.user?.email,
             role: req.user?.role,
@@ -81,33 +99,7 @@ export class ProfileController {
         }
     }
 
-    // @Patch('username')
-    // @UseGuards(ProfileAuthGuard)
-    // updateUsername(@Req() req:AuthenticateReqoust, @Body() body: UpdateUsernameDto) {
-        
-    //     return this.profileService.updateUsername(req.user?.id, body.username);
-    // }
-
-    // @Patch('email')
-    // @UseGuards(ProfileAuthGuard)
-    // updateEmail(@Req() req:AuthenticateReqoust, @Body() body: UpdateEmailDto) {
-
-    //     return this.profileService.updateEmail(req.user?.id, body.email);
-    // }
-
-    // @Patch('password')
-    // @UseGuards(ProfileAuthGuard)
-    // changePassword(@Req() req:AuthenticateReqoust, @Body() body: ChangePasswordDto) {
-
-    //     return this.profileService.changePassword(
-    //         req.user?.id,
-    //         body.currentPassword,
-    //         body.newPassword,
-    //         body.confirmPassword
-    //     );
-    // }
-
-    @Patch('bio')
+    @Patch('/me/bio')
     @UseGuards(ProfileAuthGuard)
     updateBio(@Req() req:AuthenticateReqoust, @Body() body: UpdateBioDto) {
 
@@ -115,7 +107,7 @@ export class ProfileController {
     }
 
 
-    @Patch('avatar')
+    @Patch('me/avatar')
     @UseGuards(ProfileAuthGuard)
     @UseInterceptors(
     FileInterceptor('file', {
@@ -153,7 +145,7 @@ export class ProfileController {
         return this.profileService.setProfileImage(userId, file.filename);
     } 
 
-    @Patch('cover')
+    @Patch('/me/cover')
     @UseGuards(ProfileAuthGuard)
     @UseInterceptors(
     FileInterceptor('file', {
@@ -191,8 +183,13 @@ export class ProfileController {
         return this.profileService.setProfileCoverImage(userId, file.filename);
     }
 
+    @Get("users/:userId/photos")
+    async getPublicPhotos(@Param("userId", ParseIntPipe) userId: number) {
+        return this.profileService.getPhotos(userId);
+    }
 
-    @Post("photos")
+
+    @Post("/me/photos")
     @UseGuards(ProfileAuthGuard)
     @UseInterceptors(
     FileInterceptor("file", {
@@ -235,7 +232,7 @@ export class ProfileController {
     }
 
 
-    @Get("photos")
+    @Get("/me/photos")
     @UseGuards(ProfileAuthGuard)
     async getPhotos(@Req() req: AuthenticateReqoust) {
         const userId = req.user?.id;
@@ -247,8 +244,20 @@ export class ProfileController {
         return this.profileService.getPhotos(userId);
     }
 
+    @Get("me/savePosts")
+    @UseGuards(ProfileAuthGuard)
+    async getSavePosts(@Req() req: AuthenticateReqoust) {
+        const userId = req.user?.id;
 
-    @Delete('bio')
+        if (!userId) {
+            throw new UnauthorizedException();
+        }
+
+        return this.profileService.getSavePost(userId);
+    }
+
+
+    @Delete('/me/bio')
     @UseGuards(ProfileAuthGuard)
     public async removeProfileBio(@Req() req: AuthenticateReqoust){
         const userId = req.user?.id;
@@ -258,7 +267,7 @@ export class ProfileController {
         return this.profileService.removeBio(userId);
     }
 
-    @Delete('avatar')
+    @Delete('/me/avatar')
     @UseGuards(ProfileAuthGuard)
     public async removeProfileImage(@Req() req: AuthenticateReqoust){
         const userId = req.user?.id;
@@ -268,7 +277,7 @@ export class ProfileController {
         return this.profileService.removeImgae(userId);
     }
 
-    @Delete('cover')
+    @Delete('/me/cover')
     @UseGuards(ProfileAuthGuard)
     public async removeProfileCoverImage(@Req() req: AuthenticateReqoust){
         const userId = req.user?.id;
@@ -277,6 +286,32 @@ export class ProfileController {
 
         return this.profileService.removeCoverImgae(userId);
     }
+
+    // @Patch('username')
+    // @UseGuards(ProfileAuthGuard)
+    // updateUsername(@Req() req:AuthenticateReqoust, @Body() body: UpdateUsernameDto) {
+        
+    //     return this.profileService.updateUsername(req.user?.id, body.username);
+    // }
+
+    // @Patch('email')
+    // @UseGuards(ProfileAuthGuard)
+    // updateEmail(@Req() req:AuthenticateReqoust, @Body() body: UpdateEmailDto) {
+
+    //     return this.profileService.updateEmail(req.user?.id, body.email);
+    // }
+
+    // @Patch('password')
+    // @UseGuards(ProfileAuthGuard)
+    // changePassword(@Req() req:AuthenticateReqoust, @Body() body: ChangePasswordDto) {
+
+    //     return this.profileService.changePassword(
+    //         req.user?.id,
+    //         body.currentPassword,
+    //         body.newPassword,
+    //         body.confirmPassword
+    //     );
+    // }
 
     // @Delete()
     // @UseGuards(ProfileAuthGuard)

@@ -42,6 +42,7 @@ export type PostsResponse = {
     posts: Post[];
     hasMorePosts: boolean;
     nextCursor: number | null;
+    userId: number; // add youssef
 };
 
 

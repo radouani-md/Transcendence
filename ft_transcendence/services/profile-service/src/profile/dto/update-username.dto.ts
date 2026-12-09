@@ -14,5 +14,6 @@ export class UpdateUsernameDto {
   @Matches(/^[a-zA-Z0-9_]+$/, {
     message: 'Username can contain only letters, numbers and underscores',
   })
+  fullname: string;
   username: string;
 }
