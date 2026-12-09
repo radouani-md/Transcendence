@@ -3,49 +3,15 @@ name: touchline-dev
 
 services:
 
-  # =====================================
-  # OLD POSTGRESQL (SOCIAL + MARKETPLACE)
-  # =====================================
-  postgres:
-    image: postgres:17-bookworm
-    container_name: touchline-postgres
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:?required}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
-      POSTGRES_DB: ${POSTGRES_DB:?required}
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-    ports:
-      - "127.0.0.1:5433:5432"
-
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
-    networks:
-      - database
-
-  # =====================================
-  # AUTH DATABASE
-  # =====================================
   auth-db:
     image: postgres:17-bookworm
     container_name: touchline-auth-db
     restart: unless-stopped
 
     environment:
-      POSTGRES_USER: auth_user
-      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?required}
-      POSTGRES_DB: auth_db
+      POSTGRES_USER: ${AUTH_POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${AUTH_POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${AUTH_POSTGRES_DB:?required}
 
     healthcheck:
       test:
@@ -56,8 +22,8 @@ services:
       retries: 10
       start_period: 30s
 
-    ports:
-      - "127.0.0.1:5434:5432"
+    # ports:
+    #   - "127.0.0.1:5434:5432"
 
     volumes:
       - auth_data:/var/lib/postgresql/data
@@ -65,18 +31,15 @@ services:
     networks:
       - database
 
-  # =====================================
-  # PROFILE DATABASE
-  # =====================================
-  profile-db:
+  marketplace-db:
     image: postgres:17-bookworm
-    container_name: touchline-profile-db
+    container_name: touchline-marketplace-db
     restart: unless-stopped
 
     environment:
-      POSTGRES_USER: profile_user
-      POSTGRES_PASSWORD: ${PROFILE_DB_PASSWORD:?required}
-      POSTGRES_DB: profile_db
+      POSTGRES_USER: ${MARKETPLACE_POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${MARKETPLACE_POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${MARKETPLACE_POSTGRES_DB:?required}
 
     healthcheck:
       test:
@@ -87,8 +50,64 @@ services:
       retries: 10
       start_period: 30s
 
-    ports:
-      - "127.0.0.1:5435:5432"
+    # ports:
+    #   - "127.0.0.1:5434:5432"
+
+    volumes:
+      - marketplace_data:/var/lib/postgresql/data
+
+    networks:
+      - database
+
+  social-db:
+    image: postgres:17-bookworm
+    container_name: touchline-social-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${SOCIAL_POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${SOCIAL_POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${SOCIAL_POSTGRES_DB:?required}
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    # ports:
+    #   - "127.0.0.1:5434:5432"
+
+    volumes:
+      - social_data:/var/lib/postgresql/data
+
+    networks:
+      - database
+
+  profile-db:
+    image: postgres:17-bookworm
+    container_name: touchline-profile-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${PROFILE_POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${PROFILE_POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${PROFILE_POSTGRES_DB:?required}
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    # ports:
+    #   - "127.0.0.1:5435:5432"
 
     volumes:
       - profile_data:/var/lib/postgresql/data
@@ -96,9 +115,6 @@ services:
     networks:
       - database
 
-  # =====================================
-  # AUTH SERVICE
-  # =====================================
   auth-service-youssef:
     build:
       context: ./services/auth-service-youssef
@@ -117,10 +133,8 @@ services:
     environment:
       PROFILE_SERVICE_URL: http://profile-service:3000
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?required}
-
       DATABASE_URL: ${AUTH_DATABASE_URL:?required}
       AUTH_DATABASE_URL: ${AUTH_DATABASE_URL:?required}
-
       JWT_SECRET: ${JWT_SECRET:?required}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
@@ -128,16 +142,6 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
 
       PORT: "3000"
-
-    # environment:
-    #   PROFILE_SERVICE_URL: http://profile-service:3000
-    #   INTERNAL_API_KEY: ${INTERNAL_API_KEY:?required}
-    #   DATABASE_URL: "postgresql://auth_user:${AUTH_DB_PASSWORD:?required}@auth-db:5432/auth_db"
-    #   JWT_SECRET: ${JWT_SECRET:?required}
-    #   ADMIN_EMAIL: ${ADMIN_EMAIL}
-    #   ADMIN_USERNAME: ${ADMIN_USERNAME}
-    #   ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-    #   PORT: "3000"
 
     ports:
       - "127.0.0.1:3001:3000"
@@ -154,9 +158,6 @@ services:
       auth-db:
         condition: service_healthy
 
-  # =====================================
-  # PROFILE SERVICE
-  # =====================================
   profile-service:
     build:
       context: ./services/profile-service
@@ -174,7 +175,7 @@ services:
 
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?required}
-      DATABASE_URL: "postgresql://profile_user:${PROFILE_DB_PASSWORD:?required}@profile-db:5432/profile_db"
+      PROFILE_DATABASE_URL: ${PROFILE_DATABASE_URL:?required}
       JWT_SECRET: ${JWT_SECRET:?required}
       PORT: "3000"
       AUTH_SERVICE_URL: http://auth-service-youssef:3000
@@ -194,9 +195,6 @@ services:
       profile-db:
         condition: service_healthy
 
-  # =====================================
-  # SOCIAL SERVICE
-  # =====================================
   social-service:
     build:
       context: ./services/social-service
@@ -212,7 +210,7 @@ services:
       - .env
 
     environment:
-      DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
+      SOCIAL_DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
       JWT_SECRET: ${JWT_SECRET:?required}
       PORT: "3000"
 
@@ -228,12 +226,9 @@ services:
       - app
 
     depends_on:
-      postgres:
+      social-db:
         condition: service_healthy
 
-  # =====================================
-  # MARKETPLACE SERVICE
-  # =====================================
   marketplace-service:
     build:
       context: ./services/marketplace-service
@@ -265,12 +260,9 @@ services:
       - app
 
     depends_on:
-      postgres:
+      marketplace-db:
         condition: service_healthy
 
-  # =====================================
-  # FRONTEND
-  # =====================================
   frontend:
     build:
       context: ./frontend
@@ -296,9 +288,6 @@ services:
     networks:
       - app
 
-  # =====================================
-  # NGINX
-  # =====================================
   nginx:
     image: nginx:alpine
     container_name: touchline-nginx
@@ -321,19 +310,15 @@ services:
     networks:
       - app
 
-# =====================================
-# VOLUMES
-# =====================================
 volumes:
   postgres_data:
   auth_data:
   profile_data:
+  marketplace_data:
+  social_data:
   frontend_node_modules:
   frontend_next:
 
-# =====================================
-# NETWORKS
-# =====================================
 networks:
   database:
   app:
