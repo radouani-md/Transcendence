@@ -1,134 +1,399 @@
 
+# name: touchline-dev
+
+# services:
+
+#   # =====================================
+#   # OLD POSTGRESQL (SOCIAL + MARKETPLACE)
+#   # =====================================
+#   postgres:
+#     image: postgres:17-bookworm
+#     container_name: touchline-postgres
+#     restart: unless-stopped
+
+#     environment:
+#       POSTGRES_USER: ${POSTGRES_USER:?required}
+#       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+#       POSTGRES_DB: ${POSTGRES_DB:?required}
+
+#     healthcheck:
+#       test:
+#         - CMD-SHELL
+#         - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+#       interval: 5s
+#       timeout: 5s
+#       retries: 10
+#       start_period: 30s
+
+#     ports:
+#       - "127.0.0.1:5433:5432"
+
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data
+
+#     networks:
+#       - database
+
+#   # =====================================
+#   # AUTH DATABASE
+#   # =====================================
+#   auth-db:
+#     image: postgres:17-bookworm
+#     container_name: touchline-auth-db
+#     restart: unless-stopped
+
+#     environment:
+#       POSTGRES_USER: auth_user
+#       POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?required}
+#       POSTGRES_DB: auth_db
+
+#     healthcheck:
+#       test:
+#         - CMD-SHELL
+#         - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+#       interval: 5s
+#       timeout: 5s
+#       retries: 10
+#       start_period: 30s
+
+#     ports:
+#       - "127.0.0.1:5434:5432"
+
+#     volumes:
+#       - auth_data:/var/lib/postgresql/data
+
+#     networks:
+#       - database
+
+#   # =====================================
+#   # PROFILE DATABASE
+#   # =====================================
+#   profile-db:
+#     image: postgres:17-bookworm
+#     container_name: touchline-profile-db
+#     restart: unless-stopped
+
+#     environment:
+#       POSTGRES_USER: profile_user
+#       POSTGRES_PASSWORD: ${PROFILE_DB_PASSWORD:?required}
+#       POSTGRES_DB: profile_db
+
+#     healthcheck:
+#       test:
+#         - CMD-SHELL
+#         - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+#       interval: 5s
+#       timeout: 5s
+#       retries: 10
+#       start_period: 30s
+
+#     ports:
+#       - "127.0.0.1:5435:5432"
+
+#     volumes:
+#       - profile_data:/var/lib/postgresql/data
+
+#     networks:
+#       - database
+
+#   # =====================================
+#   # AUTH SERVICE
+#   # =====================================
+#   auth-service-youssef:
+#     build:
+#       context: ./services/auth-service-youssef
+
+#     container_name: touchline-auth
+#     restart: unless-stopped
+
+#     command: >
+#       sh -c "npx prisma migrate deploy &&
+#             npx prisma generate &&
+#             npm run start:dev -- --no-shell"
+
+#     env_file:
+#       - .env
+
+#     environment:
+#       PROFILE_SERVICE_URL: http://profile-service:3000
+#       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?required}
+#       DATABASE_URL: "postgresql://auth_user:${AUTH_DB_PASSWORD:?required}@auth-db:5432/auth_db"
+#       JWT_SECRET: ${JWT_SECRET:?required}
+#       ADMIN_EMAIL: ${ADMIN_EMAIL}
+#       ADMIN_USERNAME: ${ADMIN_USERNAME}
+#       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+#       PORT: "3000"
+
+#     ports:
+#       - "127.0.0.1:3001:3000"
+
+#     volumes:
+#       - ./services/auth-service-youssef:/app
+#       - /app/node_modules
+
+#     networks:
+#       - database
+#       - app
+
+#     depends_on:
+#       auth-db:
+#         condition: service_healthy
+
+#   # =====================================
+#   # PROFILE SERVICE
+#   # =====================================
+#   profile-service:
+#     build:
+#       context: ./services/profile-service
+
+#     container_name: touchline-profile
+#     restart: unless-stopped
+
+#     command: >
+#       sh -c "npx prisma migrate deploy &&
+#             npx prisma generate &&
+#             npm run start:dev -- --no-shell"
+
+#     env_file:
+#       - .env
+
+#     environment:
+#       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?required}
+#       DATABASE_URL: "postgresql://profile_user:${PROFILE_DB_PASSWORD:?required}@profile-db:5432/profile_db"
+#       JWT_SECRET: ${JWT_SECRET:?required}
+#       PORT: "3000"
+#       AUTH_SERVICE_URL: http://auth-service-youssef:3000
+
+#     ports:
+#       - "127.0.0.1:3003:3000"
+
+#     volumes:
+#       - ./services/profile-service:/app
+#       - /app/node_modules
+
+#     networks:
+#       - database
+#       - app
+
+#     depends_on:
+#       profile-db:
+#         condition: service_healthy
+
+#   # =====================================
+#   # SOCIAL SERVICE
+#   # =====================================
+#   social-service:
+#     build:
+#       context: ./services/social-service
+
+#     container_name: touchline-social
+#     restart: unless-stopped
+
+#     command: >
+#       sh -c "npx prisma generate &&
+#              npm run start:dev -- --no-shell"
+
+#     env_file:
+#       - .env
+
+#     environment:
+#       DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
+#       JWT_SECRET: ${JWT_SECRET:?required}
+#       PORT: "3000"
+
+#     ports:
+#       - "127.0.0.1:3002:3000"
+
+#     volumes:
+#       - ./services/social-service:/app
+#       - /app/node_modules
+
+#     networks:
+#       - database
+#       - app
+
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+
+#   # =====================================
+#   # MARKETPLACE SERVICE
+#   # =====================================
+#   marketplace-service:
+#     build:
+#       context: ./services/marketplace-service
+
+#     container_name: touchline-marketplace
+#     restart: unless-stopped
+
+#     command: >
+#       sh -c "npx prisma generate &&
+#              npm run start:dev -- --no-shell"
+
+#     env_file:
+#       - .env
+
+#     environment:
+#       DATABASE_URL: ${MARKETPLACE_DATABASE_URL:?required}
+#       JWT_SECRET: ${JWT_SECRET:?required}
+#       PORT: "3000"
+
+#     ports:
+#       - "127.0.0.1:3007:3000"
+
+#     volumes:
+#       - ./services/marketplace-service:/app
+#       - /app/node_modules
+
+#     networks:
+#       - database
+#       - app
+
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+
+#   # =====================================
+#   # FRONTEND
+#   # =====================================
+#   frontend:
+#     build:
+#       context: ./frontend
+
+#     container_name: touchline-frontend
+#     restart: unless-stopped
+
+#     command: npm run dev -- --hostname 0.0.0.0
+
+#     ports:
+#       - "3000:3000"
+
+#     volumes:
+#       - ./frontend:/app
+#       - frontend_node_modules:/app/node_modules
+#       - frontend_next:/app/.next
+
+#     environment:
+#       AUTH_SERVICE_URL: http://auth-service-youssef:3000
+#       SOCIAL_SERVICE_URL: http://social-service:3000
+#       PROFILE_SERVICE_URL: http://profile-service:3000
+
+#     networks:
+#       - app
+
+#   # =====================================
+#   # NGINX
+#   # =====================================
+#   nginx:
+#     image: nginx:alpine
+#     container_name: touchline-nginx
+#     restart: unless-stopped
+
+#     ports:
+#       - "8443:443"
+
+#     volumes:
+#       - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+#       - ./infrastructure/nginx/ssl:/etc/nginx/ssl:ro
+
+#     depends_on:
+#       - frontend
+#       - auth-service-youssef
+#       - profile-service
+#       - social-service
+#       - marketplace-service
+
+#     networks:
+#       - app
+
+# # =====================================
+# # VOLUMES
+# # =====================================
+# volumes:
+#   postgres_data:
+#   auth_data:
+#   profile_data:
+#   frontend_node_modules:
+#   frontend_next:
+
+# # =====================================
+# # NETWORKS
+# # =====================================
+# networks:
+#   database:
+#   app:
+
+
 name: touchline-dev
 
 services:
+  # postgres:
+  #   image: postgres:17-bookworm
+  #   container_name: touchline-postgres
 
-  # =====================================
-  # OLD POSTGRESQL (SOCIAL + MARKETPLACE)
-  # =====================================
-  postgres:
-    image: postgres:17-bookworm
-    container_name: touchline-postgres
-    restart: unless-stopped
+  #   healthcheck:
+  #     test:
+  #       - CMD-SHELL
+  #       - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
+  #     start_period: 30s
 
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:?required}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
-      POSTGRES_DB: ${POSTGRES_DB:?required}
+  #   restart: unless-stopped
 
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
+  #   environment:
+  #     POSTGRES_USER: ${POSTGRES_USER}
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  #     POSTGRES_DB: ${POSTGRES_DB}
 
+  #   ports:
+  #     - "127.0.0.1:5433:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - database
+
+  nginx:
+    image: nginx:alpine
+    container_name: touchline-nginx
     ports:
-      - "127.0.0.1:5433:5432"
-
+      - "8443:443"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infrastructure/nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - frontend
+      - auth-service
+      - social-service
     networks:
-      - database
+      - app
 
-  # =====================================
-  # AUTH DATABASE
-  # =====================================
-  auth-db:
-    image: postgres:17-bookworm
-    container_name: touchline-auth-db
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_USER: auth_user
-      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?required}
-      POSTGRES_DB: auth_db
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-    ports:
-      - "127.0.0.1:5434:5432"
-
-    volumes:
-      - auth_data:/var/lib/postgresql/data
-
-    networks:
-      - database
-
-  # =====================================
-  # PROFILE DATABASE
-  # =====================================
-  profile-db:
-    image: postgres:17-bookworm
-    container_name: touchline-profile-db
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_USER: profile_user
-      POSTGRES_PASSWORD: ${PROFILE_DB_PASSWORD:?required}
-      POSTGRES_DB: profile_db
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-    ports:
-      - "127.0.0.1:5435:5432"
-
-    volumes:
-      - profile_data:/var/lib/postgresql/data
-
-    networks:
-      - database
-
-  # =====================================
-  # AUTH SERVICE
-  # =====================================
-  auth-service-youssef:
+  auth-service:
+    command: sh -c "npx prisma generate && npm run start:dev -- --no-shell"
     build:
-      context: ./services/auth-service-youssef
+      context: ./services/auth-service
 
     container_name: touchline-auth
-    restart: unless-stopped
-
-    command: >
-      sh -c "npx prisma migrate deploy &&
-            npx prisma generate &&
-            npm run start:dev -- --no-shell"
 
     env_file:
       - .env
 
     environment:
-      PROFILE_SERVICE_URL: http://profile-service:3000
-      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?required}
-      DATABASE_URL: "postgresql://auth_user:${AUTH_DB_PASSWORD:?required}@auth-db:5432/auth_db"
-      JWT_SECRET: ${JWT_SECRET:?required}
+      DATABASE_URL: ${AUTH_DATABASE_URL:?required}
+      JWT_SECRET: ${JWT_SECRET}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       PORT: "3000"
 
+    restart: unless-stopped
+
     ports:
       - "127.0.0.1:3001:3000"
 
     volumes:
-      - ./services/auth-service-youssef:/app
+      - ./services/auth-service:/app
       - /app/node_modules
 
     networks:
@@ -136,12 +401,71 @@ services:
       - app
 
     depends_on:
-      auth-db:
+      auth-postgres:
         condition: service_healthy
 
-  # =====================================
-  # PROFILE SERVICE
-  # =====================================
+  social-service:
+    command: sh -c "npx prisma generate && npm run start:dev -- --no-shell"
+    build:
+      context: ./services/social-service
+
+    container_name: touchline-social
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: "3000"
+
+    ports:
+      - "127.0.0.1:3002:3000"
+
+    networks:
+      - database
+      - app
+    volumes:
+      - ./services/social-service:/app
+      - /app/node_modules
+
+    depends_on:
+      social-postgres:
+        condition: service_healthy
+
+  marketplace-service:
+    command: sh -c "npx prisma generate && npm run start:dev -- --no-shell"
+    build:
+      context: ./services/marketplace-service
+
+    container_name: touchline-marketplace
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: ${MARKETPLACE_DATABASE_URL:?required}
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: "3000"
+
+    ports:
+      - "127.0.0.1:3007:3000"
+
+    networks:
+      - database
+      - app
+    volumes:
+      - ./services/marketplace-service:/app
+      - /app/node_modules
+
+    depends_on:
+      marketplace-postgres:
+        condition: service_healthy
+
   profile-service:
     build:
       context: ./services/profile-service
@@ -179,91 +503,14 @@ services:
       profile-db:
         condition: service_healthy
 
-  # =====================================
-  # SOCIAL SERVICE
-  # =====================================
-  social-service:
-    build:
-      context: ./services/social-service
-
-    container_name: touchline-social
-    restart: unless-stopped
-
-    command: >
-      sh -c "npx prisma generate &&
-             npm run start:dev -- --no-shell"
-
-    env_file:
-      - .env
-
-    environment:
-      DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
-      JWT_SECRET: ${JWT_SECRET:?required}
-      PORT: "3000"
-
-    ports:
-      - "127.0.0.1:3002:3000"
-
-    volumes:
-      - ./services/social-service:/app
-      - /app/node_modules
-
-    networks:
-      - database
-      - app
-
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  # =====================================
-  # MARKETPLACE SERVICE
-  # =====================================
-  marketplace-service:
-    build:
-      context: ./services/marketplace-service
-
-    container_name: touchline-marketplace
-    restart: unless-stopped
-
-    command: >
-      sh -c "npx prisma generate &&
-             npm run start:dev -- --no-shell"
-
-    env_file:
-      - .env
-
-    environment:
-      DATABASE_URL: ${MARKETPLACE_DATABASE_URL:?required}
-      JWT_SECRET: ${JWT_SECRET:?required}
-      PORT: "3000"
-
-    ports:
-      - "127.0.0.1:3007:3000"
-
-    volumes:
-      - ./services/marketplace-service:/app
-      - /app/node_modules
-
-    networks:
-      - database
-      - app
-
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  # =====================================
-  # FRONTEND
-  # =====================================
   frontend:
+    command: npm run dev -- --hostname 0.0.0.0
+
     build:
       context: ./frontend
 
     container_name: touchline-frontend
     restart: unless-stopped
-
-    command: npm run dev -- --hostname 0.0.0.0
 
     ports:
       - "3000:3000"
@@ -274,51 +521,127 @@ services:
       - frontend_next:/app/.next
 
     environment:
-      AUTH_SERVICE_URL: http://auth-service-youssef:3000
+      AUTH_SERVICE_URL: http://auth-service:3000
       SOCIAL_SERVICE_URL: http://social-service:3000
-      PROFILE_SERVICE_URL: http://profile-service:3000
 
     networks:
       - app
 
-  # =====================================
-  # NGINX
-  # =====================================
-  nginx:
-    image: nginx:alpine
-    container_name: touchline-nginx
+
+  auth-postgres:
+    image: postgres:17-bookworm
+    container_name: touchline-auth-postgres
     restart: unless-stopped
 
-    ports:
-      - "8443:443"
+    environment:
+      POSTGRES_USER: ${AUTH_POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${AUTH_POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${AUTH_POSTGRES_DB:?required}
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
     volumes:
-      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./infrastructure/nginx/ssl:/etc/nginx/ssl:ro
-
-    depends_on:
-      - frontend
-      - auth-service-youssef
-      - profile-service
-      - social-service
-      - marketplace-service
+      - auth_postgres_data:/var/lib/postgresql/data
 
     networks:
-      - app
+      - database
 
-# =====================================
-# VOLUMES
-# =====================================
+  social-postgres:
+    image: postgres:17-bookworm
+    container_name: touchline-social-postgres
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${SOCIAL_POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${SOCIAL_POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${SOCIAL_POSTGRES_DB:?required}
+
+    volumes:
+      - social_postgres_data:/var/lib/postgresql/data
+
+    networks:
+      - database
+
+  marketplace-postgres:
+    image: postgres:17-bookworm
+    container_name: touchline-marketplace-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${MARKETPLACE_POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${MARKETPLACE_POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${MARKETPLACE_POSTGRES_DB:?required}
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    volumes:
+      - marketplace_postgres_data:/var/lib/postgresql/data
+    networks:
+      - database
+
+  profile-db:
+    image: postgres:17-bookworm
+    container_name: touchline-profile-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: profile_user
+      POSTGRES_PASSWORD: ${PROFILE_DB_PASSWORD:?required}
+      POSTGRES_DB: profile_db
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    # ports:
+    #   - "127.0.0.1:5435:5432"
+
+    volumes:
+      - profile_data:/var/lib/postgresql/data
+
+    networks:
+      - database
+
+
+
 volumes:
   postgres_data:
-  auth_data:
+  social_postgres_data:
+  marketplace_postgres_data:
+  auth_postgres_data:
   profile_data:
   frontend_node_modules:
   frontend_next:
 
-# =====================================
-# NETWORKS
-# =====================================
 networks:
   database:
   app:
