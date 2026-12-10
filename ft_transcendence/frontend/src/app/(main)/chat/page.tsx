@@ -152,6 +152,9 @@ const Chat = () => {
                 key={user.id}
                 onClick={() => {
                   setSelectedConversation(user);
+                  setReadConversations((prev) =>
+                    prev.includes(user.id) ? prev : [...prev, user.id]
+                  );
                   setIsMenuOpen(false);
                 }}
                 className={`flex cursor-pointer items-center gap-3 rounded-lg p-3 hover:bg-gray-100 ${
