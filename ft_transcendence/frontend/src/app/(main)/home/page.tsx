@@ -24,7 +24,7 @@ import type { Profile } from "@/lib/api/profile";
 
 
 export default function HomePage() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY4MTM0MDAsImV4cCI6MTc5Njg5OTgwMH0.AduCXcPrvKVAe_R5ULsnpgouNezeMNhAGovN4-drSFw";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY5MjIwOTYsImV4cCI6MTc5NzAwODQ5Nn0.j7Gqkxfdm418zSBr7he3NxbtxDiCNhcABKGrWxpbsWQ";
     // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NDIzNjU4LCJleHAiOjE3OTY1MTAwNTh9.YwTnQ588uk4d3D_Z9BhkNhnYzFvw4uy07B9Z_1lKeOU"; //club
 
     // const role = "ADMIN";
@@ -147,7 +147,7 @@ export default function HomePage() {
 
     useEffect(() => {
         // const token = sessionStorage.getItem("access_token"); // add youssef
-        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc0OTA3OSwiZXhwIjoxNzk2ODM1NDc5fQ.CJsFEK5i3-PxmVkW5C8II8GLNZoGXriuh7p2WxvYHZ0";//fan
+        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY5MjIwOTYsImV4cCI6MTc5NzAwODQ5Nn0.j7Gqkxfdm418zSBr7he3NxbtxDiCNhcABKGrWxpbsWQ";
 
         if (!token) return;
 

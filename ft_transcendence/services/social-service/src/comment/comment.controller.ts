@@ -14,7 +14,7 @@ export class CommentController {
         const payload  = request.user;
         console.log("__--_>", body);
 
-        return ( this.commentService.addComment(body, payload.sub, postId) );
+        return ( this.commentService.addComment(body, payload.id, postId) );
     }
 
     @Get(':id/comment')
@@ -33,7 +33,7 @@ export class CommentController {
     ) {
         const payload = req.user;
 
-        return this.commentService.deleteComment(commentId, payload.sub);
+        return this.commentService.deleteComment(commentId, payload.id);
     }
 
 }

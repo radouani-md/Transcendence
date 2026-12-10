@@ -45,7 +45,7 @@ export class PostController {
 
         if (!file) throw new BadRequestException('no file provided');
 
-        return (this.postService.sharePost(body, payload.sub, file));
+        return (this.postService.sharePost(body, payload.id, file));
     }
 
     @Patch('api/club/post/:id')
@@ -78,7 +78,7 @@ export class PostController {
         try{
             if (payload.role !== 'CLUB') throw new ForbiddenException('Only club can update Post');
     
-            return ( await this.postService.updatePost(body, postId, payload.sub, file ) );
+            return ( await this.postService.updatePost(body, postId, payload.id, file ) );
         }catch (error)
         {
             if (file.path)
@@ -101,14 +101,14 @@ export class PostController {
         const payload = request.user;
         if (payload.role !== 'CLUB') throw new ForbiddenException('Only club can create Post');
         
-        return (this.postService.deletePost(postId, payload.sub))
+        return (this.postService.deletePost(postId, payload.id))
     }
 
     @Get('api/post/:id')
     @UseGuards(JwtAuthGuard)
     public getPost(@Param('id', ParseIntPipe) postId: number, @Req() request: AuthRequest){
         const payload = request.user;
-        return (this.postService.getPost(postId, payload.sub));
+        return (this.postService.getPost(postId, payload.id));
     }
 
     @Get('api/post')
@@ -119,7 +119,7 @@ export class PostController {
     ){
         const payload = request.user;
         console.log(payload);
-        return (this.postService.getAllPosts(cursor, payload.sub));
+        return (this.postService.getAllPosts(cursor, payload.id));
     }
 
 
