@@ -152,6 +152,9 @@ const Chat = () => {
                 key={user.id}
                 onClick={() => {
                   setSelectedConversation(user);
+                  setReadConversations((prev) =>
+                    prev.includes(user.id) ? prev : [...prev, user.id]
+                  );
                   setIsMenuOpen(false);
                 }}
                 className={`flex cursor-pointer items-center gap-3 rounded-lg p-3 hover:bg-gray-100 ${
@@ -243,13 +246,7 @@ const Chat = () => {
               {isMenuOpen && (
                 <div className="absolute right-0 top-10 z-50 w-48 rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
 
-                  <button
-                    onClick={handleMarkAsRead}
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-gray-100"
-                  >
-                    <CheckCheck size={17} />
-                    Mark as read
-                  </button>
+
 
                   <button
                     onClick={handleDeleteConversation}
