@@ -1,0 +1,15 @@
+node_modules
+
+# Environment variables
+.env
+
+# Prisma generated files
+/generated/prisma
+
+# Build output
+/dist
+
+# Local tools and editor configuration
+.claude
+.windsurf
+.agents

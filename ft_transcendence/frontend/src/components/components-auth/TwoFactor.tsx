@@ -1,9 +1,8 @@
-
 "use client";
 
 import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
-import BrandLogo from "./BrandLogo";
+import Image from "next/image";
 
 export default function TwoFactor() {
   const [code, setCode] = useState("");
@@ -20,15 +19,21 @@ export default function TwoFactor() {
     }
 
     setMessageType("success");
-    setMessage(
-      "Code submitted! Backend verification is not connected yet."
-    );
+    setMessage("Code submitted! Backend verification is not connected yet.");
   }
 
   return (
     <div>
       <div className="mt-7 w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
-        <BrandLogo />
+        <div className="mb-6 flex justify-center">
+          <Image
+            src="/images/Logo.png"
+            alt="FanZone Logo"
+            width={150}
+            height={50}
+            className="object-contain"
+          />
+        </div>
         <h1 className="text-center text-2xl font-bold text-gray-900">
           Two-Factor Authentication
         </h1>
