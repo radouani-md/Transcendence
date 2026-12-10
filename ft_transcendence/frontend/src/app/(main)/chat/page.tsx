@@ -119,10 +119,13 @@ const Chat = () => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-80px)] min-h-[500px] w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-900">
+    <div className="flex h-[calc(100dvh-80px)] min-h-[500px] w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-900">
 
       {/* Conversations sidebar */}
-      <aside className="flex w-80 shrink-0 flex-col border-r border-gray-200">
+      <aside className={`flex w-full shrink-0 flex-col border-r border-gray-200 md:w-80 ${
+        selectedConversation ? "hidden md:flex" : "flex"
+        }`}
+>
 
         <div className="p-5">
           <h1 className="text-2xl font-bold">Messages</h1>
@@ -195,7 +198,8 @@ const Chat = () => {
       </aside>
 
       {/* Chat area */}
-      <section className="flex min-w-0 flex-1 flex-col">
+      <section
+      className={`min-w-0 flex-1 flex-col ${selectedConversation ? "flex" : "hidden md:flex"}`}>
 
         {/* Chat header */}
         <header className="flex items-center justify-between border-b border-gray-200 p-4">
