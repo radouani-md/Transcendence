@@ -20,10 +20,7 @@ import {
 import { ProfileService } from './profile.service.js';
 import { ProfileAuthGuard } from './guards/porfile-Auth.guard.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
-import { ChangePasswordDto } from './dto/change-password.dto.js';
-import { UpdateEmailDto } from './dto/update-email.dto.js';
 import { UpdateBioDto } from './dto/update-bio.dto.js';
-import { UpdateUsernameDto } from './dto/update-username.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import type { Express, Response } from 'express';
@@ -287,43 +284,17 @@ export class ProfileController {
         return this.profileService.removeCoverImgae(userId);
     }
 
-    // @Patch('username')
-    // @UseGuards(ProfileAuthGuard)
-    // updateUsername(@Req() req:AuthenticateReqoust, @Body() body: UpdateUsernameDto) {
-        
-    //     return this.profileService.updateUsername(req.user?.id, body.username);
-    // }
+    @Delete('/me/delete')
+    @UseGuards(ProfileAuthGuard)
+    deleteUser(@Req() req: AuthenticateReqoust){
+        const userId = req.user?.id;
 
-    // @Patch('email')
-    // @UseGuards(ProfileAuthGuard)
-    // updateEmail(@Req() req:AuthenticateReqoust, @Body() body: UpdateEmailDto) {
+        if (!Number.isInteger(userId) || !userId)
+            throw new UnauthorizedException();
 
-    //     return this.profileService.updateEmail(req.user?.id, body.email);
-    // }
+        return this.profileService.deleteUser(userId);
 
-    // @Patch('password')
-    // @UseGuards(ProfileAuthGuard)
-    // changePassword(@Req() req:AuthenticateReqoust, @Body() body: ChangePasswordDto) {
-
-    //     return this.profileService.changePassword(
-    //         req.user?.id,
-    //         body.currentPassword,
-    //         body.newPassword,
-    //         body.confirmPassword
-    //     );
-    // }
-
-    // @Delete()
-    // @UseGuards(ProfileAuthGuard)
-    // deleteUser(@Req() req: AuthenticateReqoust){
-    //     const userId = req.user?.id;
-
-    //     if (!Number.isInteger(userId) || !userId)
-    //         throw new UnauthorizedException();
-
-    //     return this.profileService.deleteUser(userId);
-
-    // }
+    }
 
 }
 

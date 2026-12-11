@@ -1,33 +1,29 @@
 "use client";
 import Link from "next/link"
-import Image from "next/image";
-import { Camera ,Upload, Eye, EyeOff, RotateCcw, Trash2} from "lucide-react";
-import { useEffect, useState, useRef } from "react";
+import { Eye, EyeOff} from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea"
 import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
 
-import { 
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Profile } from "@/types/profile";
-import { getMyProfile } from "@/lib/api/profile";
-import { kMaxLength } from "buffer";
+import { getMyProfile} from "@/lib/api/profile";
+import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changeFullname, changePassword, DeleteAccont } from "@/lib/api/setting";
+import ChangeAvatar from "@/components/components-profile/changeAvatar";
+import ChangeCover from "@/components/components-profile/changeCover";
+import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription } from "@/components/ui/alert-dialog";
+// import { AlertDialog } from "@base-ui/react";
 
 const Settings = () => {
-  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjgwODI4MCwiZXhwIjoxNzk2ODk0NjgwfQ.asmZGd-IwiXLQdCaUZi4sQy8o9FoJTD9sDGAW20ou4s";
+  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTIsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTY5MzM4MjcsImV4cCI6MTc5NzAyMDIyN30.2wKM2sh-_Vgz-363QbLBESZXlXNTKlF_M-0aUNK3rBo";
   const [profile, setProfile] = useState<Profile | null>(null);
   const [username, setUsername] = useState("");
   const [fullname, setFullname] = useState("");
@@ -36,12 +32,14 @@ const Settings = () => {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showCurrentPassword, setShowCurrentPassword] = useState<boolean>(true);
-  const [showNewPassword, setShowNewPassword] = useState<boolean>(true);
-  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(true);
+  const [showCurrentPassword, setShowCurrentPassword] = useState<boolean>(false);
+  const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [coverFile, setCoverFile] = useState<File | null>(null)
 
-  const [avatarPreview, setAvararPreview] = useState<string | null>(null);
-  const filesInputRef = useRef<HTMLInputElement>(null);
+
 
   useEffect(() => {
 
@@ -59,32 +57,64 @@ const Settings = () => {
 
   }, []);
 
-  function handleAvatarChange(
-    event: React.ChangeEvent<HTMLInputElement>) {
-      const file = event.target.files?.[0];
+  async function handleSaveChanges() {
+   
+    setIsSaving(true);
+    try {
+      if (avatarFile)
+        await uploadAvatar(token, avatarFile);
+      if (coverFile)
+        await uploadCover(token, coverFile);
+      if (fullname && fullname !== profile?.fullname)
+        await changeFullname(token, fullname)
+      if (username && username !== profile?.username)
+        await changeUsername(token, username);
+      if (bio && bio !== profile?.bio)
+        await changeBio(token, bio);
+      if (email && email !== profile?.email)
+          await changeEmail(token, email)
+      if (newPassword && currentPassword && newPassword === confirmPassword)
+        await changePassword(token, currentPassword, newPassword, confirmPassword);
 
-      if (!file) return;
-
-      if (!file.type.startsWith("images/")) {
-        return;
-      }
-
-      const previewUrl = URL.createObjectURL(file);
-
-      setAvararPreview(previewUrl);
-
+      const updatedProfile = await getMyProfile(token)
+      setProfile(updatedProfile);
+      setAvatarFile(null);
+      setCoverFile(null);
+      setIsSaving(false);
+    } catch (error) {
+      console.error("Failed to save changes:", error);
+    } finally {
+      setIsSaving(false);
+    }
   }
 
+
+async function handleDeleteAccount() {
+  const confirmed = window.confirm(
+    " Are you sure you want to delete your account?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await DeleteAccont(token);
+
+    window.location.replace("/login");
+  } catch (error) {
+    console.error("Failed to delete account:", error);
+    alert("Failed to delete account");
+  }
+}
 
 
   return (
     <div className="space-y-4 bg-[#ffffff]">
       <Link
-        href="/profile"
-        className="inline-block bg-[#DBEAFE] pb-3 p-2 text-[#080909] hover:underline rounded-3xl"
+          href="/profile"
+          className="inline-block bg-[#DBEAFE] pb-3 p-2 text-[#080909] hover:underline rounded-3xl"
       >
-        ← Back to Customer Profile
-    </Link>
+          ← Back to Customer Profile
+      </Link>
       <Card className="mr-4 ml-4 bg-[#ffffff]">
           <CardHeader className="mr-8 ml-8 font-bold">
             <CardTitle> Edit Customer Profile</CardTitle>
@@ -93,100 +123,13 @@ const Settings = () => {
             </CardDescription> */}
           </CardHeader>
           <CardContent className="mr-8 ml-8">
-            <Input
-              ref={filesInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleAvatarChange}
-            />
 
             <div className="relative">
               {/* cover */}
-              <img
-                src={`http://localhost:3003/images/cover/${profile?.coverUrl}`}
-                alt="Profile cover"
-                className="w-full h-48 object-cover  rounded-xl"
-              />
-              <DropdownMenu>
-                <DropdownMenuTrigger render={
-                  <Button
-                    size="icon"
-                    variant="secondary"
-                    className="absolute top-4 right-5  bg-[#DBEAFE] rounded-full"
-                  >
-                    <Camera className="w-6 h-6  rounded-full"/>
-                  </Button>
-                }/>
-
-                <DropdownMenuContent 
-                  align="start"
-                  className="bg-[#DBEAFE] w-36"
-                >
-                  <DropdownMenuItem className="">
-                    <Upload className="w-2 h-2 "/>
-                    Change Photo
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Eye className="w-2 h-2 "/>
-                    View Photo
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <RotateCcw className="w-2 h-2 "/>
-                    Restore Original
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-red-500">
-                    <Trash2 className="w-2 h-2 text-red-500"/>
-                    Remove Photo
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <ChangeCover profile={profile} setConverFile={setCoverFile}/>
 
               {/* avatar */}
-              <div className="absolute -bottom-10 left-6 group">
-                <img
-                  src={`http://localhost:3003/images/users/${profile?.avatarUrl}`}
-                  alt="profile avatar"
-                  className="w-24 h-24 rounded-full object-cover border-4 border-white"
-                />
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="secondary"
-                      onClick={() => filesInputRef.current?.click()}
-                      className="absolute top-15 right-0 bg-[#DBEAFE] rounded-full"
-                      aria-label="Change avatar"
-                    >
-                      <Camera className="w-6 h-6"/>
-                    </Button>
-                  }/>
-
-                <DropdownMenuContent 
-                  align="start"
-                  className="bg-[#DBEAFE] w-36"
-                  >
-                  <DropdownMenuItem className="">
-                    <Upload className="w-2 h-2 "/>
-                    Change Photo
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Eye className="w-2 h-2 "/>
-                    View Photo
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <RotateCcw className="w-2 h-2 "/>
-                    Restore Original
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-red-500">
-                    <Trash2 className="w-2 h-2 text-red-500"/>
-                    Remove Photo
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              </div>
+              <ChangeAvatar profile={profile} setAvatarFile={setAvatarFile}/>
 
             </div>
 
@@ -329,16 +272,44 @@ const Settings = () => {
 
           <div className="h-12"/>
 
-          {/* Save Change */}
+          {/* Save Change and remove Accont */}
           <CardFooter className="flex justify-between text-[#DAE0E8]">
 
             {/* Remove Accont */}
-            <Button className="text-[#f2f2f2] bg-[#f5102b] hover:bg-[#e40f0f]">
-              Remove Accont
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger render={
+                <Button
+                  type="button"
+                  // onClick={handleDeleteAccount}
+                  className="text-[#f2f2f2] bg-[#f5102b] hover:bg-[#e40f0f]"
+                >
+                  Delete Accont
+                </Button>
+              }/>
+              
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    Are you sure?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone.
+                    Your account will be permanently deleted.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+              </AlertDialogContent>
+            </AlertDialog>
 
-            <Button className="text-[#f2f2f2] bg-[#0055FF] hover:bg-[#0044CC]">
-              Save Changes
+            
+            
+            {/* Save Change */}
+            <Button
+              type="button"
+              onClick={handleSaveChanges}
+              disabled={isSaving}
+              className="text-[#f2f2f2] bg-[#0055FF] hover:bg-[#0044CC]"
+            >
+              {isSaving ? "Saving..." : "Save Changes"}
             </Button>
 
           </CardFooter>
