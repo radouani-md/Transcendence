@@ -19,7 +19,8 @@ import { Button } from "@/components/components-chat/button";
 import { Input } from "@/components/components-chat/input";
 import { ScrollArea } from "@/components/components-chat/scroll-area";
 import { Separator } from "@/components/components-chat/separator";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
 
 type User = {
   id: number;
@@ -44,6 +45,7 @@ const Chat = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [readConversations, setReadConversations] = useState<number[]>([]);
+  const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const [users, setUsers] = useState<User[]>([
     { id: 1, name: "Ahmed", lastMessage: "Hey, how are you?" },
@@ -51,6 +53,10 @@ const Chat = () => {
     { id: 3, name: "Youssef", lastMessage: "See you later" },
     { id: 4, name: "Omar", lastMessage: "What's up?" },
   ]);
+
+  useEffect(() => {
+  bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+}, [messages]);
 
   const filteredUsers = users.filter((user) =>
     user.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -285,6 +291,8 @@ const Chat = () => {
                         : "justify-start"
                     }`}
                   >
+
+                  <div ref={bottomRef} />
                     <div
                       className={`max-w-[70%] rounded-lg px-4 py-2 ${
                         msg.sender === "me"
