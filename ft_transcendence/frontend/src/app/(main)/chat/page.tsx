@@ -119,7 +119,7 @@ const Chat = () => {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-80px)] min-h-[500px] w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-900">
+    <div className="flex h-[calc(100dvh-188px)] min-h-0 w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-900 lg:h-[calc(100dvh-80px)]">
 
       {/* Conversations sidebar */}
       <aside className={`flex w-full shrink-0 flex-col border-r border-gray-200 md:w-80 ${
@@ -199,7 +199,7 @@ const Chat = () => {
 
       {/* Chat area */}
       <section
-      className={`min-w-0 flex-1 flex-col ${selectedConversation ? "flex" : "hidden md:flex"}`}>
+      className={`min-h-0 min-w-0 flex-1 flex-col ${selectedConversation ? "flex" : "hidden md:flex"}`}>
 
         {/* Chat header */}
         <header className="flex items-center justify-between border-b border-gray-200 p-4">
@@ -267,7 +267,7 @@ const Chat = () => {
         </header>
 
         {/* Messages */}
-        <ScrollArea className="flex-1 p-5">
+        <ScrollArea className="min-h-0 flex-1 p-5">
 
           {selectedConversation ? (
             <div className="flex flex-col gap-3">
