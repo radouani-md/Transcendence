@@ -22,8 +22,8 @@ services:
       retries: 10
       start_period: 30s
 
-    # ports:
-    #   - "127.0.0.1:5434:5432"
+    ports:
+      - "127.0.0.1:5434:5432"
 
     volumes:
       - auth_data:/var/lib/postgresql/data
@@ -78,8 +78,8 @@ services:
       retries: 10
       start_period: 30s
 
-    # ports:
-    #   - "127.0.0.1:5434:5432"
+    ports:
+      - "127.0.0.1:5435:5432"
 
     volumes:
       - marketplace_data:/var/lib/postgresql/data
@@ -106,8 +106,8 @@ services:
       retries: 10
       start_period: 30s
 
-    # ports:
-    #   - "127.0.0.1:5434:5432"
+    ports:
+      - "127.0.0.1:5436:5432"
 
     volumes:
       - chat_data:/var/lib/postgresql/data
@@ -134,8 +134,8 @@ services:
       retries: 10
       start_period: 30s
 
-    # ports:
-    #   - "127.0.0.1:5434:5432"
+    ports:
+      - "127.0.0.1:5437:5432"
 
     volumes:
       - social_data:/var/lib/postgresql/data
@@ -162,8 +162,8 @@ services:
       retries: 10
       start_period: 30s
 
-    # ports:
-    #   - "127.0.0.1:5435:5432"
+    ports:
+      - "127.0.0.1:5438:5432"
 
     volumes:
       - profile_data:/var/lib/postgresql/data
@@ -198,6 +198,7 @@ services:
 
     ports:
       - "127.0.0.1:3001:3000"
+      - "127.0.0.1:5555:5555"
 
     volumes:
       - ./services/auth-service-youssef:/app
@@ -270,6 +271,7 @@ services:
 
     ports:
       - "127.0.0.1:3003:3000"
+      - "127.0.0.1:5556:5556"
 
     volumes:
       - ./services/profile-service:/app
@@ -303,6 +305,7 @@ services:
 
     ports:
       - "127.0.0.1:3002:3000"
+      - "127.0.0.1:5557:5557"
 
     volumes:
       - ./services/social-service:/app
@@ -336,6 +339,7 @@ services:
 
     ports:
       - "127.0.0.1:3007:3000"
+      - "127.0.0.1:5558:5558"
 
     volumes:
       - ./services/marketplace-service:/app

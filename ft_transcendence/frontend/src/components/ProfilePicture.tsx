@@ -6,13 +6,11 @@ export function ProfilePicture({ size, path }: { size: string, path: string }) {
     return (
         <Image
 
-            src={path}
-            // width={size}
-            // height={size}
+            src={path ?? ""}
+            width={0}
+            height={0}
             alt="User profile"
-            width={48} // add youssef
-            height={48} // add youssef
-            unoptimized // add youssef
+            unoptimized
             className={`rounded-full ${size} shrink-0  object-cover`}
         />
     )
