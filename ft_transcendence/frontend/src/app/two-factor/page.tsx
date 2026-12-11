@@ -1,4 +1,4 @@
-import TwoFactor from "../../../components/components-auth/TwoFactor";
+import TwoFactor from "../../components/components-auth/TwoFactor";
 
 export default function TwoFactorPage() {
   return (

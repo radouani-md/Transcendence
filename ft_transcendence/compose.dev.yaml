@@ -31,6 +31,34 @@ services:
     networks:
       - database
 
+  auth-hajar-db:
+    image: postgres:17-bookworm
+    container_name: touchline-auth-db-hajar
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${AUTH_POSTGRES_HJ_USER:?required}
+      POSTGRES_PASSWORD: ${AUTH_POSTGRES_HJ_PASSWORD:?required}
+      POSTGRES_DB: ${AUTH_POSTGRES_HJ_DB:?required}
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    # ports:
+    #   - "127.0.0.1:5434:5432"
+
+    volumes:
+      - auth-hajar_data:/var/lib/postgresql/data
+
+    networks:
+      - database
+
   marketplace-db:
     image: postgres:17-bookworm
     container_name: touchline-marketplace-db
@@ -183,6 +211,43 @@ services:
       auth-db:
         condition: service_healthy
 
+  # =====================================
+  # AUTH SERVICE
+  # =====================================
+  auth-service-hajar:
+    build:
+      context: ./services/auth-service-hajar
+
+    container_name: touchline-auth-hajar
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: ${AUTH_DATABASE_HJ_URL}
+      AUTH_DATABASE_HJ_URL: ${AUTH_DATABASE_HJ_URL}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      PORT: "3000"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?required}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?required}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
+
+    ports:
+      - "127.0.0.1:3009:3000"
+
+    volumes:
+      - ./services/auth-service-hajar:/app
+      - /app/node_modules
+
+    networks:
+      - database
+      - app
+
+    depends_on:
+      auth-hajar-db:
+        condition: service_healthy
+  
   profile-service:
     build:
       context: ./services/profile-service
@@ -368,6 +433,7 @@ volumes:
   auth_data:
   profile_data:
   marketplace_data:
+  auth-hajar_data:
   chat_data:
   social_data:
   frontend_node_modules:
