@@ -19,7 +19,8 @@ import { Button } from "@/components/components-chat/button";
 import { Input } from "@/components/components-chat/input";
 import { ScrollArea } from "@/components/components-chat/scroll-area";
 import { Separator } from "@/components/components-chat/separator";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
 
 type User = {
   id: number;
@@ -44,6 +45,7 @@ const Chat = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [readConversations, setReadConversations] = useState<number[]>([]);
+  const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const [users, setUsers] = useState<User[]>([
     { id: 1, name: "Ahmed", lastMessage: "Hey, how are you?" },
@@ -51,6 +53,10 @@ const Chat = () => {
     { id: 3, name: "Youssef", lastMessage: "See you later" },
     { id: 4, name: "Omar", lastMessage: "What's up?" },
   ]);
+
+  useEffect(() => {
+  bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+}, [messages]);
 
   const filteredUsers = users.filter((user) =>
     user.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -119,10 +125,13 @@ const Chat = () => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-80px)] min-h-[500px] w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-900">
+    <div className="flex h-[calc(100dvh-188px)] min-h-0 w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-900 lg:h-[calc(100dvh-80px)]">
 
       {/* Conversations sidebar */}
-      <aside className="flex w-80 shrink-0 flex-col border-r border-gray-200">
+      <aside className={`flex w-full shrink-0 flex-col border-r border-gray-200 md:w-80 ${
+        selectedConversation ? "hidden md:flex" : "flex"
+        }`}
+>
 
         <div className="p-5">
           <h1 className="text-2xl font-bold">Messages</h1>
@@ -195,7 +204,8 @@ const Chat = () => {
       </aside>
 
       {/* Chat area */}
-      <section className="flex min-w-0 flex-1 flex-col">
+      <section
+      className={`min-h-0 min-w-0 flex-1 flex-col ${selectedConversation ? "flex" : "hidden md:flex"}`}>
 
         {/* Chat header */}
         <header className="flex items-center justify-between border-b border-gray-200 p-4">
@@ -263,7 +273,7 @@ const Chat = () => {
         </header>
 
         {/* Messages */}
-        <ScrollArea className="flex-1 p-5">
+        <ScrollArea className="min-h-0 flex-1 p-5">
 
           {selectedConversation ? (
             <div className="flex flex-col gap-3">
@@ -281,17 +291,19 @@ const Chat = () => {
                         : "justify-start"
                     }`}
                   >
+
                     <div
                       className={`max-w-[70%] rounded-lg px-4 py-2 ${
                         msg.sender === "me"
-                          ? "bg-[#0055FF] text-white"
-                          : "bg-gray-100 text-gray-900"
+                        ? "bg-[#0055FF] text-white"
+                        : "bg-gray-100 text-gray-900"
                       }`}
                     >
                       <p className="break-words">{msg.text}</p>
                     </div>
                   </div>
                 ))}
+                <div ref={bottomRef} />
             </div>
           ) : (
             <div className="flex h-full min-h-[300px] flex-col items-center justify-center gap-4">
