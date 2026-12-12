@@ -11,7 +11,7 @@ import ImagePhoto from "@/components/components-profile/ImagePhoto";
 import InfoUser from "@/components/components-profile/InfoUser";
 import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto } from "@/lib/api/profile";
 // import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
-import type { Profile, ProfilePhoto, Post } from "@/lib/api/profile";
+import type { Profile, ProfilePhoto, Post } from "@/types/profile";
 
 import { useSearchParams } from "next/navigation";
 
@@ -33,7 +33,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY4MTM0MDAsImV4cCI6MTc5Njg5OTgwMH0.AduCXcPrvKVAe_R5ULsnpgouNezeMNhAGovN4-drSFw";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc1NDMyMiwiZXhwIjoxNzk2ODQwNzIyfQ.rUyIzfIHqDfOFtDnXQ-yySlBCIgyvXr3u9LbbcJoRgI";
     // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY2MzkzODAsImV4cCI6MTc5NjcyNTc4MH0.J_QRLDhxvnYAsnLVl3KryPhjZwNNmvSURWh-QQN3OyI";
     let cancelled = false;
 

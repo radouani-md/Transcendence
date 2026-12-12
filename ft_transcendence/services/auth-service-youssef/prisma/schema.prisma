@@ -5,11 +5,15 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["auth"]
 }
+
 enum Role {
   FAN
   CLUB
   ADMIN
+
+  @@schema("auth")
 }
 
 model User {
@@ -22,4 +26,6 @@ model User {
   role      Role     @default(FAN)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@schema("auth")
 }

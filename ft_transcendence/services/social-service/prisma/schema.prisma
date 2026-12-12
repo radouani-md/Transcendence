@@ -6,6 +6,7 @@
 enum MediaType {
   IMAGE
   VIDEO
+  @@schema("social")
 }
 
 generator client {
@@ -13,8 +14,10 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+
 datasource db {
   provider = "postgresql"
+  schemas  = ["social"]
 }
 
 model Club {
@@ -27,6 +30,7 @@ model Club {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   posts       Post[]
+  @@schema("social")
 }
 
 model Post {
@@ -43,6 +47,7 @@ model Post {
   comments  Comment[]
 
   @@index([clubId, createdAt])
+  @@schema("social")
 }
 
 model PostMedia {
@@ -52,6 +57,7 @@ model PostMedia {
   postId Int       @unique
 
   post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  @@schema("social")
 }
 
 model Reaction {
@@ -64,6 +70,7 @@ model Reaction {
 
   @@unique([userId, postId])
   @@index([postId])
+  @@schema("social")
 }
 
 model Comment {
@@ -77,5 +84,6 @@ model Comment {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@index([postId, createdAt])
+  @@schema("social")
   
 }

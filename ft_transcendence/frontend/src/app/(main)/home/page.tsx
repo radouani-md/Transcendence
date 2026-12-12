@@ -20,12 +20,12 @@ import Link from "next/link";
 
 // add youssef
 import { getMyProfile } from "@/lib/api/profile";
-import type { Profile } from "@/lib/api/profile";
+import type { Profile } from "@/types/profile";
 
 
 export default function HomePage() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY4MTM0MDAsImV4cCI6MTc5Njg5OTgwMH0.AduCXcPrvKVAe_R5ULsnpgouNezeMNhAGovN4-drSFw";
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NDIzNjU4LCJleHAiOjE3OTY1MTAwNTh9.YwTnQ588uk4d3D_Z9BhkNhnYzFvw4uy07B9Z_1lKeOU"; //club
+    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc1NDMyMiwiZXhwIjoxNzk2ODQwNzIyfQ.rUyIzfIHqDfOFtDnXQ-yySlBCIgyvXr3u9LbbcJoRgI";//fan
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY3ODc1MzgsImV4cCI6MTc5Njg3MzkzOH0.OU5oKAXRVxs6jWp1eeOSsYXw_rHoPTtnPoWa2Qlk-iQ";// club
 
     // const role = "ADMIN";
     const role2 = "CLUB"
@@ -146,11 +146,9 @@ export default function HomePage() {
     const [profile, setProfile] = useState<Profile | null>(null);
 
     useEffect(() => {
-        // const token = sessionStorage.getItem("access_token"); // add youssef
-        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc0OTA3OSwiZXhwIjoxNzk2ODM1NDc5fQ.CJsFEK5i3-PxmVkW5C8II8GLNZoGXriuh7p2WxvYHZ0";//fan
 
         if (!token) return;
-
+        
         getMyProfile(token)
             .then(setProfile)
             .catch(console.error);
@@ -197,22 +195,11 @@ export default function HomePage() {
                     <div className="flex flex-col gap-6 bg-white rounded-xl border border-[#E5E7EB] p-4">
 
                         <div className="flex items-center gap-3">
-                            {/* <ProfilePicture path="" size="size-12" /> */}
 
                             <Link
-                                href={`/profile`} //add youssef
+                                href={`/profile`}
                             >
-                                <Image
-
-                                    src={`/images/users/${profile?.avatarUrl}`}
-                                    // width={size}
-                                    // height={size}
-                                    alt="User profile"
-                                    width={48} // add youssef
-                                    height={48} // add youssef
-                                    unoptimized // add youssef
-                                    className={`rounded-full size-12 shrink-0  object-cover`}
-                                />
+                                <ProfilePicture path={`/images/users/${profile?.avatarUrl}`} size="size-12" />
                             </Link>
 
                             <input

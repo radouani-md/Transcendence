@@ -11,6 +11,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["marketplace"]
 }
 
 
@@ -18,6 +19,7 @@ enum ListingStatus {
   AVAILABLE
   SOLD
   HIDDEN
+   @@schema("marketplace")
 }
 
 model Listing {
@@ -32,6 +34,7 @@ model Listing {
 
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+   @@schema("marketplace")
 }
 
 model ProductBuyer {
@@ -43,5 +46,6 @@ model ProductBuyer {
   product   Listing  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([productId, buyerId])
+   @@schema("marketplace")
 }
 

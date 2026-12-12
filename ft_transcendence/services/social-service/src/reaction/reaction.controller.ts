@@ -13,7 +13,7 @@ export class ReactionController {
     {
         const payload = request.user;
 
-        return (this.reactionService.likePost(payload.sub, postId))
+        return (this.reactionService.likePost(payload.id, postId))
     }
 
     @Delete(':id/like')
@@ -22,6 +22,6 @@ export class ReactionController {
     {
         const payload = request.user;
 
-        return (this.reactionService.unlikePost(payload.sub, postId))
+        return (this.reactionService.unlikePost(payload.id, postId))
     }
 }

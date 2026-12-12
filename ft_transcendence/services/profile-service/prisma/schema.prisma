@@ -5,6 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["profile"]
 }
 
 model Profile {
@@ -16,15 +17,19 @@ model Profile {
 
   ProfilePhotos ProfilePhoto[]
   SavedPosts    SavedPost[]
+
+  @@schema("profile")
 }
 
 model ProfilePhoto {
-  id           Int      @id @default(autoincrement())
-  profileId    Int
-  imageUrl     String
-  createdAt    DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  profileId Int
+  imageUrl  String
+  createdAt DateTime @default(now())
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@schema("profile")
 }
 
 model SavedPost {
@@ -36,4 +41,5 @@ model SavedPost {
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@unique([profileId, postId])
+  @@schema("profile")
 }

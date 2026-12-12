@@ -15,7 +15,7 @@ export class ClubController {
         const payload = request.user;
         if (payload.role !== 'CLUB')
             throw new ForbiddenException('Only club can create profile')
-        return (this.clubService.clubInfos(body, payload.sub))
+        return (this.clubService.clubInfos(body, payload.id))
     }
 
 
