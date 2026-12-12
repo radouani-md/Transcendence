@@ -39,21 +39,13 @@ export class PostService {
             throw error;
         }
 
-
-        const club = await this.prisma.club.findUnique({
-            where: { userId }
-        })
-
-        if (!club)
-            throw new NotFoundException("Club profile not found");
-
         let typeM: MediaType = file.mimetype.startsWith('video/')
             ? 'VIDEO'
             : 'IMAGE';
 
         const newPost = await this.prisma.post.create({
             data: {
-                clubId: club.id,
+                clubId: userId,
                 content,
                 media: {
                     create: {
@@ -73,12 +65,6 @@ export class PostService {
     public async updatePost(updatePostDto: UpdatePostDto, postId: number, userId: number, file: Express.Multer.File) {
         const { content } = updatePostDto;
 
-        const club = await this.prisma.club.findUnique({
-            where: { userId }
-        })
-
-        if (!club)
-            throw new NotFoundException("Club profile not found");
         const post = await this.prisma.post.findUnique({
             where: { id: postId },
             include: {
@@ -89,7 +75,7 @@ export class PostService {
         if (!post)
             throw new NotFoundException("The post deosn't exist");
 
-        if (post?.clubId !== club.id)
+        if (post?.clubId !== userId)
             throw new ForbiddenException('you cannot delete post of someone else');
 
         if (content === undefined && !file)
@@ -142,12 +128,7 @@ export class PostService {
     }
 
     public async deletePost(postId: number, userId: number) {
-        const club = await this.prisma.club.findUnique({
-            where: { userId }
-        })
 
-        if (!club)
-            throw new NotFoundException("The club deosn't exist");
         const post = await this.prisma.post.findUnique({
             where: { id: postId },
             include: {
@@ -157,7 +138,7 @@ export class PostService {
 
         if (!post)
             throw new NotFoundException("The post deosn't exist");
-        if (post?.clubId !== club.id)
+        if (post?.clubId !== userId)
             throw new ForbiddenException('You cannot delete post of someone else');
 
         const deletePost = await this.prisma.post.delete({
