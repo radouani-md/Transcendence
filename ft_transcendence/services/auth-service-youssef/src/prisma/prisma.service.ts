@@ -11,7 +11,7 @@ export class PrismaService extends PrismaClient {
         connectionString: process.env.DATABASE_URL!,
       },
       {
-        schema: 'auth',
+        schema: 'public',
       },
     );
 
