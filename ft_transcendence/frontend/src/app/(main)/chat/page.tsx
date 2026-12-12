@@ -292,18 +292,18 @@ const Chat = () => {
                     }`}
                   >
 
-                  <div ref={bottomRef} />
                     <div
                       className={`max-w-[70%] rounded-lg px-4 py-2 ${
                         msg.sender === "me"
-                          ? "bg-[#0055FF] text-white"
-                          : "bg-gray-100 text-gray-900"
+                        ? "bg-[#0055FF] text-white"
+                        : "bg-gray-100 text-gray-900"
                       }`}
                     >
                       <p className="break-words">{msg.text}</p>
                     </div>
                   </div>
                 ))}
+                <div ref={bottomRef} />
             </div>
           ) : (
             <div className="flex h-full min-h-[300px] flex-col items-center justify-center gap-4">
