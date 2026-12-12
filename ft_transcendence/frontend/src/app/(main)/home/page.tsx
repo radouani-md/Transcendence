@@ -24,8 +24,7 @@ import type { Profile } from "@/types/profile";
 
 
 export default function HomePage() {
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc1NDMyMiwiZXhwIjoxNzk2ODQwNzIyfQ.rUyIzfIHqDfOFtDnXQ-yySlBCIgyvXr3u9LbbcJoRgI";//fan
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY3ODc1MzgsImV4cCI6MTc5Njg3MzkzOH0.OU5oKAXRVxs6jWp1eeOSsYXw_rHoPTtnPoWa2Qlk-iQ";// club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY4MjM4MjMsImV4cCI6MTc5NjkxMDIyM30.oMLt_e8VpquRF0hN4oeM1BoyveJvSS3Hx3ednTV4GYs";// club
 
     // const role = "ADMIN";
     const role2 = "CLUB"
