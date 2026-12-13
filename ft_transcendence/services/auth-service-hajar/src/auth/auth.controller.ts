@@ -1,14 +1,14 @@
-import { Controller, Post, Body, Res } from '@nestjs/common';
-import type { Response } from 'express';
-import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+import { Controller, Post, Body, Res, Req, UnauthorizedException,} from "@nestjs/common";
+import type { Response, Request } from "express";
+import { AuthService } from "./auth.service";
+import { RegisterDto } from "./dto/register.dto";
+import { LoginDto } from "./dto/login.dto";
 
-@Controller('auth')
+@Controller("auth")
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Post('register')
+  @Post("register")
   async register(
     @Body() registerDto: RegisterDto,
     @Res({ passthrough: true }) response: Response,
@@ -17,18 +17,18 @@ export class AuthController {
 
     const { refreshToken, ...responseBody } = result;
 
-    response.cookie('refreshToken', refreshToken, {
+    response.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/auth',
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     return responseBody;
   }
 
-  @Post('login')
+  @Post("login")
   async login(
     @Body() loginDto: LoginDto,
     @Res({ passthrough: true }) response: Response,
@@ -37,11 +37,37 @@ export class AuthController {
 
     const { refreshToken, ...responseBody } = result;
 
-    response.cookie('refreshToken', refreshToken, {
+    response.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/auth',
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/auth",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return responseBody;
+  }
+
+  @Post("refresh")
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const refreshToken = request.cookies?.refreshToken;
+
+    if (!refreshToken) {
+      throw new UnauthorizedException("Refresh token is missing");
+    }
+
+    const result = await this.authService.refresh(refreshToken);
+
+    const { refreshToken: newRefreshToken, ...responseBody } = result;
+
+    response.cookie("refreshToken", newRefreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 

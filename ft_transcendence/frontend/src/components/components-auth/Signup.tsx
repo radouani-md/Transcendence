@@ -3,7 +3,7 @@
 import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
 
-type UserRole = "fan" | "club" | "admin";
+type UserRole = "FAN" | "CLUB";
 
 export default function Signup() {
   const [fullName, setFullName] = useState("");
@@ -11,7 +11,7 @@ export default function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState<UserRole>("fan");
+  const [role, setRole] = useState<UserRole>("FAN");
   const [agreed, setAgreed] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"error" | "success">("error");
@@ -35,14 +35,19 @@ export default function Signup() {
 
     setMessageType("success");
     setMessage(
-      `Signup form submitted for the ${role} role! Backend is not connected yet.`
+      `Signup form submitted for the ${role.toLowerCase()} role! Backend is not connected yet.`,
     );
   }
 
   return (
-    <main className="auth-background flex min-h-screen items-center justify-center p-6">
+    <main
+      className="flex min-h-screen items-center justify-center bg-cover bg-center bg-no-repeat p-6 py-10"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/images/background-login-signup.png')",
+      }}
+    >
       <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white px-8 py-9 shadow-2xl">
-
         <h1 className="mt-7 text-center text-2xl font-bold text-gray-900">
           Join the FanZone Squad
         </h1>
@@ -78,7 +83,6 @@ export default function Signup() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-
           {/* Full Name */}
           <div>
             <label
@@ -288,12 +292,11 @@ export default function Signup() {
               Choose your role
             </legend>
 
-            <div className="grid grid-cols-3 gap-3">
-
+            <div className="grid grid-cols-2 gap-3">
               {/* Fan */}
               <label
                 className={`flex cursor-pointer flex-col items-center rounded-xl border-2 p-3 text-center transition ${
-                  role === "fan"
+                  role === "FAN"
                     ? "border-blue-600 bg-blue-50 text-blue-700"
                     : "border-gray-200 text-gray-600 hover:border-blue-300"
                 }`}
@@ -301,9 +304,9 @@ export default function Signup() {
                 <input
                   type="radio"
                   name="role"
-                  value="fan"
-                  checked={role === "fan"}
-                  onChange={() => setRole("fan")}
+                  value="FAN"
+                  checked={role === "FAN"}
+                  onChange={() => setRole("FAN")}
                   className="sr-only"
                 />
 
@@ -311,15 +314,13 @@ export default function Signup() {
                   ⚽
                 </span>
 
-                <span className="mt-2 text-sm font-semibold">
-                  Fan
-                </span>
+                <span className="mt-2 text-sm font-semibold">Fan</span>
               </label>
 
               {/* Club */}
               <label
                 className={`flex cursor-pointer flex-col items-center rounded-xl border-2 p-3 text-center transition ${
-                  role === "club"
+                  role === "CLUB"
                     ? "border-blue-600 bg-blue-50 text-blue-700"
                     : "border-gray-200 text-gray-600 hover:border-blue-300"
                 }`}
@@ -327,9 +328,9 @@ export default function Signup() {
                 <input
                   type="radio"
                   name="role"
-                  value="club"
-                  checked={role === "club"}
-                  onChange={() => setRole("club")}
+                  value="CLUB"
+                  checked={role === "CLUB"}
+                  onChange={() => setRole("CLUB")}
                   className="sr-only"
                 />
 
@@ -337,37 +338,8 @@ export default function Signup() {
                   🏟️
                 </span>
 
-                <span className="mt-2 text-sm font-semibold">
-                  Club
-                </span>
+                <span className="mt-2 text-sm font-semibold">Club</span>
               </label>
-
-              {/* Admin */}
-              <label
-                className={`flex cursor-pointer flex-col items-center rounded-xl border-2 p-3 text-center transition ${
-                  role === "admin"
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-gray-200 text-gray-600 hover:border-blue-300"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="role"
-                  value="admin"
-                  checked={role === "admin"}
-                  onChange={() => setRole("admin")}
-                  className="sr-only"
-                />
-
-                <span className="text-2xl" aria-hidden="true">
-                  🛡️
-                </span>
-
-                <span className="mt-2 text-sm font-semibold">
-                  Admin
-                </span>
-              </label>
-
             </div>
           </fieldset>
 
@@ -436,7 +408,6 @@ export default function Signup() {
             Log in
           </Link>
         </p>
-
       </div>
     </main>
   );

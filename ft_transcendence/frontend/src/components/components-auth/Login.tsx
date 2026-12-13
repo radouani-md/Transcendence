@@ -19,17 +19,23 @@ export default function Login() {
   }
 
   return (
-    <main className="auth-background flex min-h-screen items-center justify-center p-6">
+    <main
+      className="flex min-h-screen items-center justify-center bg-cover bg-center bg-no-repeat p-6"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/images/background-login-signup.png')",
+      }}
+    >
       <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white px-8 py-10 shadow-2xl">
         <div className="mb-6 flex justify-center">
-                  <Image
-                    src="/images/Logo.png"
-                    alt="FanZone Logo"
-                    width={150}
-                    height={50}
-                    className="object-contain"
-                  />
-                </div>
+          <Image
+            src="/images/Logo.png"
+            alt="FanZone Logo"
+            width={150}
+            height={50}
+            className="object-contain"
+          />
+        </div>
         <p className="mt-4 mb-8 text-center text-sm text-gray-500">
           The Ultimate Fan Hub for a Global Community
         </p>
@@ -64,14 +70,6 @@ export default function Login() {
               >
                 Password
               </label>
-
-              {/* Forgot Password button - kept as requested */}
-              <Link
-                href="/forgot-password"
-                className="text-xs font-semibold text-blue-600 hover:text-orange-500"
-              >
-                Forgot Password?
-              </Link>
             </div>
 
             <div className="relative">
