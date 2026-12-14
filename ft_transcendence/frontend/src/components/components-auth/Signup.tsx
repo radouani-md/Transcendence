@@ -2,10 +2,18 @@
 
 import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { Languages } from "lucide-react";
 
 type UserRole = "FAN" | "CLUB";
 
 export default function Signup() {
+  const t = useTranslations("auth");
+  const language = useLocale();
+  const router = useRouter();
+  const isArabic = language === "ar";
+
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -18,42 +26,67 @@ export default function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  function changeLanguage() {
+    const newLanguage = language === "en" ? "ar" : "en";
+
+    document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    router.refresh();
+  }
+
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!agreed) {
       setMessageType("error");
-      setMessage("Please agree to the Terms of Service and Privacy Policy.");
+      setMessage(t("signupAgreeError"));
       return;
     }
 
     if (password !== confirmPassword) {
       setMessageType("error");
-      setMessage("Passwords do not match!");
+      setMessage(t("passwordsDoNotMatch"));
       return;
     }
 
     setMessageType("success");
     setMessage(
-      `Signup form submitted for the ${role.toLowerCase()} role! Backend is not connected yet.`,
+      role === "FAN"
+        ? t("signupFanSuccess")
+        : t("signupClubSuccess")
     );
   }
 
   return (
     <main
-      className="flex min-h-screen items-center justify-center bg-cover bg-center bg-no-repeat p-6 py-10"
+      className="relative flex min-h-screen items-center justify-center bg-cover bg-center bg-no-repeat p-6 py-10"
       style={{
         backgroundImage:
-          "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/images/background-login-signup.png')",
+          "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/images/background-stadium.png')",
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white px-8 py-9 shadow-2xl">
+      {/* Language Switcher */}
+      <button
+        type="button"
+        onClick={changeLanguage}
+        className={`absolute top-6 ${
+          language === "en" ? "left-6" : "right-6"
+        } flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-md transition hover:bg-gray-100`}
+      >
+        <Languages className="h-4 w-4" />
+        {language === "en" ? "EN" : "AR"}
+      </button>
+
+      {/* Signup Card */}
+      <div
+        dir={isArabic ? "rtl" : "ltr"}
+        className="w-full max-w-md rounded-2xl border border-gray-100 bg-white px-8 py-9 shadow-2xl"
+      >
         <h1 className="mt-7 text-center text-2xl font-bold text-gray-900">
-          Join the FanZone Squad
+          {t("signupTitle")}
         </h1>
 
         <p className="mt-2 mb-6 text-center text-sm text-gray-500">
-          Create your account and connect with fans worldwide.
+          {t("signupSubtitle")}
         </p>
 
         {/* Avatar placeholder */}
@@ -78,7 +111,7 @@ export default function Signup() {
           </div>
 
           <p className="mt-2 text-xs text-gray-500">
-            Profile picture (optional)
+            {t("profilePictureOptional")}
           </p>
         </div>
 
@@ -89,7 +122,7 @@ export default function Signup() {
               htmlFor="fullName"
               className="mb-2 block text-sm font-semibold text-gray-700"
             >
-              Full Name
+              {t("fullName")}
             </label>
 
             <input
@@ -97,7 +130,7 @@ export default function Signup() {
               type="text"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
-              placeholder="Enter your full name"
+              placeholder={t("enterFullName")}
               autoComplete="name"
               required
               className="auth-input"
@@ -110,7 +143,7 @@ export default function Signup() {
               htmlFor="username"
               className="mb-2 block text-sm font-semibold text-gray-700"
             >
-              Username
+              {t("username")}
             </label>
 
             <input
@@ -118,7 +151,7 @@ export default function Signup() {
               type="text"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              placeholder="Enter your username"
+              placeholder={t("enterUsername")}
               autoComplete="username"
               required
               className="auth-input"
@@ -131,7 +164,7 @@ export default function Signup() {
               htmlFor="email"
               className="mb-2 block text-sm font-semibold text-gray-700"
             >
-              Email Address
+              {t("emailAddress")}
             </label>
 
             <input
@@ -139,7 +172,7 @@ export default function Signup() {
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter your email"
+              placeholder={t("enterEmail")}
               autoComplete="email"
               required
               className="auth-input"
@@ -152,7 +185,7 @@ export default function Signup() {
               htmlFor="password"
               className="mb-2 block text-sm font-semibold text-gray-700"
             >
-              Password
+              {t("password")}
             </label>
 
             <div className="relative">
@@ -161,19 +194,23 @@ export default function Signup() {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter your password"
+                placeholder={t("enterPassword")}
                 autoComplete="new-password"
                 required
                 minLength={8}
-                className="auth-input pr-12"
+                className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={
+                  showPassword ? t("hidePassword") : t("showPassword")
+                }
                 aria-pressed={showPassword}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
+                className={`absolute top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600 ${
+                  isArabic ? "left-4" : "right-4"
+                }`}
               >
                 {showPassword ? (
                   <svg
@@ -220,7 +257,7 @@ export default function Signup() {
               htmlFor="confirmPassword"
               className="mb-2 block text-sm font-semibold text-gray-700"
             >
-              Confirm Password
+              {t("confirmPassword")}
             </label>
 
             <div className="relative">
@@ -229,23 +266,27 @@ export default function Signup() {
                 type={showConfirmPassword ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                placeholder="Confirm your password"
+                placeholder={t("confirmYourPassword")}
                 autoComplete="new-password"
                 required
                 minLength={8}
-                className="auth-input pr-12"
+                className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
               />
 
               <button
                 type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                onClick={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }
                 aria-label={
                   showConfirmPassword
-                    ? "Hide confirm password"
-                    : "Show confirm password"
+                    ? t("hideConfirmPassword")
+                    : t("showConfirmPassword")
                 }
                 aria-pressed={showConfirmPassword}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
+                className={`absolute top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600 ${
+                  isArabic ? "left-4" : "right-4"
+                }`}
               >
                 {showConfirmPassword ? (
                   <svg
@@ -289,7 +330,7 @@ export default function Signup() {
           {/* Role Selection */}
           <fieldset className="pt-2">
             <legend className="mb-3 text-sm font-semibold text-gray-700">
-              Choose your role
+              {t("chooseRole")}
             </legend>
 
             <div className="grid grid-cols-2 gap-3">
@@ -314,7 +355,9 @@ export default function Signup() {
                   ⚽
                 </span>
 
-                <span className="mt-2 text-sm font-semibold">Fan</span>
+                <span className="mt-2 text-sm font-semibold">
+                  {t("fanRole")}
+                </span>
               </label>
 
               {/* Club */}
@@ -338,7 +381,9 @@ export default function Signup() {
                   🏟️
                 </span>
 
-                <span className="mt-2 text-sm font-semibold">Club</span>
+                <span className="mt-2 text-sm font-semibold">
+                  {t("clubRole")}
+                </span>
               </label>
             </div>
           </fieldset>
@@ -358,21 +403,21 @@ export default function Signup() {
               htmlFor="agreeToPolicies"
               className="text-sm leading-6 text-gray-600"
             >
-              I agree to the{" "}
+              {t("agreeTo")}{" "}
               <Link
                 href="/terms"
                 target="_blank"
                 className="font-semibold text-blue-600 underline hover:text-orange-500"
               >
-                Terms of Service
+                {t("termsOfService")}
               </Link>{" "}
-              and{" "}
+              {t("and")}{" "}
               <Link
                 href="/privacy"
                 target="_blank"
                 className="font-semibold text-blue-600 underline hover:text-orange-500"
               >
-                Privacy Policy
+                {t("privacyPolicy")}
               </Link>
               .
             </label>
@@ -383,7 +428,7 @@ export default function Signup() {
             type="submit"
             className="w-full rounded-lg bg-orange-500 py-3 font-bold text-white transition hover:bg-orange-600"
           >
-            Create FanZone Account
+            {t("createFanZoneAccount")}
           </button>
         </form>
 
@@ -399,13 +444,14 @@ export default function Signup() {
           </p>
         )}
 
+        {/* Login Link */}
         <p className="mt-6 text-center text-sm text-gray-500">
-          Already have a profile?{" "}
+          {t("alreadyHaveProfile")}{" "}
           <Link
             href="/login"
             className="font-bold text-blue-600 hover:text-orange-500"
           >
-            Log in
+            {t("logIn")}
           </Link>
         </p>
       </div>

@@ -1,30 +1,69 @@
+
 "use client";
 
-import { useState, type SubmitEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { Languages } from "lucide-react";
 
 export default function TwoFactor() {
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"error" | "success">("error");
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  const language = useLocale();
+  const t = useTranslations("auth");
+  const router = useRouter();
+  const isArabic = language === "ar";
+
+  function changeLanguage() {
+    const newLanguage = language === "en" ? "ar" : "en";
+
+    document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    router.refresh();
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!/^\d{6}$/.test(code)) {
       setMessageType("error");
-      setMessage("Please enter a valid 6-digit code.");
+      setMessage(t("invalidVerificationCode"));
       return;
     }
 
     setMessageType("success");
-    setMessage("Code submitted! Backend verification is not connected yet.");
+    setMessage(t("verificationSuccess"));
   }
 
   return (
-    <div>
-      <div className="mt-7 w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
+    <main
+      className="fixed inset-0 z-0 flex min-h-screen w-full items-center justify-center overflow-y-auto bg-cover bg-center bg-no-repeat p-6"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/images/background-stadium.png')",
+      }}
+    >
+      {/* Language button */}
+      <button
+        type="button"
+        onClick={changeLanguage}
+        aria-label={t("changeLanguage")}
+        className={`fixed top-6 z-20 ${
+          language === "en" ? "left-6" : "right-6"
+        } flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50`}
+      >
+        <Languages className="h-4 w-4" />
+        {language === "en" ? "EN" : "AR"}
+      </button>
+
+      {/* Authentication card */}
+      <div
+        dir={isArabic ? "rtl" : "ltr"}
+        className="relative z-10 my-auto w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl"
+      >
         <div className="mb-6 flex justify-center">
           <Image
             src="/images/Logo.png"
@@ -34,12 +73,13 @@ export default function TwoFactor() {
             className="object-contain"
           />
         </div>
+
         <h1 className="text-center text-2xl font-bold text-gray-900">
-          Two-Factor Authentication
+          {t("twoFactorTitle")}
         </h1>
 
         <p className="mt-3 text-center text-sm text-gray-700">
-          Enter the 6-digit verification code
+          {t("twoFactorSubtitle")}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8">
@@ -47,15 +87,18 @@ export default function TwoFactor() {
             htmlFor="code"
             className="mb-2 block text-sm font-medium text-gray-700"
           >
-            Verification Code
+            {t("verificationCode")}
           </label>
 
           <input
             id="code"
             type="text"
+            inputMode="numeric"
             value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-            placeholder="Enter your 6-digit code"
+            onChange={(event) =>
+              setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+            }
+            placeholder={t("enterVerificationCode")}
             maxLength={6}
             required
             className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
@@ -65,7 +108,7 @@ export default function TwoFactor() {
             type="submit"
             className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700"
           >
-            Verify
+            {t("verifyButton")}
           </button>
         </form>
 
@@ -85,10 +128,10 @@ export default function TwoFactor() {
             href="/login"
             className="text-sm font-medium text-blue-600 hover:text-blue-700"
           >
-            Back to Login
+            {t("backToLogin")}
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
