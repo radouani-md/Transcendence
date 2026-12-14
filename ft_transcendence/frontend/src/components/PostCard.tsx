@@ -30,7 +30,7 @@ type PostCardProps = {
 };
 
 export default function PostCard({ post }: PostCardProps) {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTIsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTY5MzM4MjcsImV4cCI6MTc5NzAyMDIyN30.2wKM2sh-_Vgz-363QbLBESZXlXNTKlF_M-0aUNK3rBo";// club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTcyNTU2MDEsImV4cCI6MTc5NzM0MjAwMX0.58ojrtZAJrGsstySPBci6XwQhJudRij1_CGjWQTUxSg";// club
 
     const toastId = `comments-${post.id}`;
     const [isDeleted, seIsDeleted] = useState(false);

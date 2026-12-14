@@ -21,10 +21,12 @@ import Link from "next/link";
 // add youssef
 import { getMyProfile } from "@/lib/api/profile";
 import type { Profile } from "@/types/profile";
+import FillField from "@/components/FillField";
+import PostsFeed from "@/components/PostFeed";
 
 
 export default function HomePage() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTIsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTY5MzM4MjcsImV4cCI6MTc5NzAyMDIyN30.2wKM2sh-_Vgz-363QbLBESZXlXNTKlF_M-0aUNK3rBo";// club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTcyNTU2MDEsImV4cCI6MTc5NzM0MjAwMX0.58ojrtZAJrGsstySPBci6XwQhJudRij1_CGjWQTUxSg";// club
 
     // const role = "ADMIN";
     const role2 = "CLUB"
@@ -35,8 +37,6 @@ export default function HomePage() {
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const observerRef = useRef<HTMLDivElement | null>(null);
     const loadingRef = useRef(false);
-    const [text, setText] = useState('');
-    const [media, setMedia] = useState<File | null>(null);
     const t = useTranslations();
 
 
@@ -124,30 +124,12 @@ export default function HomePage() {
     }, [nextCursor, hasMorePosts, isLoadingMore, token]);
 
 
-    async function postPostsHandler() {
-        if (!token) return;
-        if (!media || !text.trim()) {
-            toast.error(t("postFieldsRequiredToast"));
-            return;
-        }
-        try {
-
-            await postPostMedia(token, media, text);
-            setText('');
-            toast.success(t("postPublishedToast"))
-        }
-        catch (error) {
-            console.log("Failed to post Post:", error);
-        }
-
-    }
-
     const [profile, setProfile] = useState<Profile | null>(null);
 
     useEffect(() => {
 
         if (!token) return;
-        
+
         getMyProfile(token)
             .then(setProfile)
             .catch(console.error);
@@ -155,117 +137,15 @@ export default function HomePage() {
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6">
-            <input
-                type="file"
-                accept="image/*"
-                id="photo-upload"
-                className="hidden"
-                onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file && file?.size > 50 * 1024 * 1024)
-                        toast.error(t("postFileTooLargeToast"));
-                    if (!file?.type.startsWith('image')) {
-                        toast.error(t("postImageRequiredToast"));
-                        return;
-                    }
-                    else if (file) setMedia(file);
-
-                }}
-            />
-
-            <input
-                type="file"
-                accept="video/*"
-                id="video-upload"
-                className="hidden"
-                onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file && file?.size > 50 * 1024 * 1024)
-                        toast.error(t("postFileTooLargeToast"));
-                    if (!file?.type.startsWith('video'))
-                        toast.error(t("postVideoRequiredToast"));
-                    else if (file) setMedia(file);
-
-                }}
-            />
             <section className="lg:col-span-2 flex flex-col gap-6">
                 {(role2 === "CLUB") && (
-
-                    <div className="flex flex-col gap-6 bg-white rounded-xl border border-[#E5E7EB] p-4">
-
-                        <div className="flex items-center gap-3">
-
-                            <Link
-                                href={`/profile`}
-                            >
-                                <ProfilePicture path={`/images/users/${profile?.avatarUrl}`} size="size-12" />
-                            </Link>
-
-                            <input
-                                type="text"
-                                value={text}
-                                placeholder={t("postPlaceholder")}
-                                maxLength={255} //add this
-                                onChange={(e) => setText(e.target.value)}
-                                className={`flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none ${text.length > 250 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
-                            />
-                        </div>
-
-                        <div className="border-t border-[#E5E7EB]" />
-
-                        <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => document.getElementById('photo-upload')?.click()}
-                                    className={`flex items-center gap-2 px-2 sm:px-3 py-2 font-medium ${media?.type.startsWith('image') ? "border bg-[#d0d9eb]" : ""} rounded-lg bg-[#F3F4F6] text-[#0055FF] cursor-pointer hover:bg-[#d0d9eb] transition-colors duration-200`}
-                                >
-                                    <ImageIcon className="w-5 h-5 text-[#0055FF]" />
-                                    <span>{t("photo")}</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => document.getElementById('video-upload')?.click()}
-                                    className={`flex items-center gap-2 bg-[#F3F4F6] text-[#FF4D00] px-2 sm:px-3 py-2 ${media?.type.startsWith('video') ? "border bg-[#d0d9eb]" : ""} rounded-lg cursor-pointer hover:bg-[#d0d9eb] transition-colors duration-200`}
-                                >
-                                    <Video className="w-5 h-5 text-[#FF4D00]" />
-                                    {t("video")}
-                                </button>
-                            </div>
-
-                            <button
-                                onClick={postPostsHandler}
-                                type="button"
-                                className="bg-[#0055FF] px-3 sm:px-5 py-2 rounded-lg text-white font-medium cursor-pointer hover:bg-[#0044CC] transition-colors duration-200"
-                            >
-                                {t("sharePost")}
-                            </button>
-                        </div>
-
-                    </div>
+                    <FillField />
                 )}
-                {posts.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-10 text-center">
-
-                        <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
-
-                        <h2 className="text-xl font-semibold text-[#111111]">
-                            {t("noPostsTitle")}
-                        </h2>
-
-                        <p className="text-sm text-[#6B7280] mt-2">
-                            {t("noPostsDescription")}
-                        </p>
-
-                    </div>
-                ) : (
-                    posts.map((post) => (
-                        <PostCard key={post.id} post={post} />
-                    ))
-                )}
-
-                <div ref={observerRef} />
+                <PostsFeed
+                    posts={posts}
+                    observerRef={observerRef}
+                    t={t}
+                />
 
             </section>
 

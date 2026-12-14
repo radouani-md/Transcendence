@@ -38,7 +38,7 @@ export class ProductController {
         const payload = request.user;
         if (!file) throw new BadRequestException('no file provided');
 
-        return (this.productService.postProduct(body, payload.sub, file));
+        return (this.productService.postProduct(body, payload.id, file));
     }
 
 
@@ -71,7 +71,7 @@ export class ProductController {
         const payload = request.user;
         try {
 
-            return (await this.productService.updateProduct(body, productId, payload.sub, file));
+            return (await this.productService.updateProduct(body, productId, payload.id, file));
         } catch (error) {
             if (file?.path) {
                 try {
@@ -94,7 +94,7 @@ export class ProductController {
     ) {
         const payload = request.user;
         console.log(payload);
-        return (this.productService.getAllProduct(cursor, payload.sub));
+        return (this.productService.getAllProduct(cursor, payload.id));
     }
 
     @Delete('product/:id')
@@ -102,7 +102,7 @@ export class ProductController {
     public deletePost(@Param('id', ParseIntPipe) productId: number, @Req() request: AuthRequest) {
         const payload = request.user;
 
-        return (this.productService.deleteProduct(productId, payload.sub))
+        return (this.productService.deleteProduct(productId, payload.id))
     }
 
     @Post('product/:id/buy')
@@ -112,7 +112,7 @@ export class ProductController {
         @Param('id', ParseIntPipe) productId: number,
     ) {
         const payload = request.user;
-        return this.productService.buyProduct(productId, payload.sub);
+        return this.productService.buyProduct(productId, payload.id);
     }
 
 

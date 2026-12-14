@@ -26,9 +26,8 @@ const Header = () => {
     const t = useTranslations();
     const router = useRouter();
 
-    function changeLanguage() {
-        const newLanguage = language === "en" ? "ar" : "en";
 
+    function changeLanguage(newLanguage: string) {
         document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
         router.refresh();
     }
@@ -80,14 +79,20 @@ const Header = () => {
                         <Store className="w-4 h-4 shrink-0" />
                         <span className="hidden xl:inline">	{t("marketplace")}</span>
                     </Link>
-                    <button
-                        type="button"
-                        onClick={changeLanguage}
-                        className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2 text-sm font-medium hover:bg-[#E5E7EB]"
-                    >
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2 hover:bg-[#E5E7EB]">
                         <Languages className="h-4 w-4" />
-                        {language === "en" ? "EN" : "AR"}
-                    </button>
+
+                        <select
+                            value={language}
+                            onChange={(e) => changeLanguage(e.target.value)}
+                            aria-label={t("switchLanguage")}
+                            className="cursor-pointer bg-transparent text-sm font-medium outline-none"
+                        >
+                            <option value="en">EN</option>
+                            <option value="fr">FR</option>
+                            <option value="ar">AR</option>
+                        </select>
+                    </div>
                     <Link href="/notification" className="relative shrink-0">
                         <Bell
                             className={`h-6 w-6 ${isNotification ? "text-[#0055FF]" : "text-[#111111]"
