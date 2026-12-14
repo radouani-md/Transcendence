@@ -1,5 +1,6 @@
 
 
+
 export type Profile = {
     id: number;
     userId: number;
@@ -11,6 +12,7 @@ export type Profile = {
     coverUrl: string | null;
     role: string | null;
 };
+
 
 export type ProfilePhoto = {
   id: number;

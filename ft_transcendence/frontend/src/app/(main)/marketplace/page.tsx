@@ -18,7 +18,7 @@ export type Role = {
 
 export default function Marcketplace() {
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjgwODI4MCwiZXhwIjoxNzk2ODk0NjgwfQ.asmZGd-IwiXLQdCaUZi4sQy8o9FoJTD9sDGAW20ou4s";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTIsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTY5MzM4MjcsImV4cCI6MTc5NzAyMDIyN30.2wKM2sh-_Vgz-363QbLBESZXlXNTKlF_M-0aUNK3rBo";
 
     const role: Role = { roles: "CLUB" };
     const [media, setMedia] = useState<File | null>(null);
