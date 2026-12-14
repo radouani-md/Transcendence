@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 type Team = {
   position: number;
@@ -244,12 +245,26 @@ export default function StandingsPage() {
   const [selectedCompetition, setSelectedCompetition] =
     useState("Premier League");
 
+  const t = useTranslations("standingsPage");
+
   const currentCompetition = competitions.find(
     (competition) => competition.name === selectedCompetition,
   )!;
 
   const teams = currentCompetition.teams;
   const leader = teams[0];
+
+  const competitionTranslations: Record<string, string> = {
+    "Premier League": t("premierLeague"),
+    "La Liga": t("laLiga"),
+    "Champions League": t("championsLeague"),
+  };
+
+  const descriptionTranslations: Record<string, string> = {
+    "Premier League": t("premierDescription"),
+    "La Liga": t("laLigaDescription"),
+    "Champions League": t("championsDescription"),
+  };
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6 lg:py-14">
@@ -258,16 +273,15 @@ export default function StandingsPage() {
         <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-blue-700 via-blue-600 to-blue-500 px-6 py-10 shadow-lg sm:px-10 sm:py-12">
           <div className="relative z-10 max-w-2xl">
             <span className="inline-flex rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white">
-              FanZone competitions
+              {t("badge")}
             </span>
 
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              League Standings
+              {t("title")}
             </h1>
 
             <p className="mt-4 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">
-              Follow your favorite clubs, track their performance, and discover
-              who's leading the competition.
+              {t("description")}
             </p>
           </div>
 
@@ -279,10 +293,11 @@ export default function StandingsPage() {
         <section className="mt-10">
           <div>
             <h2 className="text-xl font-bold text-gray-900">
-              Choose a competition
+              {t("chooseCompetition")}
             </h2>
+
             <p className="mt-1 text-sm text-gray-500">
-              Select a competition to explore its standings.
+              {t("chooseDescription")}
             </p>
           </div>
 
@@ -298,7 +313,7 @@ export default function StandingsPage() {
                     : "border border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
                 }`}
               >
-                {competition.shortName}
+                {competitionTranslations[competition.name]}
               </button>
             ))}
           </div>
@@ -310,16 +325,16 @@ export default function StandingsPage() {
             <div>
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-2xl font-extrabold text-gray-900">
-                  {currentCompetition.name}
+                  {competitionTranslations[currentCompetition.name]}
                 </h2>
 
                 <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-600">
-                  2026/27 Season
+                  {t("season")}
                 </span>
               </div>
 
               <p className="mt-2 text-sm text-gray-500">
-                {currentCompetition.description}
+                {descriptionTranslations[currentCompetition.name]}
               </p>
             </div>
 
@@ -329,9 +344,10 @@ export default function StandingsPage() {
               </div>
 
               <div>
-                <p className="text-xs text-gray-500">Current stage</p>
+                <p className="text-xs text-gray-500">{t("currentStage")}</p>
+
                 <p className="font-bold text-gray-900">
-                  Matchweek {currentCompetition.matchweek}
+                  {t("matchweek")} {currentCompetition.matchweek}
                 </p>
               </div>
             </div>
@@ -340,21 +356,24 @@ export default function StandingsPage() {
           {/* Summary cards */}
           <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-              <p className="text-sm text-gray-500">Teams displayed</p>
+              <p className="text-sm text-gray-500">{t("teamsDisplayed")}</p>
+
               <p className="mt-2 text-2xl font-extrabold text-gray-900">
                 {teams.length}
               </p>
             </div>
 
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-              <p className="text-sm text-gray-500">Current leader</p>
+              <p className="text-sm text-gray-500">{t("currentLeader")}</p>
+
               <p className="mt-2 truncate text-xl font-extrabold text-gray-900">
                 {leader.name}
               </p>
             </div>
 
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-              <p className="text-sm text-gray-500">Leader's points</p>
+              <p className="text-sm text-gray-500">{t("leaderPoints")}</p>
+
               <p className="mt-2 text-2xl font-extrabold text-blue-600">
                 {leader.points}
               </p>
@@ -366,14 +385,15 @@ export default function StandingsPage() {
         <section className="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
           <div className="flex flex-col justify-between gap-2 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:p-7">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">League table</h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Club performance and rankings
-              </p>
+              <h2 className="text-xl font-bold text-gray-900">
+                {t("leagueTable")}
+              </h2>
+
+              <p className="mt-1 text-sm text-gray-500">{t("performance")}</p>
             </div>
 
             <span className="w-fit rounded-lg bg-gray-100 px-3 py-2 text-xs font-medium text-gray-600">
-              {teams.length} clubs
+              {teams.length} {t("clubs")}
             </span>
           </div>
 
@@ -382,15 +402,17 @@ export default function StandingsPage() {
               <thead>
                 <tr className="border-b border-gray-200 bg-gray-50 text-xs font-bold uppercase tracking-wide text-gray-500">
                   <th className="px-5 py-4">#</th>
-                  <th className="px-5 py-4">Club</th>
-                  <th className="px-4 py-4 text-center">P</th>
-                  <th className="px-4 py-4 text-center">W</th>
-                  <th className="px-4 py-4 text-center">D</th>
-                  <th className="px-4 py-4 text-center">L</th>
-                  <th className="px-4 py-4 text-center">GF</th>
-                  <th className="px-4 py-4 text-center">GA</th>
-                  <th className="px-4 py-4 text-center">GD</th>
-                  <th className="px-5 py-4 text-center">PTS</th>
+                  <th className="px-5 py-4">{t("team")}</th>
+                  <th className="px-4 py-4 text-center">{t("played")}</th>
+                  <th className="px-4 py-4 text-center">{t("won")}</th>
+                  <th className="px-4 py-4 text-center">{t("drawn")}</th>
+                  <th className="px-4 py-4 text-center">{t("lost")}</th>
+                  <th className="px-4 py-4 text-center">{t("goalsFor")}</th>
+                  <th className="px-4 py-4 text-center">{t("goalsAgainst")}</th>
+                  <th className="px-4 py-4 text-center">
+                    {t("goalDifference")}
+                  </th>
+                  <th className="px-5 py-4 text-center">{t("points")}</th>
                 </tr>
               </thead>
 
@@ -431,18 +453,23 @@ export default function StandingsPage() {
                     <td className="px-4 py-4 text-center text-sm text-gray-600">
                       {team.played}
                     </td>
+
                     <td className="px-4 py-4 text-center text-sm text-gray-600">
                       {team.won}
                     </td>
+
                     <td className="px-4 py-4 text-center text-sm text-gray-600">
                       {team.drawn}
                     </td>
+
                     <td className="px-4 py-4 text-center text-sm text-gray-600">
                       {team.lost}
                     </td>
+
                     <td className="px-4 py-4 text-center text-sm text-gray-600">
                       {team.goalsFor}
                     </td>
+
                     <td className="px-4 py-4 text-center text-sm text-gray-600">
                       {team.goalsAgainst}
                     </td>
@@ -467,35 +494,27 @@ export default function StandingsPage() {
           <div className="flex flex-wrap gap-x-6 gap-y-3 border-t border-gray-100 bg-gray-50 px-5 py-4">
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-sm bg-orange-400" />
-              <span className="text-xs text-gray-600">1st place</span>
+              <span className="text-xs text-gray-600">{t("firstPlace")}</span>
             </div>
 
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-sm bg-blue-500" />
-              <span className="text-xs text-gray-600">Positions 2–4</span>
+              <span className="text-xs text-gray-600">{t("positions24")}</span>
             </div>
 
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-sm bg-orange-200" />
-              <span className="text-xs text-gray-600">Positions 5–6</span>
+              <span className="text-xs text-gray-600">{t("positions56")}</span>
             </div>
 
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-sm bg-gray-300" />
-              <span className="text-xs text-gray-600">Other positions</span>
+              <span className="text-xs text-gray-600">
+                {t("otherPositions")}
+              </span>
             </div>
           </div>
         </section>
-        {/* 
-        Mock data notice
-        <div className="mt-5 flex items-start gap-3 rounded-xl border border-orange-100 bg-orange-50 p-4">
-          <span className="text-lg">ℹ️</span>
-          <p className="text-xs leading-5 text-orange-800">
-            This page currently displays fictional demonstration data.
-            Official standings, team logos, and competition information
-            will be connected through the API later.
-          </p>
-        </div> */}
       </div>
     </main>
   );

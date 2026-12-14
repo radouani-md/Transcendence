@@ -13,7 +13,7 @@ import { RefreshTokenService } from './services/refresh-token.service';
     JwtModule.register({
       secret: process.env.JWT_SECRET,
       signOptions: {
-        expiresIn: '15m',
+        expiresIn: '1d',
       },
     }),
   ],

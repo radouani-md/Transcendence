@@ -26,6 +26,6 @@ export class RegisterDto {
   @MaxLength(72)
   password!: string;
 
-  @IsIn(['fan', 'club'])
-  role!: 'fan' | 'club';
+  @IsIn(['FAN', 'CLUB'])
+  role!: 'FAN' | 'CLUB';
 }

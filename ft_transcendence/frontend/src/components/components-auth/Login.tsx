@@ -3,35 +3,74 @@
 import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { Languages } from "lucide-react";
 
 export default function Login() {
+  const t = useTranslations("auth");
+  const language = useLocale();
+  const router = useRouter();
+
+  const isArabic = language === "ar";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"error" | "success">("error");
   const [showPassword, setShowPassword] = useState(false);
 
+  function changeLanguage() {
+    const newLanguage = language === "en" ? "ar" : "en";
+
+    document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    router.refresh();
+  }
+
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     setMessageType("success");
-    setMessage("Login form submitted! Backend is not connected yet.");
+    setMessage(t("loginSuccessMessage"));
   }
 
   return (
-    <main className="auth-background flex min-h-screen items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white px-8 py-10 shadow-2xl">
+    <main
+      className="relative flex min-h-screen items-center justify-center bg-cover bg-center bg-no-repeat p-6"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/images/background-stadium.png')",
+      }}
+    >
+      {/* Language Switcher */}
+      <button
+        type="button"
+        onClick={changeLanguage}
+        className={`absolute top-6 ${
+          language === "en" ? "left-6" : "right-6"
+        } flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-md transition hover:bg-gray-100`}
+      >
+        <Languages className="h-4 w-4" />
+        {language === "en" ? "EN" : "AR"}
+      </button>
+
+      {/* Login Card */}
+      <div
+        className="w-full max-w-md rounded-2xl border border-gray-100 bg-white px-8 py-10 shadow-2xl"
+        dir={isArabic ? "rtl" : "ltr"}
+      >
         <div className="mb-6 flex justify-center">
-                  <Image
-                    src="/images/Logo.png"
-                    alt="FanZone Logo"
-                    width={150}
-                    height={50}
-                    className="object-contain"
-                  />
-                </div>
+          <Image
+            src="/images/Logo.png"
+            alt="FanZone Logo"
+            width={150}
+            height={50}
+            className="object-contain"
+          />
+        </div>
+
         <p className="mt-4 mb-8 text-center text-sm text-gray-500">
-          The Ultimate Fan Hub for a Global Community
+          {t("loginSubtitle")}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -41,14 +80,15 @@ export default function Login() {
               htmlFor="email"
               className="mb-2 block text-sm font-semibold text-gray-700"
             >
-              Email Address
+              {t("emailAddress")}
             </label>
+
             <input
               id="email"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter your email"
+              placeholder={t("enterEmail")}
               autoComplete="email"
               required
               className="auth-input"
@@ -62,16 +102,8 @@ export default function Login() {
                 htmlFor="password"
                 className="text-sm font-semibold text-gray-700"
               >
-                Password
+                {t("password")}
               </label>
-
-              {/* Forgot Password button - kept as requested */}
-              <Link
-                href="/forgot-password"
-                className="text-xs font-semibold text-blue-600 hover:text-orange-500"
-              >
-                Forgot Password?
-              </Link>
             </div>
 
             <div className="relative">
@@ -80,18 +112,22 @@ export default function Login() {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter your password"
+                placeholder={t("enterPassword")}
                 autoComplete="current-password"
                 required
-                className="auth-input pr-12"
+                className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={
+                  showPassword ? t("hidePassword") : t("showPassword")
+                }
                 aria-pressed={showPassword}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600"
+                className={`absolute top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600 ${
+                  isArabic ? "left-4" : "right-4"
+                }`}
               >
                 {showPassword ? (
                   <svg
@@ -132,14 +168,16 @@ export default function Login() {
             </div>
           </div>
 
+          {/* Login Button */}
           <button
             type="submit"
             className="w-full rounded-lg bg-blue-600 py-3 font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700"
           >
-            Log In to FanZone
+            {t("loginButton")}
           </button>
         </form>
 
+        {/* Success / Error Message */}
         {message && (
           <p
             role="status"
@@ -151,11 +189,14 @@ export default function Login() {
           </p>
         )}
 
+        {/* Social Login */}
         <div className="my-6 flex items-center gap-3">
           <div className="h-px flex-1 bg-gray-200" />
+
           <span className="text-xs font-medium text-gray-400">
-            OR CONTINUE WITH
+            {t("orContinueWith")}
           </span>
+
           <div className="h-px flex-1 bg-gray-200" />
         </div>
 
@@ -203,13 +244,14 @@ export default function Login() {
           </button>
         </div>
 
+        {/* Signup Link */}
         <p className="mt-7 text-center text-sm text-gray-500">
-          New to FanZone?{" "}
+          {t("newToFanZone")}{" "}
           <Link
             href="/signup"
             className="font-bold text-orange-500 hover:text-blue-600"
           >
-            Create an Account
+            {t("createAccount")}
           </Link>
         </p>
       </div>

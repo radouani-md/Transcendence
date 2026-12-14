@@ -1,5 +1,4 @@
-
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { randomBytes, createHash } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -32,4 +31,26 @@ export class RefreshTokenService {
     // Return the original token
     return refreshToken;
   }
+  
+  async verify(refreshToken: string) {
+  const tokenHash = createHash('sha256')
+    .update(refreshToken)
+    .digest('hex');
+
+  const storedToken = await this.prisma.refreshToken.findUnique({
+    where: { tokenHash },
+  });
+
+  if (!storedToken || storedToken.expiresAt <= new Date()) {
+    throw new UnauthorizedException('Invalid or expired refresh token');
+  }
+
+  return storedToken;
+}
+
+async revoke(tokenId: string) {
+  await this.prisma.refreshToken.delete({
+    where: { id: tokenId },
+  });
+}
 }
