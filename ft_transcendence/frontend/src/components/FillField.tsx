@@ -1,21 +1,92 @@
+'use client'
+
 import { ImageIcon, Video } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ProfilePicture } from "./ProfilePicture";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { getMyProfile } from "@/lib/api/profile";
+import { Profile } from "@/types/profile";
+import { toast } from "react-toastify";
+import { postPostMedia } from "@/lib/api/social";
 
 
 
 
 const FillField = () => {
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTcyNTU2MDEsImV4cCI6MTc5NzM0MjAwMX0.58ojrtZAJrGsstySPBci6XwQhJudRij1_CGjWQTUxSg";// club
+
+    const [text, setText] = useState('');
 
     const t = useTranslations();
+    const [profile, setProfile] = useState<Profile | null>(null);
+    const [media, setMedia] = useState<File | null>(null);
 
+
+    useEffect(() => {
+
+        if (!token) return;
+
+        getMyProfile(token)
+            .then(setProfile)
+            .catch(console.error);
+    }, []);
+
+    async function postPostsHandler() {
+        if (!token) return;
+        if (!media || !text.trim()) {
+            toast.error(t("postFieldsRequiredToast"));
+            return;
+        }
+        try {
+
+            await postPostMedia(token, media, text);
+            setText('');
+            toast.success(t("postPublishedToast"))
+        }
+        catch (error) {
+            console.log("Failed to post Post:", error);
+        }
+
+    }
 
 
 
     return (
         <div className="flex flex-col gap-6 bg-white rounded-xl border border-[#E5E7EB] p-4">
+            <input
+                type="file"
+                accept="image/*"
+                id="photo-upload"
+                className="hidden"
+                onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file && file?.size > 50 * 1024 * 1024)
+                        toast.error(t("postFileTooLargeToast"));
+                    if (!file?.type.startsWith('image')) {
+                        toast.error(t("postImageRequiredToast"));
+                        return;
+                    }
+                    else if (file) setMedia(file);
 
+                }}
+            />
+
+            <input
+                type="file"
+                accept="video/*"
+                id="video-upload"
+                className="hidden"
+                onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file && file?.size > 50 * 1024 * 1024)
+                        toast.error(t("postFileTooLargeToast"));
+                    if (!file?.type.startsWith('video'))
+                        toast.error(t("postVideoRequiredToast"));
+                    else if (file) setMedia(file);
+
+                }}
+            />
             <div className="flex items-center gap-3">
 
                 <Link

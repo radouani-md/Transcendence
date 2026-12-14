@@ -1,13 +1,14 @@
 "use client";
 
 
-import { Bell, Languages } from "lucide-react";
+import { Bell, Languages, LogOut } from "lucide-react";
 
 import Link from "next/link";
 import Image from "next/image";
 import Logo from "../../public/images/Logo.png"
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { toast } from "react-toastify";
 
 
 
@@ -22,13 +23,41 @@ const MobileHeader = () => {
     const t = useTranslations();
     const router = useRouter();
 
-    function changeLanguage() {
-        const newLanguage = language === "en" ? "ar" : "en";
 
+    function changeLanguage(newLanguage: string) {
         document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
         router.refresh();
     }
 
+
+    const confirmDelete = () => {
+        toast(
+            ({ closeToast }) => (
+                <div>
+                    <p className="text-black">{t("confirmLogoutTitle")}</p>
+
+                    <p className="text-black">{t("confirmLogoutDescription")}</p>
+
+                    <div className="flex gap-2 mt-4">
+                        <button className="cursor-pointer px-3 py-2 rounded-lg hover:bg-[#e6e0e0]" onClick={closeToast}>
+                            {t("cancel")}
+                        </button>
+
+                        <button
+                            // onClick={handleLogout}
+                            className="bg-red-500 text-white px-3 py-2 rounded-lg cursor-pointer hover:bg-[#fb2c36d2]"
+                        >
+                            {t("logout")}
+                        </button>
+                    </div>
+                </div>
+            ),
+            {
+                position: "bottom-right",
+                closeButton: false
+            }
+        );
+    };
 
 
     return (
@@ -43,22 +72,19 @@ const MobileHeader = () => {
                         className="w-auto h-auto object-contain"
                     />
                 </Link>
-                <div className="flex gap-5">
-                    <button
-                        type="button"
-                        onClick={changeLanguage}
-                        className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#F3F4F6] px-2 py-1 text-sm font-medium hover:bg-[#E5E7EB]"
-                    >
-                        <Languages className="h-4 w-4" />
-                        {language === "en" ? "EN" : "AR"}
-                    </button>
-                    <Link href="/notification" className="relative">
-                        <Bell className={`h-6 w-6 ${isNotification ? "text-[#0055FF]" : "text-[#111111]"}`} />
-                        {!isNotification && (
-                            <span className="absolute -top-0.5 -right-0.5 rounded-full bg-[#FF4D00]  w-3 h-3"></span>
-                        )}
-                    </Link>
+                <div className="flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2 hover:bg-[#E5E7EB]">
+                    <Languages className="h-4 w-4" />
 
+                    <select
+                        value={language}
+                        onChange={(e) => changeLanguage(e.target.value)}
+                        aria-label={t("switchLanguage")}
+                        className="cursor-pointer bg-transparent text-sm font-medium outline-none"
+                    >
+                        <option value="en">EN</option>
+                        <option value="fr">FR</option>
+                        <option value="ar">AR</option>
+                    </select>
                 </div>
             </div>
 
