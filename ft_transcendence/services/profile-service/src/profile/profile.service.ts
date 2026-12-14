@@ -16,10 +16,7 @@ export class ProfileService {
         private readonly prisma : PrismaService,
     ){}
 
-    // private async hashPassword(password: string){
-    //     const salt = await bcrypt.genSalt(10);
-    //     return bcrypt.hash(password, salt);
-    // }
+
 
     async createProfile(userId: number) {
         return this.prisma.profile.upsert({
@@ -37,26 +34,6 @@ export class ProfileService {
         return this.prisma.profile.findUnique({
             where: {userId}
         });
-    }
-
-
-    async updateUsername(userId: number | undefined, newUsername: string | undefined) {
-
-        if (!Number.isInteger(userId) || !userId)
-            throw new UnauthorizedException();
-
-        const user = await this.getProfile(userId);
-
-        if (!user)
-            throw new NotFoundException('Profile not found');
-
-        const updatedUser = await this.prisma.profile.update({
-            where:{id: userId},
-            data:{
-                username: newUsername,
-            }
-        });
-        return updatedUser;
     }
 
     
@@ -244,91 +221,44 @@ export class ProfileService {
         }
     }
 
-    // async updateEmail(userId: number | undefined, newEmail: string | undefined) {
+    async deleteUser(userId: number) {
+        const profile = await this.getProfile(userId);
 
-    //     if (!Number.isInteger(userId) || !userId)
-    //         throw new UnauthorizedException();
-    //     if (!newEmail)
-    //         throw new BadRequestException('Email is required');
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
 
-    //     const profile = await this.getProfile(userId);
+        const authUrl = process.env.AUTH_SERVICE_URL;
+        const internalKey = process.env.INTERNAL_API_KEY;
 
-    //     if (!profile)
-    //         throw new NotFoundException('Profile not found');
+        if (!authUrl || !internalKey) {
+            throw new Error("Internal service configuration missing");
+        }
 
-    //     const existingUser = await this.prisma.user.findUnique({where: { email: newEmail },});
-    //     if (existingUser && existingUser.id !== userId)
-    //         throw new ConflictException('Email already in use');
+        await this.prisma.profile.delete({
+            where: { id: profile.id },
+        });
 
-    //     const updatedUser = await this.prisma.user.update({
-    //         where:{id: userId},
-    //         data:{
-    //             email: newEmail,
-    //         },
-    //         omit: {
-    //             password: true,
-    //         }
-    //     });
-    //     return {
-    //         message: 'Email updated successfully',
-    //         user: updatedUser,
-    //     }
-    // }
+        const response = await fetch(
+            `${authUrl}/auth/delete/${userId}`,
+            {
+                method: "DELETE",
+                headers: {
+                    "x-internal-key": internalKey,
+                },
+            },
+        );
 
-    // async changePassword(userId: number | undefined, currentPassword: string | undefined, newPassword: string | undefined, confirmPassword: string | undefined) {
-        
-    //     if (!Number.isInteger(userId) || !userId)
-    //         throw new UnauthorizedException();
+        if (!response.ok) {
+            throw new Error(
+                `Auth Service delete failed: ${response.status}`
+            );
+        }
 
-    //     if (newPassword != confirmPassword)
-    //         throw new BadRequestException('Passwords do not match');
-
-
-    //     const user = await this.prisma.user.findUnique({
-    //         where: {id: userId},
-    //         select:{
-    //             id: true,
-    //             password: true,
-    //         }
-    //     });
-    //     if (!user)
-    //         throw new NotFoundException('user not found');
-
-    //     if (!newPassword || !currentPassword || !confirmPassword) {
-    //         throw new BadRequestException('All password fields are required');
-    //     }
-
-    //     const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
-    //     if (!isCurrentPasswordValid)
-    //         throw new UnauthorizedException('Current password is incorrect');
-
-    //     const hashedPassword = await this.hashPassword(newPassword);
-
-    //     const updateUser = await this.prisma.user.update({
-    //         where:{id: userId},
-    //         data:{
-    //             password: hashedPassword,
-    //         },
-    //         omit:{
-    //             password: true,
-    //         },
-    //     });
-    //     return {
-    //         message: 'Password updated successfully',
-    //     };
-    // }
-
-    // async deleteUser(id: number){
-    //     const profile = await this.getProfile(id);
-    //     if (!profile)
-    //         throw new NotFoundException('Profile not found');
-
-    //     await this.prisma.profile.delete({where:{id}});  
-        
-    //     return {
-    //         message: 'Profile delete successfully',
-    //     }
-    // }
+        return {
+            message: "Account deleted successfully",
+        };
+    }
     
 }
 

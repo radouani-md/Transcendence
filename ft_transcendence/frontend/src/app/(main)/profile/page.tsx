@@ -194,7 +194,7 @@ export default function ProfilePage() {
                 onClick={() => setActiveTab("saved posts")}
                 className={`text-[#6B7280] pb-3 flex items-center gap-3 ${activeTab === "saved posts" ? "font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3" : "text-[#6B7280] pb-3"}`}
               >
-                <Bookmark className="w-4 h-4" />
+                <Bookmark className="" />
                 Saved Posts
               </button>
             </div>

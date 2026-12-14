@@ -15,7 +15,7 @@ import { translations } from "@/lib/translations";
 // add youssef
 import { useEffect, useState } from "react";
 import { getMyProfile } from "@/lib/api/profile";
-import type { Profile } from "@/lib/api/profile";
+import type { Profile } from "@/types/profile";
 
 
 const Header = () => {
@@ -36,7 +36,7 @@ const Header = () => {
 
     useEffect(() => {
         // const token = sessionStorage.getItem("access_token"); // add youssef
-        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjgwODI4MCwiZXhwIjoxNzk2ODk0NjgwfQ.asmZGd-IwiXLQdCaUZi4sQy8o9FoJTD9sDGAW20ou4s";
+        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTIsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTY5MzM4MjcsImV4cCI6MTc5NzAyMDIyN30.2wKM2sh-_Vgz-363QbLBESZXlXNTKlF_M-0aUNK3rBo";
 
         if (!token) return;
 
