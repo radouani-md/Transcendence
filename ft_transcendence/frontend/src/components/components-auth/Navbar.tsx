@@ -1,28 +1,52 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { Languages } from "lucide-react";
 import Logo from "../../../public/images/Logo.png";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  const t = useTranslations("navbar");
+  const language = useLocale();
+  const router = useRouter();
+
+  const isArabic = language === "ar";
+
   function closeMenu() {
     setIsMenuOpen(false);
   }
 
+  function changeLanguage() {
+    const newLanguage = language === "en" ? "ar" : "en";
+
+    document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    closeMenu();
+    router.refresh();
+  }
+
   return (
-    <nav className="absolute left-0 top-0 z-20 w-full">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-        {/* FanZone Logo */}
-        <Image
-          src={Logo}
-          alt="FanZone Logo"
-          width={250}
-          height={50}
-          className="object-contain"
-        />
+    <nav
+      dir={isArabic ? "rtl" : "ltr"}
+      className="absolute left-0 top-0 z-20 w-full"
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 md:gap-6 md:px-6">
+
+        {/* Logo */}
+        <Link href="/" onClick={closeMenu} className="shrink-0">
+          <Image
+            src={Logo}
+            alt="FanZone Logo"
+            width={250}
+            height={50}
+            className="h-auto w-36 object-contain sm:w-44 md:w-[250px]"
+          />
+        </Link>
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-8 md:flex">
@@ -30,38 +54,47 @@ export default function Navbar() {
             href="/"
             className="font-semibold text-white transition hover:text-orange-400"
           >
-            Home
+            {t("home")}
           </Link>
 
           <Link
             href="#featured-matches"
             className="font-semibold text-white transition hover:text-orange-400"
           >
-            Matches
+            {t("matches")}
           </Link>
 
           <Link
             href="#standings"
             className="font-semibold text-white transition hover:text-orange-400"
           >
-            Standings
+            {t("standings")}
           </Link>
         </div>
 
-        {/* Desktop Authentication */}
+        {/* Desktop Authentication and Language */}
         <div className="hidden items-center gap-3 md:flex">
+          <button
+            type="button"
+            onClick={changeLanguage}
+            className="flex cursor-pointer items-center gap-2 rounded-lg bg-white px-5 py-2.5 font-semibold text-gray-900 shadow-md transition hover:bg-gray-200"
+          >
+            <Languages className="h-4 w-4" />
+            {language === "en" ? "EN" : "AR"}
+          </button>
+
           <Link
             href="/login"
             className="rounded-lg bg-white px-5 py-2.5 font-semibold text-gray-900 transition hover:bg-gray-200"
           >
-            Log In
+            {t("login")}
           </Link>
 
           <Link
             href="/signup"
             className="rounded-lg bg-[#155DFB] px-5 py-2.5 font-semibold text-white transition hover:bg-blue-700"
           >
-            Sign Up
+            {t("signup")}
           </Link>
         </div>
 
@@ -69,84 +102,108 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-label={isMenuOpen ? t("closeMenu") : t("openMenu")}
           aria-expanded={isMenuOpen}
-          className="text-3xl font-bold text-white md:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/30 text-3xl font-bold text-white transition hover:bg-white/10 md:hidden"
         >
           {isMenuOpen ? "✕" : "☰"}
         </button>
       </div>
 
-      {/* Dark Overlay */}
+      {/* Mobile Overlay */}
       {isMenuOpen && (
         <button
           type="button"
-          aria-label="Close navigation menu"
+          aria-label={t("closeMenu")}
           onClick={closeMenu}
           className="fixed inset-0 z-30 bg-black/60 md:hidden"
         />
       )}
 
-      {/* Left Side Drawer */}
+      {/* Mobile Drawer */}
       <div
-        className={`fixed left-0 top-0 z-40 flex h-screen w-72 max-w-[85vw] flex-col bg-gray-900 p-6 shadow-2xl transition-transform duration-300 md:hidden ${
-          isMenuOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed top-0 z-40 flex h-screen w-72 max-w-[85vw] flex-col bg-gray-900 p-6 shadow-2xl transition-transform duration-300 md:hidden ${
+          isArabic ? "right-0" : "left-0"
+        } ${
+          isMenuOpen
+            ? "translate-x-0"
+            : isArabic
+              ? "translate-x-full"
+              : "-translate-x-full"
         }`}
       >
+        {/* Drawer Header */}
         <div className="mb-10 flex items-center justify-between">
-          <span className="text-xl font-bold text-white">Menu</span>
+          <span className="text-xl font-bold text-white">
+            {t("menu")}
+          </span>
 
           <button
             type="button"
             onClick={closeMenu}
-            aria-label="Close menu"
-            className="text-2xl text-white"
+            aria-label={t("closeMenu")}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-2xl text-white transition hover:bg-white/10"
           >
             ✕
           </button>
         </div>
 
+        {/* Navigation Links */}
         <div className="flex flex-col gap-7">
           <Link
             href="/"
             onClick={closeMenu}
-            className="text-lg font-semibold text-white hover:text-orange-400"
+            className="text-lg font-semibold text-white transition hover:text-orange-400"
           >
-            Home
+            {t("home")}
           </Link>
 
           <Link
             href="#featured-matches"
             onClick={closeMenu}
-            className="text-lg font-semibold text-white hover:text-orange-400"
+            className="text-lg font-semibold text-white transition hover:text-orange-400"
           >
-            Matches
+            {t("matches")}
           </Link>
 
           <Link
             href="#standings"
             onClick={closeMenu}
-            className="text-lg font-semibold text-white hover:text-orange-400"
+            className="text-lg font-semibold text-white transition hover:text-orange-400"
           >
-            Standings
+            {t("standings")}
           </Link>
         </div>
 
+        {/* Bottom Actions */}
         <div className="mt-auto flex flex-col gap-3">
+
+          {/* Language Switcher */}
+          <button
+            type="button"
+            onClick={changeLanguage}
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 font-semibold text-gray-900 shadow-md transition hover:bg-gray-200"
+          >
+            <Languages className="h-4 w-4" />
+            {language === "en" ? "EN" : "AR"}
+          </button>
+
+          {/* Login */}
           <Link
             href="/login"
             onClick={closeMenu}
-            className="rounded-lg bg-white px-5 py-3 text-center font-semibold text-gray-900"
+            className="w-full rounded-lg bg-white px-5 py-3 text-center font-semibold text-gray-900 transition hover:bg-gray-200"
           >
-            Log In
+            {t("login")}
           </Link>
 
+          {/* Signup */}
           <Link
             href="/signup"
             onClick={closeMenu}
-            className="rounded-lg bg-[#155DFB] px-5 py-3 text-center font-semibold text-white"
+            className="w-full rounded-lg bg-[#155DFB] px-5 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
           >
-            Sign Up
+            {t("signup")}
           </Link>
         </div>
       </div>

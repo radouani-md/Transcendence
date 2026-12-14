@@ -9,9 +9,9 @@ datasource db {
 }
 
 enum UserRole {
-  fan
-  club
-  admin
+  FAN
+  CLUB
+  ADMIN
   @@schema("auth-hajar")
 }
 
@@ -21,7 +21,7 @@ model User {
   username  String   @unique
   email     String   @unique
   password  String
-  role      UserRole @default(fan)
+  role      UserRole @default(FAN)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   refreshTokens RefreshToken[]
