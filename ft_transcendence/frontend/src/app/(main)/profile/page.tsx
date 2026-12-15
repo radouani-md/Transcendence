@@ -2,7 +2,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { Share2, Grid3X3, Bookmark, Heart, MessageCircle, Bell,ImageUp } from "lucide-react";
+import { Share2, Grid3X3, Bookmark, Heart, MessageCircle, Bell, Newspaper, ImageUp } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import ImagePost from "@/components/components-profile/ImagePost";
 import ImageAvatar from "@/components/components-profile/ImageAvatar";
@@ -12,12 +12,15 @@ import InfoUser from "@/components/components-profile/InfoUser";
 import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto, uploadPhoto } from "@/lib/api/profile";
 // import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
 import type { Profile, ProfilePhoto, Post } from "@/types/profile";
+import PostCard from "@/components/PostCard";
 
 import { useSearchParams } from "next/navigation";
 import  FillField  from "@/components/FillField";
+import { useTranslations } from "next-intl";
 
 export default function ProfilePage() {
 
+  // const [posts, setPosts] = useState<Post[]>([]);
   const [activeTab, setActiveTab] = useState("posts");
   const [userTab, setuserTab] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
@@ -26,6 +29,7 @@ export default function ProfilePage() {
   const [ProfileSavePosts, setSavePost] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+    const t = useTranslations();
 
   const searchParams = useSearchParams();
 
@@ -33,7 +37,7 @@ export default function ProfilePage() {
   const UploadPhotoRef = useRef<HTMLInputElement>(null);
 
 
-  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTksInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczNTE2ODIsImV4cCI6MTc5NzQzODA4Mn0.k5M3e3Hbylu5EbK_cNs1b33lC8Jfq7EGSmkfNjmChDk";
+  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjAsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk3MzcyMzI5LCJleHAiOjE3OTc0NTg3Mjl9.YKAfn7d9Ng53ZevMjVfEJ73NZ3QTmg2yvcpgtT-husY";
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
     let cancelled = false;
@@ -52,6 +56,7 @@ export default function ProfilePage() {
         let profileData: Profile;
         let photosData: ProfilePhoto[];
         let savedPostsData: Post[];
+        let posts: Post[];
 
         if (friendId !== null) {
           const userId = Number(friendId);
@@ -67,10 +72,11 @@ export default function ProfilePage() {
           ]);
           setuserTab(false);
         } else {
-          [profileData, photosData, savedPostsData] = await Promise.all([
+          [profileData, photosData, savedPostsData,] = await Promise.all([
             getMyProfile(token),
             getMyProfilePhoto(token),
             getMyProfileSavePhoto(token),
+            getMyPofilePost(token),
           ]);
 
           setuserTab(true);
@@ -117,8 +123,8 @@ export default function ProfilePage() {
 
 
   return (
-    <main className="min-h-screen bg-[#ebebeb] p-4">
-      <div className="relative rounded-2xl bg-white">
+    <main className="min-h-screen bg-[#ebebeb] p-4 flex flex-col ">
+      <div className="relative flex-1 rounded-2xl bg-white">
         <input
           ref={UploadPhotoRef}
           type="file"
@@ -267,10 +273,29 @@ export default function ProfilePage() {
 
           :
 
-          <div>
+          <>
             <FillField />
-          </div>
+            {posts.length === 0 ? (
+                <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-10 text-center">
 
+                    <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
+
+                    <h2 className="text-xl font-semibold text-[#111111]">
+                        {t("noPostsTitle")}
+                    </h2>
+
+                    <p className="text-sm text-[#6B7280] mt-2">
+                        {t("noPostsDescription")}
+                    </p>
+
+                </div>
+            ) : (
+                posts.map((post) => (
+                    <PostCard key={post.id} post={post} />
+                ))
+            )}
+
+          </>
         }
 
         <div className="h-12" />

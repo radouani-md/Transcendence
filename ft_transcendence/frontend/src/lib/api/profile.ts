@@ -146,5 +146,8 @@ export async function getMyProfileSavePhoto(token: string): Promise<Post[]> {
 }
 
 
+export async function getMyPofilePost(token: string) {}
+
+
 
 
