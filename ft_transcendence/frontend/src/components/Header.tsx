@@ -36,7 +36,7 @@ const Header = () => {
 
     useEffect(() => {
         // const token = sessionStorage.getItem("access_token"); // add youssef
-        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTIsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTY5MzM4MjcsImV4cCI6MTc5NzAyMDIyN30.2wKM2sh-_Vgz-363QbLBESZXlXNTKlF_M-0aUNK3rBo";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTczNTQ2NDAsImV4cCI6MTc5NzQ0MTA0MH0.ReENANnY7V_7PTKfK3s8iNxHdsvDNJE9OW6VyuSNZyI";// club
 
         if (!token) return;
 

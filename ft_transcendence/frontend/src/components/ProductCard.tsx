@@ -17,7 +17,7 @@ type ProductCardProps = {
 const ProductCard = ({ product }: ProductCardProps) => {
 
     const [isBought, setIsBought] = useState(product.isBought);
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTcyNzIxMTEsImV4cCI6MTc5NzM1ODUxMX0.AVMK0pA0A8-5KuHxgBTwDHpo4Ncrd2iErazS28b24HI";// club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTczNTQ2NDAsImV4cCI6MTc5NzQ0MTA0MH0.ReENANnY7V_7PTKfK3s8iNxHdsvDNJE9OW6VyuSNZyI";// club
 
     const t = useTranslations();
 

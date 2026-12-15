@@ -9,6 +9,7 @@ import {
     Store,
     MessagesSquare,
     LayoutDashboard,
+    Settings,
 } from "lucide-react";
 
 import { usePathname } from "next/navigation";
@@ -99,6 +100,15 @@ const SidbarMobile = () => {
                         >
                             <UserRound className="size-5" />
                             <span>{t("profile")}</span>
+                        </Link>
+                    )}
+                    {!isAdmin && (
+                        <Link
+                            href="/settings"
+                            className={linkClass(pathname === "/settings")}
+                        >
+                            <Settings className="size-5" />
+                            <span>{t("settings")}</span>
                         </Link>
                     )}
 

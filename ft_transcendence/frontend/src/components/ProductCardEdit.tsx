@@ -18,7 +18,7 @@ type ProductCardProps = {
 };
 
 const ProductCardEdit = ({ product }: ProductCardProps) => {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTcyNzIxMTEsImV4cCI6MTc5NzM1ODUxMX0.AVMK0pA0A8-5KuHxgBTwDHpo4Ncrd2iErazS28b24HI";// club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTczNTQ2NDAsImV4cCI6MTc5NzQ0MTA0MH0.ReENANnY7V_7PTKfK3s8iNxHdsvDNJE9OW6VyuSNZyI";// club
 
     const [IsDeleted, setIsDeleted] = useState(false);
     const [media, setMedia] = useState<File | null>(null);
@@ -63,7 +63,11 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
         if (!token) return;
         try {
             await deleteProduct(token, product.id);
-            toast.success(t("productDeletedToast"))
+            toast.success(t("productDeletedToast"), {
+                closeButton: false,
+                autoClose: 3000,
+
+            })
             setIsDeleted(true);
         }
         catch (error) {
@@ -86,7 +90,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                         </button>
 
                         <button
-                            onClick={() => deleteProductHandler()}
+                            onClick={() => {deleteProductHandler(); closeToast()}}
                             className="bg-red-500 text-white px-3 py-2 rounded-lg cursor-pointer hover:bg-[#fb2c36d2]"
                         >
                             {t("delete")}
@@ -96,8 +100,8 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
             ),
             {
                 position: "bottom-right",
-                autoClose: false,
-                closeButton: false
+                autoClose: 3000,
+                closeButton: true,
             }
         );
     };
