@@ -9,7 +9,7 @@ import ImageAvatar from "@/components/components-profile/ImageAvatar";
 import ImageCover from "@/components/components-profile/ImageCover";
 import ImagePhoto from "@/components/components-profile/ImagePhoto";
 import InfoUser from "@/components/components-profile/InfoUser";
-import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto, uploadPhoto } from "@/lib/api/profile";
+import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto, uploadPhoto, getMyPofilePost } from "@/lib/api/profile";
 // import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
 import type { Profile, ProfilePhoto, Post } from "@/types/profile";
 import PostCard from "@/components/PostCard";
@@ -20,7 +20,7 @@ import { useTranslations } from "next-intl";
 
 export default function ProfilePage() {
 
-  // const [posts, setPosts] = useState<Post[]>([]);
+  const [postsFeed, setpostsFeed] = useState<Post[]>([]);
   const [activeTab, setActiveTab] = useState("posts");
   const [userTab, setuserTab] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
@@ -65,28 +65,31 @@ export default function ProfilePage() {
             throw new Error("Invalid user ID");
           }
 
-          [profileData, photosData] = await Promise.all([
+          [profileData, photosData, posts] = await Promise.all([
             getPublicProfile(friendId),
             getPublicProfilePhoto(friendId),
+            getMyPofilePost(token, Number(friendId)),
 
           ]);
           setuserTab(false);
         } else {
-          [profileData, photosData, savedPostsData,] = await Promise.all([
+          [profileData, photosData, savedPostsData,posts] = await Promise.all([
             getMyProfile(token),
             getMyProfilePhoto(token),
             getMyProfileSavePhoto(token),
-            getMyPofilePost(token),
+            getMyPofilePost(token, Number(friendId)),
           ]);
 
           setuserTab(true);
           setSavePost(savedPostsData);
         }
 
+
         if (cancelled) return;
 
         setProfile(profileData);
         setPhoto(photosData);
+        setpostsFeed(posts);
 
       } catch (error) {
         if (cancelled) return;
@@ -275,7 +278,7 @@ export default function ProfilePage() {
 
           <>
             <FillField />
-            {posts.length === 0 ? (
+            {postsFeed.length === 0 ? (
                 <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-10 text-center">
 
                     <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
@@ -290,7 +293,7 @@ export default function ProfilePage() {
 
                 </div>
             ) : (
-                posts.map((post) => (
+                postsFeed.map((post) => (
                     <PostCard key={post.id} post={post} />
                 ))
             )}

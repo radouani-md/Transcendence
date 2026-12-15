@@ -146,7 +146,26 @@ export async function getMyProfileSavePhoto(token: string): Promise<Post[]> {
 }
 
 
-export async function getMyPofilePost(token: string) {}
+export async function getMyPofilePost(token: string, clubId?: number):Promise<Post[]> {
+  const url = clubId !== undefined
+        ? `/api/post/profile?clubId=${clubId}`
+        : `/api/post/profile`
+  const response = await fetch(url ,{
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if ( response.ok) {
+    throw new Error(
+      `Failed to get profile photos: ${response.status}`
+    );
+  }
+
+
+  return response.json();
+}
 
 
 
