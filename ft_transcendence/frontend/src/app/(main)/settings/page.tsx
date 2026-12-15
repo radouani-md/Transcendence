@@ -16,11 +16,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Profile } from "@/types/profile";
 import { getMyProfile} from "@/lib/api/profile";
-import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changeFullname, changePassword, DeleteAccont } from "@/lib/api/setting";
+import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changeFullname, changePassword, DeleteAccont, RemoveCover, RemoveAvatar } from "@/lib/api/setting";
 import ChangeAvatar from "@/components/components-profile/changeAvatar";
 import ChangeCover from "@/components/components-profile/changeCover";
-import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription } from "@/components/ui/alert-dialog";
-// import { AlertDialog } from "@base-ui/react";
+import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, AlertDialogFooter } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 
 const Settings = () => {
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTczNTQ2NDAsImV4cCI6MTc5NzQ0MTA0MH0.ReENANnY7V_7PTKfK3s8iNxHdsvDNJE9OW6VyuSNZyI";// club
@@ -36,8 +36,12 @@ const Settings = () => {
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null)
-  const [coverFile, setCoverFile] = useState<File | null>(null)
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+
+  const [coverRemover, setCoverRemover] = useState<boolean>(false);
+  const [avatarRemove, setAvatarRemove] = useState<boolean>(false);
 
 
 
@@ -61,9 +65,13 @@ const Settings = () => {
    
     setIsSaving(true);
     try {
-      if (avatarFile)
+      if (avatarRemove)
+        await RemoveAvatar(token);
+      else if (avatarFile)
         await uploadAvatar(token, avatarFile);
-      if (coverFile)
+      if (coverRemover)
+        await RemoveCover(token);
+      else if (coverFile)
         await uploadCover(token, coverFile);
       if (fullname && fullname !== profile?.fullname)
         await changeFullname(token, fullname)
@@ -83,9 +91,12 @@ const Settings = () => {
       setIsSaving(false);
     } catch (error) {
       console.error("Failed to save changes:", error);
+      setIsSaving(false);
+      return (false);
     } finally {
       setIsSaving(false);
     }
+    return (true);
   }
 
 
@@ -126,10 +137,10 @@ async function handleDeleteAccount() {
 
             <div className="relative">
               {/* cover */}
-              <ChangeCover profile={profile} setConverFile={setCoverFile}/>
+              <ChangeCover profile={profile} setConverFile={setCoverFile} coverRemover={coverRemover} setCoverRemover={setCoverRemover}/>
 
               {/* avatar */}
-              <ChangeAvatar profile={profile} setAvatarFile={setAvatarFile}/>
+              <ChangeAvatar profile={profile} setAvatarFile={setAvatarFile} avatarRemove={avatarRemove} setAvatarRemove={setAvatarRemove}/>
 
             </div>
 
@@ -215,7 +226,7 @@ async function handleDeleteAccount() {
                   className="absolute right-18 top-[91.5%]  text-gray-500 hover:text-[#0055FF]"
                   aria-label={showCurrentPassword ? "Hide password" : "Show password"}
                 >
-                  {showCurrentPassword ? <Eye className="w-5 h-5"/> : <EyeOff className="w-5 h-5"/>}
+                  {showCurrentPassword ? <EyeOff className="w-5 h-5"/> : <Eye className="w-5 h-5"/>}
                 </Button>
               </div>
             </div> 
@@ -239,7 +250,7 @@ async function handleDeleteAccount() {
                   className="absolute right-18 top-[101.5%]  text-gray-500 hover:text-[#0055FF]"
                   aria-label={showNewPassword ? "Hide password" : "Show password"}
                 >
-                  {showNewPassword ? <Eye className="w-5 h-5"/> : <EyeOff className="w-5 h-5"/>}
+                  {showNewPassword ? <EyeOff className="w-5 h-5"/> : <Eye className="w-5 h-5"/>}
                 </Button>
               </div>
             </div>
@@ -263,7 +274,7 @@ async function handleDeleteAccount() {
                   className="absolute right-18 top-[111.5%]  text-gray-500 hover:text-[#0055FF]"
                   aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                 >
-                  {showConfirmPassword ? <Eye className="w-5 h-5"/> : <EyeOff className="w-5 h-5"/>}
+                  {showConfirmPassword ? <EyeOff className="w-5 h-5"/> : <Eye className="w-5 h-5"/>}
                 </Button>
               </div>
             </div>
@@ -280,14 +291,13 @@ async function handleDeleteAccount() {
               <AlertDialogTrigger render={
                 <Button
                   type="button"
-                  // onClick={handleDeleteAccount}
                   className="text-[#f2f2f2] bg-[#f5102b] hover:bg-[#e40f0f]"
                 >
                   Delete Accont
                 </Button>
               }/>
               
-              <AlertDialogContent>
+              <AlertDialogContent className="bg-[#F3F5F9]">
                 <AlertDialogHeader>
                   <AlertDialogTitle>
                     Are you sure?
@@ -297,21 +307,72 @@ async function handleDeleteAccount() {
                     Your account will be permanently deleted.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>
+                    Cancel
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleDeleteAccount}
+                    className="bg-red-600 text-white hover:bg-red-700"
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
 
-            
-            
-            {/* Save Change */}
-            <Button
-              type="button"
-              onClick={handleSaveChanges}
-              disabled={isSaving}
-              className="text-[#f2f2f2] bg-[#0055FF] hover:bg-[#0044CC]"
-            >
-              {isSaving ? "Saving..." : "Save Changes"}
-            </Button>
 
+
+            {/* Save Change */}
+            <Dialog
+              open={saveDialogOpen}
+              onOpenChange={(open) => {
+                  if (!isSaving)
+                    setSaveDialogOpen(open);
+              }}
+            >
+              <DialogTrigger render={
+                <Button
+                  type="button"
+                  className="text-[#f2f2f2] bg-[#0055FF] hover:bg-[#0044CC]"
+                >
+                  Save Changes
+                </Button>
+              }/>
+
+              <DialogContent className="bg-[#F3F5F9]">
+                <DialogHeader>
+                  <DialogTitle>
+                    Save Profile Changes?
+                  </DialogTitle>
+                  <DialogDescription>
+                    Are you sure you want to save your profile changes?
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose render={
+                    <Button variant="outline" disabled={isSaving}>
+                      Cancel
+                    </Button>
+                  }/>
+
+                  <Button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={async () => {
+                      const success = await handleSaveChanges();
+                      if (success) {
+                        setSaveDialogOpen(false);
+                      }
+                    }}
+                    className="bg-blue-600 text-white hover:bg-blue-700"
+                  >
+                    {isSaving ? "Saving..." : "Confirm Save"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          
           </CardFooter>
 
       </Card>

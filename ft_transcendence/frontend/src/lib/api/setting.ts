@@ -21,6 +21,15 @@ export async function uploadAvatar(token: string, file: File) {
   return response.json();
 }
 
+export async function RemoveAvatar(token: string){
+  const response = await fetch("api/profile/me/avatar",{
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
 
 export async function uploadCover(token:string, file:File) {
   const formData = new FormData();
@@ -41,6 +50,20 @@ export async function uploadCover(token:string, file:File) {
 
   return response.json();
   
+}
+
+export async function RemoveCover(token: string){
+  const response = await fetch("api/profile/me/cover",{
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok)
+    throw new Error(`Failed to upload avatar: ${response.status}`);
+
+  return response.json();
 }
 
 export async function changeFullname(token:string, fullname: string) {
