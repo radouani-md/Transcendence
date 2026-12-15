@@ -243,7 +243,7 @@ export class PostService {
         const posts = await this.prisma.post.findMany({
 
             where: {
-                userId: clubId,
+                userId: clubId !== undefined ? clubId : userId,
             },
 
             orderBy: { id: 'desc' },
