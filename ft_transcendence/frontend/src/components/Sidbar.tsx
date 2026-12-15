@@ -54,7 +54,8 @@ const Sidbar = () => {
             ),
             {
                 position: "bottom-right",
-                closeButton: false
+                closeButton: false,
+                progressClassName: "!bg-[#0055FF] !bg-none"
             }
         );
     };

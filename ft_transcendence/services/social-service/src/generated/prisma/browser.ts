@@ -18,11 +18,6 @@ export { Prisma }
 export * as $Enums from './enums.js'
 export * from './enums.js';
 /**
- * Model Club
- * 
- */
-export type Club = Prisma.ClubModel
-/**
  * Model Post
  * 
  */
