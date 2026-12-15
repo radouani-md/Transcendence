@@ -142,13 +142,14 @@ export default function Marcketplace() {
         catch (error) {
             console.log("Failed to post Product");
         }
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZBTiIsImlhdCI6MTc5NzM2NTcxMiwiZXhwIjoxNzk3NDUyMTEyfQ.TWbkoKSAt51XfeB21CYMInL88UYt0SjZYSQuIBt8weQ";
 
     }
 
     const visibleProduct = products.filter((product) => {
         if (activeTab === 'all')
             return (true);
-        return (product.sellerId === 2);
+        return (product.sellerId === 1);
     })
 
 
