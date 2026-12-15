@@ -9,17 +9,21 @@ import {
     DropdownMenuItem,
 }  from "../ui/dropdown-menu"
 import type {Profile} from "../../types/profile";
+import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 
 type ProfilePage = {
-    profile:Profile | null;
-    setConverFile: React.Dispatch<React.SetStateAction<File | null>>;
+  profile:Profile | null;
+  setConverFile: React.Dispatch<React.SetStateAction<File | null>>;
+  coverRemover: boolean;
+  setCoverRemover: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 
-export default function ChangeCover({profile, setConverFile}:ProfilePage) {
+export default function ChangeCover({profile, setConverFile, coverRemover, setCoverRemover}:ProfilePage) {
 
     const [coverPreview, setCoverPreview] = useState<string | null>(null);
     const coverInputRef = useRef<HTMLInputElement>(null);
+    const [IsViewCover, setViewCover] = useState<boolean>(false);
 
     function handleCoverChange(
         event: React.ChangeEvent<HTMLInputElement>) {
@@ -38,8 +42,44 @@ export default function ChangeCover({profile, setConverFile}:ProfilePage) {
         setCoverPreview(previewUrl);
     }
 
+    function handelRemoveCover(){
+      setCoverRemover(true);
+      setCoverPreview(null);
+    }
+
+    function handleRestoreOriginalCover(){
+      setCoverRemover(false);
+      setCoverPreview(null);
+      if (coverInputRef.current)
+        coverInputRef.current.value = "";
+    }
+
     return (
-        <div>
+      <div>
+        {IsViewCover ?
+          <Dialog
+              open={IsViewCover}
+              onOpenChange={setViewCover}
+          >
+              <DialogContent className="bg-[#F3F5F9] sm:max-w-lvh">
+                  <DialogHeader>
+                      <DialogTitle>
+                          Profile Photo Preview.
+                      </DialogTitle>
+                  </DialogHeader>
+                  <img
+                      src={coverRemover ? "/images/cover/default-cover.jpeg"
+                        :
+                          coverPreview || `http://localhost:3003/images/cover/${profile?.coverUrl}`
+                      }
+                      alt="profile avatar"
+                      className="object-cover border-white"
+                  />
+                  
+              </DialogContent>
+            </Dialog>
+        :
+          <div>
             <Input
               ref={coverInputRef}
               type="file"
@@ -48,7 +88,10 @@ export default function ChangeCover({profile, setConverFile}:ProfilePage) {
               onChange={handleCoverChange}
             />
             <img
-                src={coverPreview || `http://localhost:3003/images/cover/${profile?.coverUrl}`}
+                src={coverRemover ? "/images/cover/default-cover.jpeg"
+                  :
+                    coverPreview || `http://localhost:3003/images/cover/${profile?.coverUrl}`
+                }
                 alt="Profile cover"
                 className="w-full h-48 object-cover rounded-xl"
               />
@@ -73,20 +116,29 @@ export default function ChangeCover({profile, setConverFile}:ProfilePage) {
                     <Upload className="w-2 h-2 "/>
                     Change Photo
                   </DropdownMenuItem>
-                  <DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setViewCover(true)}
+                  >
                     <Eye className="w-2 h-2 "/>
                     View Photo
                   </DropdownMenuItem>
-                  <DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={handleRestoreOriginalCover}
+                  >
                     <RotateCcw className="w-2 h-2 "/>
                     Restore Original
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-red-500">
+                  <DropdownMenuItem 
+                    onClick={handelRemoveCover}
+                    className="text-red-500"
+                  >
                     <Trash2 className="w-2 h-2 text-red-500"/>
                     Remove Photo
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            </div>
+          </div>
+        }
+      </div>
     );
 }
