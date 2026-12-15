@@ -40,6 +40,7 @@ export default function AdminPage() {
     };
     const [newUser, setNewUser] = useState<CreateUser>({
         username: "",
+        fullname: "",
         email: "",
         password: "",
         role: "FAN"
@@ -112,6 +113,7 @@ export default function AdminPage() {
             setShowAddUser(false);
             setNewUser({
                 username: "",
+                fullname: "",
                 email: "",
                 password: "",
                 role: "FAN"
@@ -189,7 +191,7 @@ export default function AdminPage() {
                     </div>
 
                     <p className="text-3xl font-bold text-[#111111] mt-2">
-                        {users.length}
+                        {users.filter(user => user.role !== "ADMIN").length}
                     </p>
                 </div>
                 <div className="bg-white rounded-xl border border-[#E5E7EB] p-5">
@@ -276,7 +278,7 @@ export default function AdminPage() {
                         </thead>
 
                         <tbody>
-                            {filteredUsers.map((user) => (
+                            {filteredUsers.filter((user) => user.role !== "ADMIN").map((user) => (
                                 <tr
                                     key={user.id}
                                     className="border-b border-[#E5E7EB] hover:bg-[#F9FAFB]"
@@ -352,6 +354,26 @@ export default function AdminPage() {
                                     }
                                     id="user-username"
                                     placeholder={t("usernamePlaceholder")}
+                                    className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
+                                />
+                            </div>
+                            <div className="mt-6">
+                                <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
+                                    {t("fullname")}
+                                </label>
+
+                                <input
+                                    type="text"
+                                    required
+                                    value={newUser.fullname}
+                                    onChange={(e) =>
+                                        setNewUser({
+                                            ...newUser,
+                                            fullname: e.target.value,
+                                        })
+                                    }
+                                    id="user-fullname"
+                                    placeholder={t("fullnamePlaceholder")}
                                     className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
                                 />
                             </div>
