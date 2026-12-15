@@ -1,6 +1,23 @@
 
 import type {Profile ,ProfilePhoto, ProfileSavePost, Post } from "@/types/profile"
 
+export async function uploadPhoto(token: string, file: File){
+  const formData = new FormData();
+
+  formData.append("file", file);
+
+  const response = await fetch("/api/profile/me/photos", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!response.ok)
+    throw new Error(`Failed to upload photo: ${response.status}`);
+  return response.json();
+}
 
 export async function getMyProfile(token: string): Promise<Profile> {
   const response = await fetch("/api/profile/me", {

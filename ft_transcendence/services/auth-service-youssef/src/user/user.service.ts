@@ -69,6 +69,8 @@ export class UserService {
             },
         );
 
+        
+
         if (!response.ok) {
             console.error("Profile status:", response.status);
             console.error("Profile error:", await response.text());
