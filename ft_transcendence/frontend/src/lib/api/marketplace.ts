@@ -66,7 +66,6 @@ export async function postBuyingProducts(token: string, productId: number) {
 
     if (!response.ok) {
         const data = await response.json();
-        toast.error(data.message[0]);
         throw new Error("Failed to fetch products");
     }
     const data = await response.json();

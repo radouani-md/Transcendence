@@ -30,7 +30,7 @@ const MobileHeader = () => {
     }
 
 
-    const confirmDelete = () => {
+    const confirmLogout = () => {
         toast(
             ({ closeToast }) => (
                 <div>
@@ -54,7 +54,8 @@ const MobileHeader = () => {
             ),
             {
                 position: "bottom-right",
-                closeButton: false
+                closeButton: false,
+                progressClassName: "!bg-[#0055FF] !bg-none"
             }
         );
     };
@@ -69,23 +70,33 @@ const MobileHeader = () => {
                         alt="FanZone Logo"
                         width={168}
                         height={56}
-                        className="w-auto h-auto object-contain"
+                        className="object-contain"
                     />
                 </Link>
-                <div className="flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2 hover:bg-[#E5E7EB]">
-                    <Languages className="h-4 w-4" />
+                <div className="flex items-center">
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-1 h-10 hover:bg-[#E5E7EB]">
+                        <Languages className="h-4 w-4" />
 
-                    <select
-                        value={language}
-                        onChange={(e) => changeLanguage(e.target.value)}
-                        aria-label={t("switchLanguage")}
-                        className="cursor-pointer bg-transparent text-sm font-medium outline-none"
+                        <select
+                            value={language}
+                            onChange={(e) => changeLanguage(e.target.value)}
+                            aria-label={t("switchLanguage")}
+                            className="cursor-pointer bg-transparent text-sm font-medium outline-none"
+                        >
+                            <option value="en">EN</option>
+                            <option value="fr">FR</option>
+                            <option value="ar">AR</option>
+                        </select>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={confirmLogout}
+                        className="flex items-center gap-3 w-full px-4 py-3 rounded-xl hover:text-[#EF4444] transition-colors duration-200 cursor-pointer"
                     >
-                        <option value="en">EN</option>
-                        <option value="fr">FR</option>
-                        <option value="ar">AR</option>
-                    </select>
+                        <LogOut className={`h-6 w-6 `} />
+                    </button>
                 </div>
+
             </div>
 
         </header>

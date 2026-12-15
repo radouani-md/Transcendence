@@ -26,7 +26,7 @@ import PostsFeed from "@/components/PostFeed";
 
 
 export default function HomePage() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTYsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczMjg0MjgsImV4cCI6MTc5NzQxNDgyOH0.Vgeu4F_JnMtoTyyDAuR46ejlDX9bfbQntomFwMWb_Jo";// club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTczNTQ2NDAsImV4cCI6MTc5NzQ0MTA0MH0.ReENANnY7V_7PTKfK3s8iNxHdsvDNJE9OW6VyuSNZyI";// club
 
     // const role = "ADMIN";
     const role2 = "CLUB"
