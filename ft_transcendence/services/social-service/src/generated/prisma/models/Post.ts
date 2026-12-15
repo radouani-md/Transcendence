@@ -28,72 +28,72 @@ export type AggregatePost = {
 
 export type PostAvgAggregateOutputType = {
   id: number | null
-  clubId: number | null
+  userId: number | null
 }
 
 export type PostSumAggregateOutputType = {
   id: number | null
-  clubId: number | null
+  userId: number | null
 }
 
 export type PostMinAggregateOutputType = {
   id: number | null
   content: string | null
+  userId: number | null
   createdAt: Date | null
   updatedAt: Date | null
-  clubId: number | null
 }
 
 export type PostMaxAggregateOutputType = {
   id: number | null
   content: string | null
+  userId: number | null
   createdAt: Date | null
   updatedAt: Date | null
-  clubId: number | null
 }
 
 export type PostCountAggregateOutputType = {
   id: number
   content: number
+  userId: number
   createdAt: number
   updatedAt: number
-  clubId: number
   _all: number
 }
 
 
 export type PostAvgAggregateInputType = {
   id?: true
-  clubId?: true
+  userId?: true
 }
 
 export type PostSumAggregateInputType = {
   id?: true
-  clubId?: true
+  userId?: true
 }
 
 export type PostMinAggregateInputType = {
   id?: true
   content?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
-  clubId?: true
 }
 
 export type PostMaxAggregateInputType = {
   id?: true
   content?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
-  clubId?: true
 }
 
 export type PostCountAggregateInputType = {
   id?: true
   content?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
-  clubId?: true
   _all?: true
 }
 
@@ -186,9 +186,9 @@ export type PostGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type PostGroupByOutputType = {
   id: number
   content: string
+  userId: number
   createdAt: Date
   updatedAt: Date
-  clubId: number
   _count: PostCountAggregateOutputType | null
   _avg: PostAvgAggregateOutputType | null
   _sum: PostSumAggregateOutputType | null
@@ -217,10 +217,9 @@ export type PostWhereInput = {
   NOT?: Prisma.PostWhereInput | Prisma.PostWhereInput[]
   id?: Prisma.IntFilter<"Post"> | number
   content?: Prisma.StringFilter<"Post"> | string
+  userId?: Prisma.IntFilter<"Post"> | number
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Post"> | Date | string
-  clubId?: Prisma.IntFilter<"Post"> | number
-  club?: Prisma.XOR<Prisma.ClubScalarRelationFilter, Prisma.ClubWhereInput>
   media?: Prisma.PostMediaListRelationFilter
   reactions?: Prisma.ReactionListRelationFilter
   comments?: Prisma.CommentListRelationFilter
@@ -229,10 +228,9 @@ export type PostWhereInput = {
 export type PostOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  clubId?: Prisma.SortOrder
-  club?: Prisma.ClubOrderByWithRelationInput
   media?: Prisma.PostMediaOrderByRelationAggregateInput
   reactions?: Prisma.ReactionOrderByRelationAggregateInput
   comments?: Prisma.CommentOrderByRelationAggregateInput
@@ -244,10 +242,9 @@ export type PostWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.PostWhereInput[]
   NOT?: Prisma.PostWhereInput | Prisma.PostWhereInput[]
   content?: Prisma.StringFilter<"Post"> | string
+  userId?: Prisma.IntFilter<"Post"> | number
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Post"> | Date | string
-  clubId?: Prisma.IntFilter<"Post"> | number
-  club?: Prisma.XOR<Prisma.ClubScalarRelationFilter, Prisma.ClubWhereInput>
   media?: Prisma.PostMediaListRelationFilter
   reactions?: Prisma.ReactionListRelationFilter
   comments?: Prisma.CommentListRelationFilter
@@ -256,9 +253,9 @@ export type PostWhereUniqueInput = Prisma.AtLeast<{
 export type PostOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  clubId?: Prisma.SortOrder
   _count?: Prisma.PostCountOrderByAggregateInput
   _avg?: Prisma.PostAvgOrderByAggregateInput
   _max?: Prisma.PostMaxOrderByAggregateInput
@@ -272,16 +269,16 @@ export type PostScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PostScalarWhereWithAggregatesInput | Prisma.PostScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Post"> | number
   content?: Prisma.StringWithAggregatesFilter<"Post"> | string
+  userId?: Prisma.IntWithAggregatesFilter<"Post"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Post"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Post"> | Date | string
-  clubId?: Prisma.IntWithAggregatesFilter<"Post"> | number
 }
 
 export type PostCreateInput = {
   content: string
+  userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  club: Prisma.ClubCreateNestedOneWithoutPostsInput
   media?: Prisma.PostMediaCreateNestedManyWithoutPostInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentCreateNestedManyWithoutPostInput
@@ -290,9 +287,9 @@ export type PostCreateInput = {
 export type PostUncheckedCreateInput = {
   id?: number
   content: string
+  userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  clubId: number
   media?: Prisma.PostMediaUncheckedCreateNestedManyWithoutPostInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutPostInput
@@ -300,9 +297,9 @@ export type PostUncheckedCreateInput = {
 
 export type PostUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  club?: Prisma.ClubUpdateOneRequiredWithoutPostsNestedInput
   media?: Prisma.PostMediaUpdateManyWithoutPostNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUpdateManyWithoutPostNestedInput
@@ -311,9 +308,9 @@ export type PostUpdateInput = {
 export type PostUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  clubId?: Prisma.IntFieldUpdateOperationsInput | number
   media?: Prisma.PostMediaUncheckedUpdateManyWithoutPostNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutPostNestedInput
@@ -322,13 +319,14 @@ export type PostUncheckedUpdateInput = {
 export type PostCreateManyInput = {
   id?: number
   content: string
+  userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  clubId: number
 }
 
 export type PostUpdateManyMutationInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -336,53 +334,43 @@ export type PostUpdateManyMutationInput = {
 export type PostUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  clubId?: Prisma.IntFieldUpdateOperationsInput | number
-}
-
-export type PostListRelationFilter = {
-  every?: Prisma.PostWhereInput
-  some?: Prisma.PostWhereInput
-  none?: Prisma.PostWhereInput
-}
-
-export type PostOrderByRelationAggregateInput = {
-  _count?: Prisma.SortOrder
 }
 
 export type PostCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  clubId?: Prisma.SortOrder
 }
 
 export type PostAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  clubId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type PostMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  clubId?: Prisma.SortOrder
 }
 
 export type PostMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  clubId?: Prisma.SortOrder
 }
 
 export type PostSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  clubId?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type PostScalarRelationFilter = {
@@ -390,46 +378,20 @@ export type PostScalarRelationFilter = {
   isNot?: Prisma.PostWhereInput
 }
 
-export type PostCreateNestedManyWithoutClubInput = {
-  create?: Prisma.XOR<Prisma.PostCreateWithoutClubInput, Prisma.PostUncheckedCreateWithoutClubInput> | Prisma.PostCreateWithoutClubInput[] | Prisma.PostUncheckedCreateWithoutClubInput[]
-  connectOrCreate?: Prisma.PostCreateOrConnectWithoutClubInput | Prisma.PostCreateOrConnectWithoutClubInput[]
-  createMany?: Prisma.PostCreateManyClubInputEnvelope
-  connect?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
+export type StringFieldUpdateOperationsInput = {
+  set?: string
 }
 
-export type PostUncheckedCreateNestedManyWithoutClubInput = {
-  create?: Prisma.XOR<Prisma.PostCreateWithoutClubInput, Prisma.PostUncheckedCreateWithoutClubInput> | Prisma.PostCreateWithoutClubInput[] | Prisma.PostUncheckedCreateWithoutClubInput[]
-  connectOrCreate?: Prisma.PostCreateOrConnectWithoutClubInput | Prisma.PostCreateOrConnectWithoutClubInput[]
-  createMany?: Prisma.PostCreateManyClubInputEnvelope
-  connect?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
-export type PostUpdateManyWithoutClubNestedInput = {
-  create?: Prisma.XOR<Prisma.PostCreateWithoutClubInput, Prisma.PostUncheckedCreateWithoutClubInput> | Prisma.PostCreateWithoutClubInput[] | Prisma.PostUncheckedCreateWithoutClubInput[]
-  connectOrCreate?: Prisma.PostCreateOrConnectWithoutClubInput | Prisma.PostCreateOrConnectWithoutClubInput[]
-  upsert?: Prisma.PostUpsertWithWhereUniqueWithoutClubInput | Prisma.PostUpsertWithWhereUniqueWithoutClubInput[]
-  createMany?: Prisma.PostCreateManyClubInputEnvelope
-  set?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
-  disconnect?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
-  delete?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
-  connect?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
-  update?: Prisma.PostUpdateWithWhereUniqueWithoutClubInput | Prisma.PostUpdateWithWhereUniqueWithoutClubInput[]
-  updateMany?: Prisma.PostUpdateManyWithWhereWithoutClubInput | Prisma.PostUpdateManyWithWhereWithoutClubInput[]
-  deleteMany?: Prisma.PostScalarWhereInput | Prisma.PostScalarWhereInput[]
-}
-
-export type PostUncheckedUpdateManyWithoutClubNestedInput = {
-  create?: Prisma.XOR<Prisma.PostCreateWithoutClubInput, Prisma.PostUncheckedCreateWithoutClubInput> | Prisma.PostCreateWithoutClubInput[] | Prisma.PostUncheckedCreateWithoutClubInput[]
-  connectOrCreate?: Prisma.PostCreateOrConnectWithoutClubInput | Prisma.PostCreateOrConnectWithoutClubInput[]
-  upsert?: Prisma.PostUpsertWithWhereUniqueWithoutClubInput | Prisma.PostUpsertWithWhereUniqueWithoutClubInput[]
-  createMany?: Prisma.PostCreateManyClubInputEnvelope
-  set?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
-  disconnect?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
-  delete?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
-  connect?: Prisma.PostWhereUniqueInput | Prisma.PostWhereUniqueInput[]
-  update?: Prisma.PostUpdateWithWhereUniqueWithoutClubInput | Prisma.PostUpdateWithWhereUniqueWithoutClubInput[]
-  updateMany?: Prisma.PostUpdateManyWithWhereWithoutClubInput | Prisma.PostUpdateManyWithWhereWithoutClubInput[]
-  deleteMany?: Prisma.PostScalarWhereInput | Prisma.PostScalarWhereInput[]
+export type DateTimeFieldUpdateOperationsInput = {
+  set?: Date | string
 }
 
 export type PostCreateNestedOneWithoutMediaInput = {
@@ -474,67 +436,11 @@ export type PostUpdateOneRequiredWithoutCommentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PostUpdateToOneWithWhereWithoutCommentsInput, Prisma.PostUpdateWithoutCommentsInput>, Prisma.PostUncheckedUpdateWithoutCommentsInput>
 }
 
-export type PostCreateWithoutClubInput = {
-  content: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  media?: Prisma.PostMediaCreateNestedManyWithoutPostInput
-  reactions?: Prisma.ReactionCreateNestedManyWithoutPostInput
-  comments?: Prisma.CommentCreateNestedManyWithoutPostInput
-}
-
-export type PostUncheckedCreateWithoutClubInput = {
-  id?: number
-  content: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  media?: Prisma.PostMediaUncheckedCreateNestedManyWithoutPostInput
-  reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutPostInput
-  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutPostInput
-}
-
-export type PostCreateOrConnectWithoutClubInput = {
-  where: Prisma.PostWhereUniqueInput
-  create: Prisma.XOR<Prisma.PostCreateWithoutClubInput, Prisma.PostUncheckedCreateWithoutClubInput>
-}
-
-export type PostCreateManyClubInputEnvelope = {
-  data: Prisma.PostCreateManyClubInput | Prisma.PostCreateManyClubInput[]
-  skipDuplicates?: boolean
-}
-
-export type PostUpsertWithWhereUniqueWithoutClubInput = {
-  where: Prisma.PostWhereUniqueInput
-  update: Prisma.XOR<Prisma.PostUpdateWithoutClubInput, Prisma.PostUncheckedUpdateWithoutClubInput>
-  create: Prisma.XOR<Prisma.PostCreateWithoutClubInput, Prisma.PostUncheckedCreateWithoutClubInput>
-}
-
-export type PostUpdateWithWhereUniqueWithoutClubInput = {
-  where: Prisma.PostWhereUniqueInput
-  data: Prisma.XOR<Prisma.PostUpdateWithoutClubInput, Prisma.PostUncheckedUpdateWithoutClubInput>
-}
-
-export type PostUpdateManyWithWhereWithoutClubInput = {
-  where: Prisma.PostScalarWhereInput
-  data: Prisma.XOR<Prisma.PostUpdateManyMutationInput, Prisma.PostUncheckedUpdateManyWithoutClubInput>
-}
-
-export type PostScalarWhereInput = {
-  AND?: Prisma.PostScalarWhereInput | Prisma.PostScalarWhereInput[]
-  OR?: Prisma.PostScalarWhereInput[]
-  NOT?: Prisma.PostScalarWhereInput | Prisma.PostScalarWhereInput[]
-  id?: Prisma.IntFilter<"Post"> | number
-  content?: Prisma.StringFilter<"Post"> | string
-  createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Post"> | Date | string
-  clubId?: Prisma.IntFilter<"Post"> | number
-}
-
 export type PostCreateWithoutMediaInput = {
   content: string
+  userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  club: Prisma.ClubCreateNestedOneWithoutPostsInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentCreateNestedManyWithoutPostInput
 }
@@ -542,9 +448,9 @@ export type PostCreateWithoutMediaInput = {
 export type PostUncheckedCreateWithoutMediaInput = {
   id?: number
   content: string
+  userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  clubId: number
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutPostInput
 }
@@ -567,9 +473,9 @@ export type PostUpdateToOneWithWhereWithoutMediaInput = {
 
 export type PostUpdateWithoutMediaInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  club?: Prisma.ClubUpdateOneRequiredWithoutPostsNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUpdateManyWithoutPostNestedInput
 }
@@ -577,18 +483,18 @@ export type PostUpdateWithoutMediaInput = {
 export type PostUncheckedUpdateWithoutMediaInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  clubId?: Prisma.IntFieldUpdateOperationsInput | number
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutPostNestedInput
 }
 
 export type PostCreateWithoutReactionsInput = {
   content: string
+  userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  club: Prisma.ClubCreateNestedOneWithoutPostsInput
   media?: Prisma.PostMediaCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentCreateNestedManyWithoutPostInput
 }
@@ -596,9 +502,9 @@ export type PostCreateWithoutReactionsInput = {
 export type PostUncheckedCreateWithoutReactionsInput = {
   id?: number
   content: string
+  userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  clubId: number
   media?: Prisma.PostMediaUncheckedCreateNestedManyWithoutPostInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutPostInput
 }
@@ -621,9 +527,9 @@ export type PostUpdateToOneWithWhereWithoutReactionsInput = {
 
 export type PostUpdateWithoutReactionsInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  club?: Prisma.ClubUpdateOneRequiredWithoutPostsNestedInput
   media?: Prisma.PostMediaUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUpdateManyWithoutPostNestedInput
 }
@@ -631,18 +537,18 @@ export type PostUpdateWithoutReactionsInput = {
 export type PostUncheckedUpdateWithoutReactionsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  clubId?: Prisma.IntFieldUpdateOperationsInput | number
   media?: Prisma.PostMediaUncheckedUpdateManyWithoutPostNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutPostNestedInput
 }
 
 export type PostCreateWithoutCommentsInput = {
   content: string
+  userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  club: Prisma.ClubCreateNestedOneWithoutPostsInput
   media?: Prisma.PostMediaCreateNestedManyWithoutPostInput
   reactions?: Prisma.ReactionCreateNestedManyWithoutPostInput
 }
@@ -650,9 +556,9 @@ export type PostCreateWithoutCommentsInput = {
 export type PostUncheckedCreateWithoutCommentsInput = {
   id?: number
   content: string
+  userId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  clubId: number
   media?: Prisma.PostMediaUncheckedCreateNestedManyWithoutPostInput
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutPostInput
 }
@@ -675,9 +581,9 @@ export type PostUpdateToOneWithWhereWithoutCommentsInput = {
 
 export type PostUpdateWithoutCommentsInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  club?: Prisma.ClubUpdateOneRequiredWithoutPostsNestedInput
   media?: Prisma.PostMediaUpdateManyWithoutPostNestedInput
   reactions?: Prisma.ReactionUpdateManyWithoutPostNestedInput
 }
@@ -685,44 +591,11 @@ export type PostUpdateWithoutCommentsInput = {
 export type PostUncheckedUpdateWithoutCommentsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  clubId?: Prisma.IntFieldUpdateOperationsInput | number
-  media?: Prisma.PostMediaUncheckedUpdateManyWithoutPostNestedInput
-  reactions?: Prisma.ReactionUncheckedUpdateManyWithoutPostNestedInput
-}
-
-export type PostCreateManyClubInput = {
-  id?: number
-  content: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type PostUpdateWithoutClubInput = {
-  content?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  media?: Prisma.PostMediaUpdateManyWithoutPostNestedInput
-  reactions?: Prisma.ReactionUpdateManyWithoutPostNestedInput
-  comments?: Prisma.CommentUpdateManyWithoutPostNestedInput
-}
-
-export type PostUncheckedUpdateWithoutClubInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   media?: Prisma.PostMediaUncheckedUpdateManyWithoutPostNestedInput
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutPostNestedInput
-  comments?: Prisma.CommentUncheckedUpdateManyWithoutPostNestedInput
-}
-
-export type PostUncheckedUpdateManyWithoutClubInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -777,10 +650,9 @@ export type PostCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.Types.E
 export type PostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   content?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  clubId?: boolean
-  club?: boolean | Prisma.ClubDefaultArgs<ExtArgs>
   media?: boolean | Prisma.Post$mediaArgs<ExtArgs>
   reactions?: boolean | Prisma.Post$reactionsArgs<ExtArgs>
   comments?: boolean | Prisma.Post$commentsArgs<ExtArgs>
@@ -790,48 +662,40 @@ export type PostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 export type PostSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   content?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  clubId?: boolean
-  club?: boolean | Prisma.ClubDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["post"]>
 
 export type PostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   content?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  clubId?: boolean
-  club?: boolean | Prisma.ClubDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["post"]>
 
 export type PostSelectScalar = {
   id?: boolean
   content?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  clubId?: boolean
 }
 
-export type PostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "createdAt" | "updatedAt" | "clubId", ExtArgs["result"]["post"]>
+export type PostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["post"]>
 export type PostInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  club?: boolean | Prisma.ClubDefaultArgs<ExtArgs>
   media?: boolean | Prisma.Post$mediaArgs<ExtArgs>
   reactions?: boolean | Prisma.Post$reactionsArgs<ExtArgs>
   comments?: boolean | Prisma.Post$commentsArgs<ExtArgs>
   _count?: boolean | Prisma.PostCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type PostIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  club?: boolean | Prisma.ClubDefaultArgs<ExtArgs>
-}
-export type PostIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  club?: boolean | Prisma.ClubDefaultArgs<ExtArgs>
-}
+export type PostIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type PostIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $PostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Post"
   objects: {
-    club: Prisma.$ClubPayload<ExtArgs>
     media: Prisma.$PostMediaPayload<ExtArgs>[]
     reactions: Prisma.$ReactionPayload<ExtArgs>[]
     comments: Prisma.$CommentPayload<ExtArgs>[]
@@ -839,9 +703,9 @@ export type $PostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     content: string
+    userId: number
     createdAt: Date
     updatedAt: Date
-    clubId: number
   }, ExtArgs["result"]["post"]>
   composites: {}
 }
@@ -1236,7 +1100,6 @@ readonly fields: PostFieldRefs;
  */
 export interface Prisma__PostClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  club<T extends Prisma.ClubDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClubDefaultArgs<ExtArgs>>): Prisma.Prisma__ClubClient<runtime.Types.Result.GetResult<Prisma.$ClubPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   media<T extends Prisma.Post$mediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Post$mediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PostMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reactions<T extends Prisma.Post$reactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Post$reactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.Post$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Post$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1271,9 +1134,9 @@ export interface Prisma__PostClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface PostFieldRefs {
   readonly id: Prisma.FieldRef<"Post", 'Int'>
   readonly content: Prisma.FieldRef<"Post", 'String'>
+  readonly userId: Prisma.FieldRef<"Post", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Post", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Post", 'DateTime'>
-  readonly clubId: Prisma.FieldRef<"Post", 'Int'>
 }
     
 
@@ -1528,10 +1391,6 @@ export type PostCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    */
   data: Prisma.PostCreateManyInput | Prisma.PostCreateManyInput[]
   skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PostIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1602,10 +1461,6 @@ export type PostUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many Posts to update.
    */
   limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.PostIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

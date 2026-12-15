@@ -20,33 +20,19 @@ datasource db {
   schemas  = ["social"]
 }
 
-model Club {
-  id          Int      @id @default(autoincrement())
-  userId      Int      @unique
-  name        String   @unique @db.VarChar(30) //replace with name
-  description String?
-  logoUrl     String?
-  coverUrl    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  posts       Post[]
-  @@schema("social")
-}
 
 model Post {
   id        Int      @id @default(autoincrement())
   content   String
+  userId    Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  clubId    Int
   // One-to-many relation between art and commt
-  club      Club     @relation(fields: [clubId], references: [id])
 
   media    PostMedia[] 
   reactions Reaction[]
   comments  Comment[]
 
-  @@index([clubId, createdAt])
   @@schema("social")
 }
 
