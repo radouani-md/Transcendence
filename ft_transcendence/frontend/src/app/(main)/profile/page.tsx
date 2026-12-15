@@ -2,18 +2,19 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { Share2, Grid3X3, Bookmark, Heart, MessageCircle, Bell } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Share2, Grid3X3, Bookmark, Heart, MessageCircle, Bell,ImageUp } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import ImagePost from "@/components/components-profile/ImagePost";
 import ImageAvatar from "@/components/components-profile/ImageAvatar";
 import ImageCover from "@/components/components-profile/ImageCover";
 import ImagePhoto from "@/components/components-profile/ImagePhoto";
 import InfoUser from "@/components/components-profile/InfoUser";
-import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto } from "@/lib/api/profile";
+import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto, uploadPhoto } from "@/lib/api/profile";
 // import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
 import type { Profile, ProfilePhoto, Post } from "@/types/profile";
 
 import { useSearchParams } from "next/navigation";
+import  FillField  from "@/components/FillField";
 
 export default function ProfilePage() {
 
@@ -29,11 +30,12 @@ export default function ProfilePage() {
   const searchParams = useSearchParams();
 
   const friendId = searchParams.get("userId");
+  const UploadPhotoRef = useRef<HTMLInputElement>(null);
 
 
+  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTksInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczNTE2ODIsImV4cCI6MTc5NzQzODA4Mn0.k5M3e3Hbylu5EbK_cNs1b33lC8Jfq7EGSmkfNjmChDk";
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTYsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczMjg0MjgsImV4cCI6MTc5NzQxNDgyOH0.Vgeu4F_JnMtoTyyDAuR46ejlDX9bfbQntomFwMWb_Jo";
     let cancelled = false;
 
     async function loadData() {
@@ -99,12 +101,30 @@ export default function ProfilePage() {
     };
   }, [friendId]);
 
+  function handelUpoadPhoto(event: React.ChangeEvent<HTMLInputElement>){
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      return;
+    }
+
+    uploadPhoto(token, file);
+
+  }
+
   // const isOwns = profile?.userId ===
 
 
   return (
     <main className="min-h-screen bg-[#ebebeb] p-4">
       <div className="relative rounded-2xl bg-white">
+        <input
+          ref={UploadPhotoRef}
+          type="file"
+          accept="image/*"
+          onChange={handelUpoadPhoto}
+        />
 
         {/* Cover image */}
         < ImageCover coverUrl={profile?.coverUrl ?? null} />
@@ -176,6 +196,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="h-12" />
+        {/* FAN */}
         {profile?.role === "FAN" ?
           <div className="border-t border-[#E5E7EB] p-6">
 
@@ -197,6 +218,15 @@ export default function ProfilePage() {
                 <Bookmark className="" />
                 Saved Posts
               </button>
+
+              <button
+                type="button"
+                onClick={() => UploadPhotoRef.current?.click()}
+                className="flex items-center gap-3 text-white rounded-2xl p-2 bg-[#0055FF] pb-3"
+              >
+                <ImageUp />
+                Upload Photo
+              </button>
             </div>
 
             <div className="border-t border-[#E5E7EB]" />
@@ -214,6 +244,7 @@ export default function ProfilePage() {
               </div>
 
               :
+              
               <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
                 {ProfileSavePosts.map((post) => (
                   <p>post.content</p>
@@ -237,7 +268,7 @@ export default function ProfilePage() {
           :
 
           <div>
-            <p> This is Club </p>
+            <FillField />
           </div>
 
         }

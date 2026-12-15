@@ -18,7 +18,7 @@ type ProductCardProps = {
 };
 
 const ProductCardEdit = ({ product }: ProductCardProps) => {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTYsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczMjg0MjgsImV4cCI6MTc5NzQxNDgyOH0.Vgeu4F_JnMtoTyyDAuR46ejlDX9bfbQntomFwMWb_Jo";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTksInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczNTE2ODIsImV4cCI6MTc5NzQzODA4Mn0.k5M3e3Hbylu5EbK_cNs1b33lC8Jfq7EGSmkfNjmChDk";
 
     const [IsDeleted, setIsDeleted] = useState(false);
     const [media, setMedia] = useState<File | null>(null);
