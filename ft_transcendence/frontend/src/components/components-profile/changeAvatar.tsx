@@ -89,11 +89,11 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
                 :
                 <div className="absolute -bottom-10 left-6 group">
                     <Input
-                    ref={avatarInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleAvatarChange}
+                        ref={avatarInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleAvatarChange}
                     />
 
                     
@@ -128,18 +128,21 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
                             <Upload className="w-2 h-2 "/>
                             Change Photo
                         </DropdownMenuItem>
+                        
                         <DropdownMenuItem
                             onClick={() => setAvatarView(true)}
                         >
                             <Eye className="w-2 h-2 "/>
                             View Photo
                         </DropdownMenuItem>
+
                         <DropdownMenuItem
                             onClick={handleRestoreOriginalAvatar}
                         >
                             <RotateCcw className="w-2 h-2 "/>
                             Restore Original
                         </DropdownMenuItem>
+
                         <DropdownMenuItem
                             onClick={handleAvatarRemove}
                             className="text-red-500"

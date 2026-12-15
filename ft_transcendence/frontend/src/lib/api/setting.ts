@@ -1,6 +1,8 @@
 
 import type {Profile ,ProfilePhoto, ProfileSavePost, Post } from "@/types/profile"
 
+
+
 export async function uploadAvatar(token: string, file: File) {
   const formData = new FormData();
 
@@ -51,6 +53,7 @@ export async function uploadCover(token:string, file:File) {
   return response.json();
   
 }
+
 
 export async function RemoveCover(token: string){
   const response = await fetch("api/profile/me/cover",{
