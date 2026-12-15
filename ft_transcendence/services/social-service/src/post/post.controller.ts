@@ -13,22 +13,22 @@ import { request } from "node:http";
 @Controller()
 export class PostController {
 
-    constructor(private readonly postService: PostService) {}
+    constructor(private readonly postService: PostService) { }
 
     @Post('api/club/post')
     @UseInterceptors(FileInterceptor('file', {
         storage: diskStorage({
             destination: './upload',
             filename: (req, file, cb) => {
-                const prefix = `${Date.now()}-${Math.random()*100000}`
+                const prefix = `${Date.now()}-${Math.random() * 100000}`
                 const filename = `${prefix}-${file.originalname}`;
-                cb (null, filename);
+                cb(null, filename);
             }
         }),
         fileFilter: (req, file, cb) => {
-            if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')){
+            if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
                 cb(null, true); // handel image
-            }else {
+            } else {
                 cb(new BadRequestException('Unsupported file format'), false);
             }
         },
@@ -39,7 +39,7 @@ export class PostController {
         @Body() body: PostDto,
         @Req() request: AuthRequest,
         @UploadedFile() file: Express.Multer.File
-    ){
+    ) {
         const payload = request.user;
         if (payload.role !== 'CLUB') throw new ForbiddenException('Only club can create Post');
 
@@ -53,15 +53,15 @@ export class PostController {
         storage: diskStorage({
             destination: './upload',
             filename: (req, file, cb) => {
-                const prefix = `${Date.now()}-${Math.random()*100000}`
+                const prefix = `${Date.now()}-${Math.random() * 100000}`
                 const filename = `${prefix}-${file.originalname}`;
-                cb (null, filename);
+                cb(null, filename);
             }
         }),
         fileFilter: (req, file, cb) => {
-            if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')){
+            if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
                 cb(null, true); // handel image
-            }else {
+            } else {
                 cb(new BadRequestException('Unsupported file format'), false);
             }
         },
@@ -73,20 +73,18 @@ export class PostController {
         @Param('id', ParseIntPipe) postId: number,
         @Req() request: AuthRequest,
         @UploadedFile() file: Express.Multer.File
-    ){
+    ) {
         const payload = request.user;
-        try{
+        try {
             if (payload.role !== 'CLUB') throw new ForbiddenException('Only club can update Post');
-    
-            return ( await this.postService.updatePost(body, postId, payload.id, file ) );
-        }catch (error)
-        {
-            if (file.path)
-            {
-                try {                    
+
+            return (await this.postService.updatePost(body, postId, payload.id, file));
+        } catch (error) {
+            if (file.path) {
+                try {
                     const imagePath = join(process.cwd(), `./${file.path}`)
-                    unlinkSync(imagePath); 
-                }catch {
+                    unlinkSync(imagePath);
+                } catch {
                     throw new BadRequestException('<Custom>: The file is already removed from server')
                 }
 
@@ -97,25 +95,26 @@ export class PostController {
 
     @Delete('api/club/post/:id')
     @UseGuards(JwtAuthGuard)
-    public deletePost(@Param('id', ParseIntPipe) postId: number, @Req() request: AuthRequest){
+    public deletePost(@Param('id', ParseIntPipe) postId: number, @Req() request: AuthRequest) {
         const payload = request.user;
         if (payload.role !== 'CLUB') throw new ForbiddenException('Only club can create Post');
-        
+
         return (this.postService.deletePost(postId, payload.id))
     }
 
-    @Get('api/club/:id')
+    @Get('api/post')
     @UseGuards(JwtAuthGuard)
-    public GetUniquePosts(@Param('id', ParseIntPipe) clubId: number, @Req() request: AuthRequest){
+    public GetUniquePosts(@Query('clubId', new ParseIntPipe({ optional: true })) clubId: number | undefined,
+        @Req() request: AuthRequest) {
         const payload = request.user;
         if (payload.role !== 'CLUB') throw new ForbiddenException('Only club can create Post');
-        
-        return (this.postService.GetUniquePosts(clubId, payload.id));
+
+        return (this.postService.GetUniquePosts(clubId, payload.id))
     }
 
-    @Get('api/post/:id')
+    @Get('api/post/profile/:id')
     @UseGuards(JwtAuthGuard)
-    public getPost(@Param('id', ParseIntPipe) postId: number, @Req() request: AuthRequest){
+    public getPost(@Param('id', ParseIntPipe) postId: number, @Req() request: AuthRequest) {
         const payload = request.user;
         return (this.postService.getPost(postId, payload.id));
     }
@@ -123,9 +122,9 @@ export class PostController {
     @Get('api/post')
     @UseGuards(JwtAuthGuard)
     public getAllPosts(
-        @Query('cursor', new ParseIntPipe({ optional: true })) cursor: number  | undefined,
+        @Query('cursor', new ParseIntPipe({ optional: true })) cursor: number | undefined,
         @Req() request: AuthRequest
-    ){
+    ) {
         const payload = request.user;
         console.log(payload);
         return (this.postService.getAllPosts(cursor, payload.id));
