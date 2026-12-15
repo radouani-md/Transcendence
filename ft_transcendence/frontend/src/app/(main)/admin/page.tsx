@@ -23,7 +23,7 @@ import { useRouter } from "next/navigation";
 
 export default function AdminPage() {
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzk3MjY0Mzc2LCJleHAiOjE3OTczNTA3NzZ9.V8pJELpbbYWgDKFK1DNZa6RKrzNjJRPAIQgzI6lkC0o";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTYsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczMjg0MjgsImV4cCI6MTc5NzQxNDgyOH0.Vgeu4F_JnMtoTyyDAuR46ejlDX9bfbQntomFwMWb_Jo";
     const [search, setSearch] = useState("");
     const [editUsername, setEditUsername] = useState("");
     const [showAddUser, setShowAddUser] = useState(false);
