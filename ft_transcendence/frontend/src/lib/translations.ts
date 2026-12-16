@@ -137,7 +137,8 @@ export const translations = {
     deleteUserFailedToast: "Couldn’t delete the user.",
     logout: "Log out",
     confirmLogoutTitle: "Log out?",
-    confirmLogoutDescription: "Are you sure you want to log out of your account?",
+    confirmLogoutDescription:
+      "Are you sure you want to log out of your account?",
 
     // =================================
     // AUTHENTICATION
@@ -154,8 +155,7 @@ export const translations = {
       hidePassword: "Hide password",
 
       loginButton: "Log In to FanZone",
-      loginSuccessMessage:
-        "Login form submitted! Backend is not connected yet.",
+      loginSuccessMessage: "Login successful! Redirecting...",
 
       orContinueWith: "OR CONTINUE WITH",
 
@@ -172,8 +172,6 @@ export const translations = {
       confirmYourPassword: "Confirm your password",
       hideConfirmPassword: "Hide confirm password",
       showConfirmPassword: "Show confirm password",
-      hidePassword: "Hide password",
-      showPassword: "Show password",
       chooseRole: "Choose your role",
       fanRole: "Fan",
       clubRole: "Club",
@@ -188,9 +186,9 @@ export const translations = {
         "Please agree to the Terms of Service and Privacy Policy.",
       passwordsDoNotMatch: "Passwords do not match!",
       signupFanSuccess:
-        "Signup form submitted for the fan role! Backend is not connected yet.",
+        "Your Fan account has been created successfully! Redirecting you to login...",
       signupClubSuccess:
-        "Signup form submitted for the club role! Backend is not connected yet.",
+        "Your Club account has been created successfully! Redirecting you to login...",
       username: "Username",
 
       twoFactorTitle: "Two-Factor Authentication",
@@ -461,8 +459,7 @@ export const translations = {
       hidePassword: "إخفاء كلمة المرور",
 
       loginButton: "تسجيل الدخول إلى FanZone",
-      loginSuccessMessage:
-        "تم إرسال نموذج تسجيل الدخول! لم يتم ربط الواجهة بالخادم بعد.",
+      loginSuccessMessage: "تم تسجيل الدخول بنجاح! جارٍ تحويلك...",
 
       orContinueWith: "أو تابع باستخدام",
 
@@ -479,8 +476,6 @@ export const translations = {
       confirmYourPassword: "أعد إدخال كلمة المرور",
       hideConfirmPassword: "إخفاء كلمة المرور المؤكدة",
       showConfirmPassword: "إظهار كلمة المرور المؤكدة",
-      hidePassword: "إخفاء كلمة المرور",
-      showPassword: "إظهار كلمة المرور",
       chooseRole: "اختر نوع حسابك",
       fanRole: "مشجع",
       clubRole: "نادي",
@@ -494,9 +489,9 @@ export const translations = {
       signupAgreeError: "يرجى الموافقة على شروط الخدمة وسياسة الخصوصية.",
       passwordsDoNotMatch: "كلمتا المرور غير متطابقتين!",
       signupFanSuccess:
-        "تم إرسال نموذج التسجيل لحساب المشجع! لم يتم ربط الواجهة بالخادم بعد.",
+        "تم إنشاء حساب المشجع بنجاح! سيتم توجيهك إلى صفحة تسجيل الدخول...",
       signupClubSuccess:
-        "تم إرسال نموذج التسجيل لحساب النادي! لم يتم ربط الواجهة بالخادم بعد.",
+        "تم إنشاء حساب النادي بنجاح! سيتم توجيهك إلى صفحة تسجيل الدخول...",
       username: "اسم المستخدم",
 
       twoFactorTitle: "المصادقة الثنائية",
@@ -655,7 +650,8 @@ export const translations = {
     sharePost: "Publier",
 
     sellProduct: "Vendre un produit",
-    sellProductDescription: "Proposez vos articles de football à la communauté.",
+    sellProductDescription:
+      "Proposez vos articles de football à la communauté.",
     uploadProduct: "Ajouter une image",
     productName: "Nom du produit",
     productNamePlaceholder: "Saisissez le nom du produit...",
@@ -674,28 +670,34 @@ export const translations = {
     currencyMAD: "MAD",
     sendMessage: "Contacter",
 
-    loadProductsFailedToast: "Impossible de charger les produits. Veuillez réessayer.",
+    loadProductsFailedToast:
+      "Impossible de charger les produits. Veuillez réessayer.",
     productFieldsRequiredToast: "Ajoutez un nom, un prix et une image.",
     productPriceTooLongToast:
       "Le prix ne doit pas dépasser 7 caractères, séparateur décimal compris.",
     productImageRequiredToast: "Choisissez une image pour votre produit.",
     productImageTooLargeToast: "Choisissez une image de 50 Mo maximum.",
     productListedToast: "Votre produit est maintenant en vente.",
-    listProductFailedToast: "Impossible de publier votre produit. Veuillez réessayer.",
+    listProductFailedToast:
+      "Impossible de publier votre produit. Veuillez réessayer.",
     productPurchasedToast: "Produit acheté avec succès !",
     purchaseProductFailedToast:
       "Impossible de finaliser votre achat. Veuillez réessayer.",
     editProduct: "Modifier le produit",
     closeEditProduct: "Fermer la fenêtre de modification",
-    productEditRequiredToast: "Modifiez le nom, le prix ou l’image avant d’enregistrer.",
+    productEditRequiredToast:
+      "Modifiez le nom, le prix ou l’image avant d’enregistrer.",
     productUpdatedToast: "Produit mis à jour avec succès.",
-    updateProductFailedToast: "Impossible de modifier le produit. Veuillez réessayer.",
+    updateProductFailedToast:
+      "Impossible de modifier le produit. Veuillez réessayer.",
     productDeletedToast: "Produit supprimé avec succès.",
-    deleteProductFailedToast: "Impossible de supprimer le produit. Veuillez réessayer.",
+    deleteProductFailedToast:
+      "Impossible de supprimer le produit. Veuillez réessayer.",
 
     postFieldsRequiredToast: "Veuillez remplir les champs obligatoires.",
     postPublishedToast: "Votre publication a été publiée avec succès.",
-    postFileTooLargeToast: "Ce fichier est trop volumineux. Choisissez un fichier plus petit.",
+    postFileTooLargeToast:
+      "Ce fichier est trop volumineux. Choisissez un fichier plus petit.",
     postImageRequiredToast: "Veuillez choisir une image.",
     postVideoRequiredToast: "Veuillez choisir une vidéo.",
 
@@ -749,7 +751,8 @@ export const translations = {
 
     logout: "Se déconnecter",
     confirmLogoutTitle: "Se déconnecter ?",
-    confirmLogoutDescription: "Voulez-vous vraiment vous déconnecter de votre compte ?",
+    confirmLogoutDescription:
+      "Voulez-vous vraiment vous déconnecter de votre compte ?",
   },
 };
 
