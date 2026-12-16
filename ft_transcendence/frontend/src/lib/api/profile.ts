@@ -1,5 +1,6 @@
 
-import type {Profile ,ProfilePhoto, ProfileSavePost, Post } from "@/types/profile"
+import type {Profile ,ProfilePhoto, ProfileSavePost } from "@/types/profile"
+import type {Post } from "@/types/post"
 
 export async function uploadPhoto(token: string, file: File){
   const formData = new FormData();
@@ -146,7 +147,7 @@ export async function getMyProfileSavePhoto(token: string): Promise<Post[]> {
 }
 
 
-export async function getMyPofilePost(token: string, clubId?: number):Promise<Post[]> {
+export async function getMyPofilePost(token: string, clubId?: number): Promise<{ posts: Post[] }>{
   const url = clubId !== undefined
         ? `/api/post/profile?clubId=${clubId}`
         : `/api/post/profile`

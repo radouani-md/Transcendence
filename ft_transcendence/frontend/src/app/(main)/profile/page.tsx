@@ -11,7 +11,8 @@ import ImagePhoto from "@/components/components-profile/ImagePhoto";
 import InfoUser from "@/components/components-profile/InfoUser";
 import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto, uploadPhoto, getMyPofilePost } from "@/lib/api/profile";
 // import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
-import type { Profile, ProfilePhoto, Post } from "@/types/profile";
+import type { Profile, ProfilePhoto } from "@/types/profile";
+import type { Post ,PostsResponseProfile} from "@/types/post";
 import PostCard from "@/components/PostCard";
 
 import { useSearchParams } from "next/navigation";
@@ -37,7 +38,7 @@ export default function ProfilePage() {
   const UploadPhotoRef = useRef<HTMLInputElement>(null);
 
 
-  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjAsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk3MzcyMzI5LCJleHAiOjE3OTc0NTg3Mjl9.YKAfn7d9Ng53ZevMjVfEJ73NZ3QTmg2yvcpgtT-husY";
+  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjEsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk3Mzc5MDAzLCJleHAiOjE3OTc0NjU0MDN9.iesSz4IERi7V93weO7nRqjURuUxP1kgibEf9BVbYYhc";
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
     let cancelled = false;
@@ -56,7 +57,7 @@ export default function ProfilePage() {
         let profileData: Profile;
         let photosData: ProfilePhoto[];
         let savedPostsData: Post[];
-        let posts: Post[];
+        let posts: { posts: Post[] };
 
         if (friendId !== null) {
           const userId = Number(friendId);
@@ -89,7 +90,7 @@ export default function ProfilePage() {
 
         setProfile(profileData);
         setPhoto(photosData);
-        setpostsFeed(posts);
+        setpostsFeed(posts.posts ?? []);
 
       } catch (error) {
         if (cancelled) return;

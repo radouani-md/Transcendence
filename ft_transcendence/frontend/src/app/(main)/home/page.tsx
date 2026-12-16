@@ -26,10 +26,10 @@ import PostsFeed from "@/components/PostFeed";
 
 
 export default function HomePage() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjAsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk3MzcyMzI5LCJleHAiOjE3OTc0NTg3Mjl9.YKAfn7d9Ng53ZevMjVfEJ73NZ3QTmg2yvcpgtT-husY";// club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjEsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk3Mzc5MDAzLCJleHAiOjE3OTc0NjU0MDN9.iesSz4IERi7V93weO7nRqjURuUxP1kgibEf9BVbYYhc";// club
 
     // const role = "ADMIN";
-    const role2 = "FAN"
+    const role2 = "CLUB"
     const [posts, setPosts] = useState<Post[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
     const [userId, setUserId] = useState<number | null>(null);//add youssef
