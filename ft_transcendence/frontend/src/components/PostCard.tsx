@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Profile } from "@/types/profile";
 import { getMyProfile } from "@/lib/api/profile";
+import VideoPlayer from "./VideoPlayer";
 
 
 type ClubCardProps = {
@@ -30,7 +31,7 @@ type PostCardProps = {
 };
 
 export default function PostCard({ post }: PostCardProps) {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjEsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk3Mzc5MDAzLCJleHAiOjE3OTc0NjU0MDN9.iesSz4IERi7V93weO7nRqjURuUxP1kgibEf9BVbYYhc";// club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";// club
 
     const toastId = `comments-${post.id}`;
     const [isDeleted, seIsDeleted] = useState(false);
@@ -44,7 +45,7 @@ export default function PostCard({ post }: PostCardProps) {
     const loadingRef = useRef(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const [isLiked, setLike] = useState(post.isLiked);
+    const [isLiked, setLike] = useState(post.isLiked ?? false);
     const [likesCount, setLikesCount] = useState(post._count.reactions);
     const [isCommented, setComment] = useState(false);
     const [commentsCount, setCommentsCount] = useState(post._count.comments);
@@ -54,10 +55,13 @@ export default function PostCard({ post }: PostCardProps) {
 
     const [profile, setProfile] = useState<Profile | null>(null);
 
+    console.log("Post:", post);
+    console.log("Backend isLiked:", post.isLiked);
+
     useEffect(() => {
 
         if (!token) return;
-        
+
         getMyProfile(token)
             .then(setProfile)
             .catch(console.error);
@@ -85,10 +89,14 @@ export default function PostCard({ post }: PostCardProps) {
 
         fetchComments();
     }, [token]);
-
+    // useEffect(() => {
+    //     setLike(post.isLiked);
+    //     setLikesCount(post._count.reactions);
+    // }, [post.isLiked, post._count.reactions]);
 
     async function increaseDecreaseLikes() {
-
+        console.log(`==> ${isLiked}`)
+        // console.log(`==> `)
         try {
             if (!isLiked) {
                 await likePost(token, post.id);
@@ -212,10 +220,10 @@ export default function PostCard({ post }: PostCardProps) {
                 <div className="flex justify-between">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-4">
-                            <Link href={`/profile?userId=${post.id}`}> 
-    
+                            <Link href={`/profile?userId=${post.id}`}>
+
                                 <ProfilePicture path={`/images/users/${profile?.avatarUrl}`} size="size-12" />
-                    
+
                             </Link>
                             <div>
                                 <p className="text-sm font-semibold">mohammed radouani</p>
@@ -263,12 +271,7 @@ export default function PostCard({ post }: PostCardProps) {
                 )}
 
                 {post.media.length > 0 && post.media[0].type === "VIDEO" && (
-                    <video
-                        src={`/${post.media[0].url}`}
-                        controls
-                        preload="metadata"
-                        className="w-full rounded-2xl h-64 sm:h-100 aspect-video object-cover"
-                    />
+                    <VideoPlayer path={`/${post.media[0].url}`} />
                 )}
                 <div className="border-t border-[#E5E7EB]" />
 
@@ -279,7 +282,7 @@ export default function PostCard({ post }: PostCardProps) {
                         onClick={increaseDecreaseLikes}
                         className={`flex items-center gap-2 px-2 sm:px-3 py-2 font-medium  hover:text-[#FF4D00] ${isLiked ? "text-[#FF4D00]" : "text-[#6B7280]"} rounded-lg cursor-pointer transition-colors duration-200`}
                     >
-                        <Heart fill={`${isLiked ? "#FF4D00" : "transparent"}`} className="w-5 h-5 " />
+                        <Heart className={`w-5 h-5 ${isLiked ? "text-[#FF4D00] fill-[#FF4D00]" : "transparent"}`} />
                         <span>{likesCount}</span>
                     </button>
 

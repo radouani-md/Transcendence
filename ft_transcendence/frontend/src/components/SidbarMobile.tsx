@@ -10,6 +10,7 @@ import {
     MessagesSquare,
     LayoutDashboard,
     Settings,
+    Trophy,
 } from "lucide-react";
 
 import { usePathname } from "next/navigation";
@@ -23,17 +24,16 @@ const SidbarMobile = () => {
     const role: string = "CLUB";
     const isAdmin = role === "ADMIN";
 
-    
+
     const linkClass = (active: boolean) =>
         `min-w-0 flex-1 px-0.5 sm:px-2 py-2
         text-[10px] sm:text-xs
         flex flex-col items-center gap-1 text-center
         hover:text-[#0055FF]
         transition-colors duration-200
-        ${
-            active
-                ? "text-[#0055FF]"
-                : "text-[#6B7280]"
+        ${active
+            ? "text-[#0055FF]"
+            : "text-[#6B7280]"
         }`;
 
     return (
@@ -71,6 +71,14 @@ const SidbarMobile = () => {
                             >
                                 <Monitor className="size-5" />
                                 <span>{t("matches")}</span>
+                            </Link>
+
+                            <Link
+                                href="/standings"
+                                className={linkClass(pathname === "/standings")}
+                            >
+                                <Trophy className="size-5" />
+                                <span> {t("standings")} </span>
                             </Link>
 
                             <Link
