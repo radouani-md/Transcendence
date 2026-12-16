@@ -3,7 +3,7 @@ import { PostDto, UpdatePostDto } from "./dtos/post.dto.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { MediaType } from "../generated/prisma/enums.js";
 import { join } from 'node:path';
-import { fileTypeFromBuffer, fileTypeFromFile } from "../../node_modules_backup/file-type/source/index.js";
+import { fileTypeFromFile } from "file-type";
 import { unlink } from 'node:fs/promises';
 import { unlinkSync } from "node:fs";
 @Injectable()
@@ -229,7 +229,7 @@ export class PostService {
         const nextCursor = hasMorePosts ?
             posts[limit - 1].id
             : null
-        const likedposts = posts.map((post) => {
+        const likedposts = posts.map((post: any) => {
             const { reactions, ...postData } = post;
             return ({
                 ...postData,

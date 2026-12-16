@@ -23,7 +23,7 @@ import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, A
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 
 const Settings = () => {
-  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjEsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk3Mzc5MDAzLCJleHAiOjE3OTc0NjU0MDN9.iesSz4IERi7V93weO7nRqjURuUxP1kgibEf9BVbYYhc";
+  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";
   const [profile, setProfile] = useState<Profile | null>(null);
   const [username, setUsername] = useState("");
   const [fullname, setFullname] = useState("");
