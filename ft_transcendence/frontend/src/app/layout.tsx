@@ -44,12 +44,16 @@
 // }
 
 
+
 import type { Metadata } from "next";
 import "./globals.css";
 
 import { ToastContainer } from "react-toastify";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+
+// NEW: Import the client-side Providers wrapper.
+import Providers from "@/components/Providers";
 
 export const metadata: Metadata = {
   title: "Touchline",
@@ -71,9 +75,10 @@ export default async function RootLayout({
     >
       <body className="font-sans">
         <NextIntlClientProvider>
-          {children}
+          <Providers>
+            {children}
+          </Providers>
         </NextIntlClientProvider>
-
         <ToastContainer />
       </body>
     </html>

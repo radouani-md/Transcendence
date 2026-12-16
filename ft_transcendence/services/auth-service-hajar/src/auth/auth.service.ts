@@ -1,11 +1,11 @@
-import { Injectable, ConflictException } from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
-import { PrismaService } from "../prisma/prisma.service";
-import { RegisterDto } from "./dto/register.dto";
-import * as bcrypt from "bcryptjs";
-import { LoginDto } from "./dto/login.dto";
-import { UnauthorizedException } from "@nestjs/common";
-import { RefreshTokenService } from "./services/refresh-token.service";
+import { Injectable, ConflictException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { PrismaService } from '../prisma/prisma.service';
+import { RegisterDto } from './dto/register.dto';
+import * as bcrypt from 'bcryptjs';
+import { LoginDto } from './dto/login.dto';
+import { UnauthorizedException } from '@nestjs/common';
+import { RefreshTokenService } from './services/refresh-token.service';
 
 @Injectable()
 export class AuthService {
@@ -23,7 +23,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new ConflictException("Email or username already exists");
+      throw new ConflictException('Email or username already exists');
     }
 
     const hashedPassword = await bcrypt.hash(registerDto.password, 12);
@@ -54,10 +54,10 @@ export class AuthService {
     const refreshToken = await this.refreshTokenService.create(user.id);
 
     return {
-      message: "Account created successfully",
+      message: 'Account created successfully',
       accessToken,
       refreshToken,
-      tokenType: "Bearer",
+      tokenType: 'Bearer',
       expiresIn: 86400,
       user,
     };
@@ -71,7 +71,7 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException("Invalid email or password");
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -80,7 +80,7 @@ export class AuthService {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException("Invalid email or password");
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     const accessToken = await this.jwtService.signAsync({
@@ -92,10 +92,10 @@ export class AuthService {
     const refreshToken = await this.refreshTokenService.create(user.id);
 
     return {
-      message: "Login successful",
+      message: 'Login successful',
       accessToken,
       refreshToken,
-      tokenType: "Bearer",
+      tokenType: 'Bearer',
       expiresIn: 86400,
       user: {
         id: user.id,
@@ -107,44 +107,51 @@ export class AuthService {
       },
     };
   }
-  
+
   async refresh(refreshToken: string) {
-    // 1. Verify the old refresh token
+    // 1. Verify that the refresh token is valid.
     const storedToken = await this.refreshTokenService.verify(refreshToken);
 
-    // 2. Find the user who owns this token
+    // 2. Find the user who owns this refresh token.
+    // We select the information needed by the frontend.
     const user = await this.prisma.user.findUnique({
       where: { id: storedToken.userId },
       select: {
         id: true,
+        fullName: true,
+        username: true,
         email: true,
         role: true,
+        createdAt: true,
       },
     });
 
+    // 3. Stop if the user no longer exists.
     if (!user) {
-      throw new UnauthorizedException("User no longer exists");
+      throw new UnauthorizedException('User no longer exists');
     }
 
-    // 3. Revoke the old refresh token
+    // 4. Revoke the old refresh token.
     await this.refreshTokenService.revoke(storedToken.id);
 
-    // 4. Generate a new access token
+    // 5. Generate a new access token.
     const accessToken = await this.jwtService.signAsync({
       sub: user.id,
       email: user.email,
       role: user.role,
     });
 
-    // 5. Generate a new refresh token
+    // 6. Generate a new refresh token.
     const newRefreshToken = await this.refreshTokenService.create(user.id);
 
+    // 7. Return the new tokens and the user's information.
     return {
-      message: "Token refreshed successfully",
+      message: 'Token refreshed successfully',
       accessToken,
       refreshToken: newRefreshToken,
-      tokenType: "Bearer",
+      tokenType: 'Bearer',
       expiresIn: 86400,
+      user,
     };
   }
 }

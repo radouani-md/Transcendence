@@ -23,6 +23,8 @@ export default function Signup() {
   const [agreed, setAgreed] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"error" | "success">("error");
+  // NEW: Tracks whether the registration request is being processed
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -33,27 +35,93 @@ export default function Signup() {
     router.refresh();
   }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  // UPDATED: Register the user through the backend API
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    // Prevent the browser from refreshing the page when the form is submitted
     event.preventDefault();
 
+    // Keep your existing terms validation
     if (!agreed) {
       setMessageType("error");
       setMessage(t("signupAgreeError"));
       return;
     }
 
+    // Keep your existing password confirmation validation
     if (password !== confirmPassword) {
       setMessageType("error");
       setMessage(t("passwordsDoNotMatch"));
       return;
     }
 
-    setMessageType("success");
-    setMessage(
-      role === "FAN"
-        ? t("signupFanSuccess")
-        : t("signupClubSuccess")
-    );
+    // NEW: Clear the previous message and indicate that registration is starting
+    setMessage("");
+    setIsSubmitting(true);
+
+    try {
+      // NEW: Send the user's information to the NestJS registration endpoint
+      const response = await fetch("http://localhost:3009/auth/register", {
+        method: "POST",
+
+        // NEW: Allow the browser to receive the HttpOnly refresh-token cookie
+        credentials: "include",
+
+        // Tell the backend that we are sending JSON data
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        // Send only the fields expected by RegisterDto
+        body: JSON.stringify({
+          fullName,
+          username,
+          email,
+          password,
+          role,
+        }),
+      });
+
+      // NEW: Read the backend's response
+      const data = await response.json().catch(() => null);
+
+      // NEW: Handle unsuccessful responses from the backend
+      if (!response.ok) {
+        const backendMessage = data?.message;
+
+        const errorMessage = Array.isArray(backendMessage)
+          ? backendMessage.join(", ")
+          : backendMessage;
+
+        throw new Error(
+          typeof errorMessage === "string"
+            ? errorMessage
+            : "Registration failed. Please try again.",
+        );
+      }
+
+      // UPDATED: Registration succeeded — display a success message
+setMessageType("success");
+setMessage(
+  role === "FAN" ? t("signupFanSuccess") : t("signupClubSuccess"),
+);
+
+// NEW: Redirect the user to Login after showing the success message
+setTimeout(() => {
+  router.push("/login");
+}, 1500);
+    } catch (error) {
+      // NEW: Display errors returned by the backend or connection failures
+      setMessageType("error");
+
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not connect to the server. Please try again.",
+      );
+    } finally {
+      // NEW: Stop the loading state whether registration succeeds or fails
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -275,9 +343,7 @@ export default function Signup() {
 
               <button
                 type="button"
-                onClick={() =>
-                  setShowConfirmPassword(!showConfirmPassword)
-                }
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 aria-label={
                   showConfirmPassword
                     ? t("hideConfirmPassword")
@@ -424,11 +490,13 @@ export default function Signup() {
           </div>
 
           {/* Submit */}
+          {/* UPDATED: Disable the button while the backend processes registration */}
           <button
             type="submit"
-            className="w-full rounded-lg bg-orange-500 py-3 font-bold text-white transition hover:bg-orange-600"
+            disabled={isSubmitting}
+            className="w-full rounded-lg bg-orange-500 py-3 font-bold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {t("createFanZoneAccount")}
+            {isSubmitting ? "Creating account..." : t("createFanZoneAccount")}
           </button>
         </form>
 
