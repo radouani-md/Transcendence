@@ -3,7 +3,7 @@ import { PostDto, UpdatePostDto } from "./dtos/post.dto.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { MediaType } from "../generated/prisma/enums.js";
 import { join } from 'node:path';
-import { fileTypeFromBuffer, fileTypeFromFile } from "../../node_modules_backup/file-type/source/index.js";
+import { fileTypeFromFile } from "file-type";
 import { unlink } from 'node:fs/promises';
 import { unlinkSync } from "node:fs";
 @Injectable()
@@ -19,21 +19,19 @@ export class PostService {
             'video/mp4',
             'video/webm',
         ];
-        
+
         const { content } = postDto;
-        try
-        {
+        try {
             const fileBinary = await fileTypeFromFile(file.path);
-    
+
             if (!fileBinary || !allowedMimeTypes.includes(fileBinary.mime)) {
                 throw new UnsupportedMediaTypeException('Unknown file type');
             }
         }
-        catch (error)
-        {
-            try{
+        catch (error) {
+            try {
                 await unlink(file.path);
-            }catch (deleteError){
+            } catch (deleteError) {
                 console.error('Failed to delete file:', deleteError);
             }
             throw error;
@@ -45,7 +43,7 @@ export class PostService {
 
         const newPost = await this.prisma.post.create({
             data: {
-                clubId: userId,
+                userId,
                 content,
                 media: {
                     create: {
@@ -75,8 +73,6 @@ export class PostService {
         if (!post)
             throw new NotFoundException("The post deosn't exist");
 
-        if (post?.clubId !== userId)
-            throw new ForbiddenException('you cannot delete post of someone else');
 
         if (content === undefined && !file)
             throw new BadRequestException('Try to Provide text or media (file)');
@@ -138,7 +134,7 @@ export class PostService {
 
         if (!post)
             throw new NotFoundException("The post deosn't exist");
-        if (post?.clubId !== userId)
+        if (post?.userId !== userId)
             throw new ForbiddenException('You cannot delete post of someone else');
 
         const deletePost = await this.prisma.post.delete({
@@ -233,7 +229,7 @@ export class PostService {
         const nextCursor = hasMorePosts ?
             posts[limit - 1].id
             : null
-        const likedposts = posts.map((post) => {
+        const likedposts = posts.map((post: any) => {
             const { reactions, ...postData } = post;
             return ({
                 ...postData,
@@ -241,6 +237,32 @@ export class PostService {
             })
         })
         return ({ posts: likedposts, hasMorePosts, nextCursor });
+    }
+    public async GetUniquePosts(clubId: number | undefined, userId: number) {
+
+        const posts = await this.prisma.post.findMany({
+
+            where: {
+                userId: clubId !== undefined ? clubId : userId,
+            },
+
+            orderBy: { id: 'desc' },
+            include: {
+                media: true,
+                _count: {
+                    select: {
+                        reactions: true,
+                        comments: true
+                    }
+                },
+                reactions: {
+                    where: { userId },
+                    select: { id: true }
+                }
+            }
+        })
+
+        return ({ posts });
     }
 
 

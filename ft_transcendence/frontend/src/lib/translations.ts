@@ -5,6 +5,7 @@ export const translations = {
     marketplace: "Marketplace",
     chat: "Chat",
     profile: "Profile",
+    standings: "Standings",
     notifications: "Notifications",
     globalFeed: "Global Feed",
     searchPlaceholder: "Search...",
@@ -372,6 +373,7 @@ export const translations = {
     edit: "تعديل",
     currencyMAD: "دم",
     sendMessage: "مراسلة",
+    standings: "الترتيب",
 
     loadProductsFailedToast: "تعذّر تحميل المنتجات. حاول مرة أخرى.",
     productFieldsRequiredToast: "أضف اسم المنتج وسعره وصورته.",

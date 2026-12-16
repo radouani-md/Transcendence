@@ -14,6 +14,7 @@ import {
     UserRound,
     LayoutDashboard,
     LogOut,
+    Trophy,
 } from "lucide-react";
 
 import { usePathname, useRouter } from "next/navigation";
@@ -54,7 +55,8 @@ const Sidbar = () => {
             ),
             {
                 position: "bottom-right",
-                closeButton: false
+                closeButton: false,
+                progressClassName: "!bg-[#0055FF] !bg-none"
             }
         );
     };
@@ -151,6 +153,13 @@ const Sidbar = () => {
 
                 {!isAdmin && (
                     <>
+                        <Link
+                            href="/standings"
+                            className={linkClass(pathname === "/standings")}
+                        >
+                            <Trophy className="w-5 h-5" />
+                            <span>{t("standings")}</span>
+                        </Link>
                         <Link
                             href="/profile"
                             className={linkClass(pathname === "/profile")}

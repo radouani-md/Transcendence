@@ -397,7 +397,6 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
-  Club: 'Club',
   Post: 'Post',
   PostMedia: 'PostMedia',
   Reaction: 'Reaction',
@@ -417,84 +416,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "club" | "post" | "postMedia" | "reaction" | "comment"
+    modelProps: "post" | "postMedia" | "reaction" | "comment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
-    Club: {
-      payload: Prisma.$ClubPayload<ExtArgs>
-      fields: Prisma.ClubFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.ClubFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.ClubFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload>
-        }
-        findFirst: {
-          args: Prisma.ClubFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.ClubFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload>
-        }
-        findMany: {
-          args: Prisma.ClubFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload>[]
-        }
-        create: {
-          args: Prisma.ClubCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload>
-        }
-        createMany: {
-          args: Prisma.ClubCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.ClubCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload>[]
-        }
-        delete: {
-          args: Prisma.ClubDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload>
-        }
-        update: {
-          args: Prisma.ClubUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload>
-        }
-        deleteMany: {
-          args: Prisma.ClubDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.ClubUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.ClubUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload>[]
-        }
-        upsert: {
-          args: Prisma.ClubUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClubPayload>
-        }
-        aggregate: {
-          args: Prisma.ClubAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateClub>
-        }
-        groupBy: {
-          args: Prisma.ClubGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ClubGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.ClubCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ClubCountAggregateOutputType> | number
-        }
-      }
-    }
     Post: {
       payload: Prisma.$PostPayload<ExtArgs>
       fields: Prisma.PostFieldRefs
@@ -830,26 +755,12 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-export const ClubScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  name: 'name',
-  description: 'description',
-  logoUrl: 'logoUrl',
-  coverUrl: 'coverUrl',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type ClubScalarFieldEnum = (typeof ClubScalarFieldEnum)[keyof typeof ClubScalarFieldEnum]
-
-
 export const PostScalarFieldEnum = {
   id: 'id',
   content: 'content',
+  userId: 'userId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  clubId: 'clubId'
+  updatedAt: 'updatedAt'
 } as const
 
 export type PostScalarFieldEnum = (typeof PostScalarFieldEnum)[keyof typeof PostScalarFieldEnum]
@@ -901,14 +812,6 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 
@@ -1137,7 +1040,6 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
  */
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
-  club?: Prisma.ClubOmit
   post?: Prisma.PostOmit
   postMedia?: Prisma.PostMediaOmit
   reaction?: Prisma.ReactionOmit

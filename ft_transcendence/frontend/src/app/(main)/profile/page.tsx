@@ -2,21 +2,26 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { Share2, Grid3X3, Bookmark, Heart, MessageCircle, Bell } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Share2, Grid3X3, Bookmark, Heart, MessageCircle, Bell, Newspaper, ImageUp } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import ImagePost from "@/components/components-profile/ImagePost";
 import ImageAvatar from "@/components/components-profile/ImageAvatar";
 import ImageCover from "@/components/components-profile/ImageCover";
 import ImagePhoto from "@/components/components-profile/ImagePhoto";
 import InfoUser from "@/components/components-profile/InfoUser";
-import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto } from "@/lib/api/profile";
+import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto, uploadPhoto, getMyPofilePost } from "@/lib/api/profile";
 // import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
-import type { Profile, ProfilePhoto, Post } from "@/types/profile";
+import type { Profile, ProfilePhoto } from "@/types/profile";
+import type { Post ,PostsResponseProfile} from "@/types/post";
+import PostCard from "@/components/PostCard";
 
 import { useSearchParams } from "next/navigation";
+import  FillField  from "@/components/FillField";
+import { useTranslations } from "next-intl";
 
 export default function ProfilePage() {
 
+  const [postsFeed, setpostsFeed] = useState<Post[]>([]);
   const [activeTab, setActiveTab] = useState("posts");
   const [userTab, setuserTab] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
@@ -25,15 +30,17 @@ export default function ProfilePage() {
   const [ProfileSavePosts, setSavePost] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+    const t = useTranslations();
 
   const searchParams = useSearchParams();
 
   const friendId = searchParams.get("userId");
+  const UploadPhotoRef = useRef<HTMLInputElement>(null);
 
 
+  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTYsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczMjg0MjgsImV4cCI6MTc5NzQxNDgyOH0.Vgeu4F_JnMtoTyyDAuR46ejlDX9bfbQntomFwMWb_Jo";
     let cancelled = false;
 
     async function loadData() {
@@ -50,6 +57,7 @@ export default function ProfilePage() {
         let profileData: Profile;
         let photosData: ProfilePhoto[];
         let savedPostsData: Post[];
+        let posts: { posts: Post[] };
 
         if (friendId !== null) {
           const userId = Number(friendId);
@@ -58,27 +66,31 @@ export default function ProfilePage() {
             throw new Error("Invalid user ID");
           }
 
-          [profileData, photosData] = await Promise.all([
+          [profileData, photosData, posts] = await Promise.all([
             getPublicProfile(friendId),
             getPublicProfilePhoto(friendId),
+            getMyPofilePost(token, Number(friendId)),
 
           ]);
           setuserTab(false);
         } else {
-          [profileData, photosData, savedPostsData] = await Promise.all([
+          [profileData, photosData, savedPostsData,posts] = await Promise.all([
             getMyProfile(token),
             getMyProfilePhoto(token),
             getMyProfileSavePhoto(token),
+            getMyPofilePost(token, Number(friendId)),
           ]);
 
           setuserTab(true);
           setSavePost(savedPostsData);
         }
 
+
         if (cancelled) return;
 
         setProfile(profileData);
         setPhoto(photosData);
+        setpostsFeed(posts.posts ?? []);
 
       } catch (error) {
         if (cancelled) return;
@@ -99,12 +111,30 @@ export default function ProfilePage() {
     };
   }, [friendId]);
 
+  function handelUpoadPhoto(event: React.ChangeEvent<HTMLInputElement>){
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      return;
+    }
+
+    uploadPhoto(token, file);
+
+  }
+
   // const isOwns = profile?.userId ===
 
 
   return (
-    <main className="min-h-screen bg-[#ebebeb] p-4">
-      <div className="relative rounded-2xl bg-white">
+    <main className="min-h-screen bg-[#ebebeb] p-4 flex flex-col ">
+      <div className="relative flex-1 rounded-2xl bg-white">
+        <input
+          ref={UploadPhotoRef}
+          type="file"
+          accept="image/*"
+          onChange={handelUpoadPhoto}
+        />
 
         {/* Cover image */}
         < ImageCover coverUrl={profile?.coverUrl ?? null} />
@@ -176,6 +206,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="h-12" />
+        {/* FAN */}
         {profile?.role === "FAN" ?
           <div className="border-t border-[#E5E7EB] p-6">
 
@@ -197,6 +228,15 @@ export default function ProfilePage() {
                 <Bookmark className="" />
                 Saved Posts
               </button>
+
+              <button
+                type="button"
+                onClick={() => UploadPhotoRef.current?.click()}
+                className="flex items-center gap-3 text-white rounded-2xl p-2 bg-[#0055FF] pb-3"
+              >
+                <ImageUp />
+                Upload Photo
+              </button>
             </div>
 
             <div className="border-t border-[#E5E7EB]" />
@@ -214,6 +254,7 @@ export default function ProfilePage() {
               </div>
 
               :
+              
               <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
                 {ProfileSavePosts.map((post) => (
                   <p>post.content</p>
@@ -236,10 +277,29 @@ export default function ProfilePage() {
 
           :
 
-          <div>
-            <p> This is Club </p>
-          </div>
+          <>
+            <FillField />
+            {postsFeed.length === 0 ? (
+                <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-10 text-center">
 
+                    <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
+
+                    <h2 className="text-xl font-semibold text-[#111111]">
+                        {t("noPostsTitle")}
+                    </h2>
+
+                    <p className="text-sm text-[#6B7280] mt-2">
+                        {t("noPostsDescription")}
+                    </p>
+
+                </div>
+            ) : (
+                postsFeed.map((post) => (
+                    <PostCard key={post.id} post={post} />
+                ))
+            )}
+
+          </>
         }
 
         <div className="h-12" />

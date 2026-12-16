@@ -44,7 +44,9 @@ export type PostsResponse = {
     nextCursor: number | null;
     userId: number; // add youssef
 };
-
+export type PostsResponseProfile = {
+    posts: Post[];
+};
 
 export type CommentsResponse = {
     comments: CommentP[];

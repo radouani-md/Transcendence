@@ -17,9 +17,9 @@ export type Role = {
 }
 
 export default function Marcketplace() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTcyNzIxMTEsImV4cCI6MTc5NzM1ODUxMX0.AVMK0pA0A8-5KuHxgBTwDHpo4Ncrd2iErazS28b24HI";// club
+    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTcyNzIxMTEsImV4cCI6MTc5NzM1ODUxMX0.AVMK0pA0A8-5KuHxgBTwDHpo4Ncrd2iErazS28b24HI";// club
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTYsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczMjg0MjgsImV4cCI6MTc5NzQxNDgyOH0.Vgeu4F_JnMtoTyyDAuR46ejlDX9bfbQntomFwMWb_Jo";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";
 
     const role: Role = { roles: "CLUB" };
     const [media, setMedia] = useState<File | null>(null);
@@ -142,13 +142,14 @@ export default function Marcketplace() {
         catch (error) {
             console.log("Failed to post Product");
         }
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZBTiIsImlhdCI6MTc5NzM2NTcxMiwiZXhwIjoxNzk3NDUyMTEyfQ.TWbkoKSAt51XfeB21CYMInL88UYt0SjZYSQuIBt8weQ";
 
     }
 
     const visibleProduct = products.filter((product) => {
         if (activeTab === 'all')
             return (true);
-        return (product.sellerId === 2);
+        return (product.sellerId === 1);
     })
 
 

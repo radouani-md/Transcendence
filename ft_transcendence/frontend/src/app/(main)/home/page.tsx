@@ -26,7 +26,7 @@ import PostsFeed from "@/components/PostFeed";
 
 
 export default function HomePage() {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTYsInJvbGUiOiJGQU4iLCJpYXQiOjE3OTczMjg0MjgsImV4cCI6MTc5NzQxNDgyOH0.Vgeu4F_JnMtoTyyDAuR46ejlDX9bfbQntomFwMWb_Jo";// club
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";// club
 
     // const role = "ADMIN";
     const role2 = "CLUB"
@@ -141,11 +141,28 @@ export default function HomePage() {
                 {(role2 === "CLUB") && (
                     <FillField />
                 )}
-                <PostsFeed
-                    posts={posts}
-                    observerRef={observerRef}
-                    t={t}
-                />
+                {posts.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-10 text-center">
+
+                        <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
+
+                        <h2 className="text-xl font-semibold text-[#111111]">
+                            {t("noPostsTitle")}
+                        </h2>
+
+                        <p className="text-sm text-[#6B7280] mt-2">
+                            {t("noPostsDescription")}
+                        </p>
+
+                    </div>
+                ) : (
+                    posts.map((post) => (
+                        <PostCard key={post.id} post={post} />
+                    ))
+                )}
+
+                <div ref={observerRef} />
+
 
             </section>
 

@@ -72,7 +72,7 @@ export class ProfileController {
         }
 
     }
-
+    
     @Get("/me")
     @UseGuards(ProfileAuthGuard)
     async getMyProfile(@Req() req: AuthenticateReqoust) {
