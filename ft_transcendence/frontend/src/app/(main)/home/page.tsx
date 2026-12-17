@@ -12,7 +12,7 @@ import PostCard from "@/components/PostCard";
 import { ProfilePicture } from "@/components/ProfilePicture";
 import { useEffect, useRef, useState } from "react";
 import { getPosts, postPostMedia } from "@/lib/api/social";
-import { Post, PostsResponse } from "@/types/post";
+import { Post, PostsResponse, PostsResponseM } from "@/types/post";
 import { toast } from "react-toastify";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -130,15 +130,19 @@ export default function HomePage() {
 
         if (!token) return;
 
-        getMyProfile(token)
-            .then(setProfile)
-            .catch(console.error);
-    }, []);
+        async function fetchInfo() {
+            const data = await getMyProfile(token);
+            setProfile(data);
+        }
+
+        fetchInfo();
+
+    }, [token]);
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6">
             <section className="lg:col-span-2 flex flex-col gap-6">
-                {(role2 === "CLUB") && (
+                {(profile?.role === "CLUB") && (
                     <FillField />
                 )}
                 {posts.length === 0 ? (
@@ -157,7 +161,7 @@ export default function HomePage() {
                     </div>
                 ) : (
                     posts.map((post) => (
-                        <PostCard key={post.id} post={post} />
+                        <PostCard key={post.id} post={post}/>
                     ))
                 )}
 
