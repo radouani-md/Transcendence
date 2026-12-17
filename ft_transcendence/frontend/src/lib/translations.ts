@@ -15,6 +15,8 @@ export const translations = {
     settings: "Settings",
     writeComment: "Write a comment...",
     commentsTitle: "Comments",
+    noCommentsTitle: "No comments yet",
+    noCommentsDescription: "Be the first to share your thoughts on this post!",
     deletePost: "Delete post",
     confirmDeletePost: "Are you sure you want to delete this product?",
     deletePostWarning: "This action cannot be undone.",
@@ -334,6 +336,8 @@ export const translations = {
 
     commentAddedToast: "تمت إضافة التعليق بنجاح!",
     addCommentFailedToast: "تعذّرت إضافة التعليق.",
+    noCommentsTitle: "لا توجد تعليقات بعد",
+    noCommentsDescription: "كن أول من يشارك رأيه في هذا المنشور!",
     postDeletedToast: "تم حذف المنشور بنجاح!",
     deletePostFailedToast: "تعذّر حذف المنشور.",
 
@@ -626,7 +630,8 @@ export const translations = {
     deletePostWarning: "Cette action est irréversible.",
     cancel: "Annuler",
     delete: "Supprimer",
-
+    noCommentsTitle: "Aucun commentaire pour le moment",
+    noCommentsDescription: "Soyez le premier à donner votre avis sur cette publication !",
     commentAddedToast: "Commentaire ajouté avec succès !",
     addCommentFailedToast: "Impossible d’ajouter le commentaire.",
     postDeletedToast: "Publication supprimée avec succès !",

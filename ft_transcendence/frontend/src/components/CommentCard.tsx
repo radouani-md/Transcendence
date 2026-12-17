@@ -35,6 +35,7 @@ const CommentCard = ({ comment, profile }: PostCardProps) => {
 
     return (
         <div className="flex flex-col">
+            <div>
             <div className="flex items-center justify-between gap-2">
                 <div className="flex gap-2">
                     <ProfilePicture path="" size="size-9" />
@@ -48,9 +49,11 @@ const CommentCard = ({ comment, profile }: PostCardProps) => {
                 </span>
             </div>
 
-            <p className="flex pl-10 text-sm text-[#374151] mt-1">
+            <p className=" ml-10 text-sm text-[#374151] break-words [overflow-wrap:anywhere]">
                 {comment.content}
             </p>
+
+            </div>
 
         </div>
     )

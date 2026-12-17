@@ -178,7 +178,13 @@ services:
     container_name: touchline-auth
     restart: unless-stopped
 
-    command: npm run start:dev -- --no-shell
+    command:
+      - sh
+      - -c
+      - |
+        npx prisma migrate deploy &&
+        npx prisma generate &&
+        exec npm run start:dev -- --no-shell
 
     env_file:
       - .env
@@ -219,6 +225,14 @@ services:
     build:
       context: ./services/auth-service-hajar
 
+    command:
+      - sh
+      - -c
+      - |
+        npx prisma migrate deploy &&
+        npx prisma generate &&
+        exec npm run start:dev -- --no-shell
+
     container_name: touchline-auth-hajar
     restart: unless-stopped
 
@@ -256,7 +270,13 @@ services:
     container_name: touchline-profile
     restart: unless-stopped
 
-    command: npm run start:dev -- --no-shell
+    command:
+      - sh
+      - -c
+      - |
+        npx prisma migrate deploy &&
+        npx prisma generate &&
+        exec npm run start:dev -- --no-shell
 
     env_file:
       - .env
@@ -292,7 +312,13 @@ services:
     container_name: touchline-social
     restart: unless-stopped
 
-    command: npm run start:dev -- --no-shell
+    command:
+      - sh
+      - -c
+      - |
+        npx prisma migrate deploy &&
+        npx prisma generate &&
+        exec npm run start:dev -- --no-shell
 
     env_file:
       - .env
@@ -326,7 +352,13 @@ services:
     container_name: touchline-marketplace
     restart: unless-stopped
 
-    command: npm run start:dev -- --no-shell
+    command:
+      - sh
+      - -c
+      - |
+        npx prisma migrate deploy &&
+        npx prisma generate &&
+        exec npm run start:dev -- --no-shell
 
     env_file:
       - .env
