@@ -1,4 +1,4 @@
-import { PostMedia, PostsResponse } from "@/types/post";
+import { PostMedia, PostsResponse, PostsResponseM } from "@/types/post";
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 

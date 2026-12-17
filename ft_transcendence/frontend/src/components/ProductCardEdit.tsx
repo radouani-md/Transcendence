@@ -11,13 +11,15 @@ import { CloudUpload, MessageCircle, SquarePen } from "lucide-react";
 import { MdClear } from "react-icons/md";
 import { AiFillHeart } from "react-icons/ai";
 import { useTranslations } from "next-intl";
+import { Profile } from "@/types/profile";
 
 
 type ProductCardProps = {
     product: Product;
+    profile: Profile | null;
 };
 
-const ProductCardEdit = ({ product }: ProductCardProps) => {
+const ProductCardEdit = ({ product, profile }: ProductCardProps) => {
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";
 
     const [IsDeleted, setIsDeleted] = useState(false);
@@ -130,7 +132,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                     {/* <ProfilePicture path="" size="size-8" /> */}
 
                     <span className="text-xs text-[#6B7280] truncate">
-                        {t("productSeller")} Mohammed Radouani
+                        {t("productSeller")} {profile?.fullname}
                     </span>
                 </div>
                 <div className="flex justify-between">

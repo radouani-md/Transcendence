@@ -129,7 +129,7 @@ setTimeout(() => {
       className="relative flex min-h-screen items-center justify-center bg-cover bg-center bg-no-repeat p-6 py-10"
       style={{
         backgroundImage:
-          "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/images/background-stadium.png')",
+          "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/background-stadium.png')",
       }}
     >
       {/* Language Switcher */}

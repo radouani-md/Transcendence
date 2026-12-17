@@ -8,7 +8,7 @@ export class ReactionService {
     constructor(private readonly prisma: PrismaService) { }
 
     public async likePost(userId: number, postId: number) {
-        
+
         const post = await this.prisma.post.findUnique({
             where: { id: postId }
         })
@@ -24,6 +24,9 @@ export class ReactionService {
                 }
             }
         })
+        console.log("User ID:", userId);
+        console.log("Post ID:", postId);
+        console.log("Existing Like:", isExistingLike);
 
         if (isExistingLike)
             throw new ConflictException('post has already like counted ');

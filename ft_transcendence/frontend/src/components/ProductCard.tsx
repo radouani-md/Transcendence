@@ -8,13 +8,15 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import { postBuyingProducts } from "@/lib/api/marketplace";
 import { useTranslations } from "next-intl";
+import { Profile } from "@/types/profile";
 
 
 type ProductCardProps = {
     product: Product;
+    profile: Profile | null;
 };
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = ({ product, profile }: ProductCardProps) => {
 
     const [isBought, setIsBought] = useState(product.isBought);
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";
@@ -65,7 +67,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
                     {/* <ProfilePicture path="" size="size-8" /> */}
 
                     <span className="text-xs text-[#6B7280] truncate">
-                        {t("productSeller")} Mohammed Radouani
+                        {t("productSeller")} {profile?.fullname}
                     </span>
                 </div>
                 <div className="flex justify-between">

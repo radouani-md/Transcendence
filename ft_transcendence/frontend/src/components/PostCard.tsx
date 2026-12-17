@@ -30,7 +30,7 @@ type PostCardProps = {
     post: Post;
 };
 
-export default function PostCard({ post }: PostCardProps) {
+export default function PostCard({ post}: PostCardProps) {
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";// club
 
     const toastId = `comments-${post.id}`;
@@ -45,8 +45,9 @@ export default function PostCard({ post }: PostCardProps) {
     const loadingRef = useRef(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const [isLiked, setLike] = useState(post.isLiked ?? false);
-    const [likesCount, setLikesCount] = useState(post._count.reactions);
+    const [isLiked, setLike] = useState(
+        post.isLiked ?? (post._count.reactions ?? 0) > 0
+    ); const [likesCount, setLikesCount] = useState(post._count.reactions);
     const [isCommented, setComment] = useState(false);
     const [commentsCount, setCommentsCount] = useState(post._count.comments);
     const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -55,8 +56,6 @@ export default function PostCard({ post }: PostCardProps) {
 
     const [profile, setProfile] = useState<Profile | null>(null);
 
-    console.log("Post:", post);
-    console.log("Backend isLiked:", post.isLiked);
 
     useEffect(() => {
 
@@ -95,8 +94,6 @@ export default function PostCard({ post }: PostCardProps) {
     // }, [post.isLiked, post._count.reactions]);
 
     async function increaseDecreaseLikes() {
-        console.log(`==> ${isLiked}`)
-        // console.log(`==> `)
         try {
             if (!isLiked) {
                 await likePost(token, post.id);
@@ -226,8 +223,8 @@ export default function PostCard({ post }: PostCardProps) {
 
                             </Link>
                             <div>
-                                <p className="text-sm font-semibold">mohammed radouani</p>
-                                <p className="text-xs text-[#6B7280]">@radouani-md</p>
+                                <p className="text-sm font-semibold"> {profile?.fullname} </p>
+                                <p className="text-xs text-[#6B7280]">@{profile?.username} </p>
                             </div>
                         </div>
 
@@ -323,7 +320,7 @@ export default function PostCard({ post }: PostCardProps) {
 
                             <div className="flex-1 flex flex-col overflow-y-auto p-4 gap-5">
                                 {comments.map((comment) => (
-                                    <CommentCard key={comment.id} comment={comment} />
+                                    <CommentCard key={comment.id} comment={comment} profile={profile} />
                                 ))}
 
                             </div>

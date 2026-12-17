@@ -3,8 +3,10 @@
 import ProductCard from "@/components/ProductCard";
 import ProductCardEdit from "@/components/ProductCardEdit";
 import { getProduct, postProduct } from "@/lib/api/marketplace";
+import { getMyProfile } from "@/lib/api/profile";
 import { ProductResponse } from "@/types/product";
 import { Product } from "@/types/product";
+import { Profile } from "@/types/profile";
 import { CloudUpload, Plus, RollerCoaster, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -34,7 +36,17 @@ export default function Marcketplace() {
     const [activeTab, setActiveTab] = useState<"all" | "mine">("all");
     const t = useTranslations();
     const router = useRouter()
+    const [profile, setProfile] = useState<Profile | null>(null);
 
+
+    useEffect(() => {
+
+        if (!token) return;
+
+        getMyProfile(token)
+            .then(setProfile)
+            .catch(console.error);
+    }, []);
 
     // let activeTab: string = "all";
 
@@ -142,14 +154,12 @@ export default function Marcketplace() {
         catch (error) {
             console.log("Failed to post Product");
         }
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwicm9sZSI6IkZBTiIsImlhdCI6MTc5NzM2NTcxMiwiZXhwIjoxNzk3NDUyMTEyfQ.TWbkoKSAt51XfeB21CYMInL88UYt0SjZYSQuIBt8weQ";
-
     }
 
     const visibleProduct = products.filter((product) => {
         if (activeTab === 'all')
             return (true);
-        return (product.sellerId === 1);
+        return (product.sellerId === (profile?.id ?? 0) + 1);
     })
 
 
@@ -247,7 +257,7 @@ export default function Marcketplace() {
                     </div>
                 </section>
             )}
-            {role.roles !== "ADMIN" && (
+            {profile?.role !== "ADMIN" && (
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 mb-4">
 
@@ -295,9 +305,9 @@ export default function Marcketplace() {
                 <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
                     {visibleProduct.map((product) =>
                         activeTab === 'all' ? (
-                            <ProductCard key={product.id} product={product} />
+                            <ProductCard key={product.id} product={product} profile={profile} />
                         ) : (
-                            <ProductCardEdit key={product.id} product={product} />
+                            <ProductCardEdit key={product.id} product={product} profile={profile} />
                         ))}
 
                 </section>
