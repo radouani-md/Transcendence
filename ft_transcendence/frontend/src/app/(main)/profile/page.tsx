@@ -38,7 +38,8 @@ export default function ProfilePage() {
   const UploadPhotoRef = useRef<HTMLInputElement>(null);
 
 
-  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";
+  const token = 
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
     let cancelled = false;

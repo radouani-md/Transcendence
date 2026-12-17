@@ -49,6 +49,7 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       role: user.role,
+      fullName: user.fullName
     });
 
     const refreshToken = await this.refreshTokenService.create(user.id);
@@ -87,6 +88,7 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       role: user.role,
+      fullName: user.fullName
     });
 
     const refreshToken = await this.refreshTokenService.create(user.id);
@@ -139,6 +141,7 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       role: user.role,
+      fullName: user.fullName
     });
 
     // 6. Generate a new refresh token.

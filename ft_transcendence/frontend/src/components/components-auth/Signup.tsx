@@ -60,7 +60,9 @@ export default function Signup() {
 
     try {
       // NEW: Send the user's information to the NestJS registration endpoint
-      const response = await fetch("http://localhost:3009/auth/register", {
+      // const response = await fetch("http://localhost:3009/auth/register", {
+      const response = await fetch("/auth/register", {
+
         method: "POST",
 
         // NEW: Allow the browser to receive the HttpOnly refresh-token cookie

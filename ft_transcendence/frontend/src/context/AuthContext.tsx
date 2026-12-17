@@ -14,7 +14,9 @@ import type { AuthResponse, AuthContextType } from "@/types/auth";
 import type { User } from "@/types/user";
 
 // Backend URL for our authentication service.
-const AUTH_API_URL = "http://localhost:3009/auth";
+// const AUTH_API_URL = "http://localhost:3009/auth";
+const AUTH_API_URL = "/auth";
+
 
 // Create the shared authentication context.
 const AuthContext = createContext<AuthContextType | null>(null);

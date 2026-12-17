@@ -30,8 +30,9 @@ type PostCardProps = {
     post: Post;
 };
 
-export default function PostCard({ post}: PostCardProps) {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc0MzM0OTAsImV4cCI6MTc5NzUxOTg5MH0.ZKTrAl2QGF1ryz-7TJUsBMaOJ7TRsAzieAsFfOGMuFU";// club
+export default function PostCard({ post }: PostCardProps) {
+    const token =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";// club
 
     const toastId = `comments-${post.id}`;
     const [isDeleted, seIsDeleted] = useState(false);
@@ -319,9 +320,30 @@ export default function PostCard({ post}: PostCardProps) {
                             </div>
 
                             <div className="flex-1 flex flex-col overflow-y-auto p-4 gap-5">
-                                {comments.map((comment) => (
-                                    <CommentCard key={comment.id} comment={comment} profile={profile} />
-                                ))}
+
+                                {comments.length === 0 ? (
+                                    <div className="flex flex-1 flex-col items-center justify-center text-center p-10">
+
+                                        <MessageCircle className="w-12 h-12 text-[#0055FF] mb-4" />
+
+                                        <h2 className="text-xl font-semibold text-[#111111]">
+                                            {t("noCommentsTitle")}
+                                        </h2>
+
+                                        <p className="text-sm text-[#6B7280] mt-2">
+                                            {t("noCommentsDescription")}
+                                        </p>
+
+                                    </div>
+                                ) : (
+                                    comments.map((comment) => (
+                                        <CommentCard
+                                            key={comment.id}
+                                            comment={comment}
+                                            profile={profile}
+                                        />
+                                    ))
+                                )}
 
                             </div>
                             <div ref={observerRef} />
