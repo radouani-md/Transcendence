@@ -2,32 +2,34 @@
 
 import productImage from "../../public/images/kora3.jpg"
 import Image from "next/image";
+import { ProfilePicture } from "./ProfilePicture";
 import { Product } from "@/types/product";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { postBuyingProducts } from "@/lib/api/marketplace";
 import { useTranslations } from "next-intl";
-import { useAuth } from "@/context/AuthContext";
+import { Profile } from "@/types/profile";
 
 
 type ProductCardProps = {
     product: Product;
+    profile: Profile | null;
 };
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = ({ product, profile }: ProductCardProps) => {
 
     const [isBought, setIsBought] = useState(product.isBought);
-    const { accessToken, isLoading, user } = useAuth();
-
+    const token = 
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
 
     const t = useTranslations();
 
     async function handelBuying() {
-        if (!accessToken || isLoading)
+        if (!token)
             return;
         //if () mo9aranat user m3a his product ERROR: The seller can't buy his product
         try {
-            await postBuyingProducts(accessToken, product.id);
+            await postBuyingProducts(token, product.id);
             setIsBought(true);
             toast.success(t("productPurchasedToast"));
 
@@ -66,7 +68,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
                     {/* <ProfilePicture path="" size="size-8" /> */}
 
                     <span className="text-xs text-[#6B7280] truncate">
-                        {t("productSeller")} {product.fullName}
+                        {t("productSeller")} {profile?.fullname}
                     </span>
                 </div>
                 <div className="flex justify-between">

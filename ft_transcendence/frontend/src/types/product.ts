@@ -11,9 +11,7 @@ export type ProductBuyer = {
 
 export type Product = {
     id: number;
-    sellerId: string;
-    username: string;
-    fullName: string;
+    sellerId: number;
     title: string;
     price: string;
     imageUrl: string;

@@ -1,7 +1,7 @@
 const SOCIAL_API_URL =
     process.env.NEXT_PUBLIC_SOCIAL_API_URL;
 
-export async function postComment(token: string | null,  postId: number, content:string)
+export async function postComment(token: string,  postId: number, content:string)
 {
     const url = `/api/post/${postId}/comment`;
     console.log(url)
@@ -23,7 +23,7 @@ export async function postComment(token: string | null,  postId: number, content
     return (data)
 }
 
-export async function getComments(token: string | null, postId: number, cursor?: number)
+export async function getComments(token: string, postId: number, cursor?: number)
 {
     let url = `/api/post/${postId}/comment`;
                             

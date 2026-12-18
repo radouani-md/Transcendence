@@ -1,23 +1,27 @@
 'use client'
 
+import productImage from "../../public/images/kora3.jpg"
 import Image from "next/image";
+import { ProfilePicture } from "./ProfilePicture";
 import { Product } from "@/types/product";
 import { deleteProduct, updateProduct } from "@/lib/api/marketplace";
 import { toast, ToastContainer } from "react-toastify";
 import { useRef, useState } from "react";
 import { CloudUpload, MessageCircle, SquarePen } from "lucide-react";
 import { MdClear } from "react-icons/md";
+import { AiFillHeart } from "react-icons/ai";
 import { useTranslations } from "next-intl";
-import { useAuth } from "@/context/AuthContext";
+import { Profile } from "@/types/profile";
 
 
 type ProductCardProps = {
     product: Product;
+    profile: Profile | null;
 };
 
-const ProductCardEdit = ({ product }: ProductCardProps) => {
-    const { accessToken, isLoading, user } = useAuth();
-
+const ProductCardEdit = ({ product, profile }: ProductCardProps) => {
+    const token = 
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
 
     const [IsDeleted, setIsDeleted] = useState(false);
     const [media, setMedia] = useState<File | null>(null);
@@ -32,7 +36,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
 
 
     async function UpdateProductHandler() {
-        if (!accessToken || isLoading)
+        if (!token)
             return;
         if (!media && price === "" && !titleTxt.trim()) {
             toast.error(t("productEditRequiredToast"), {
@@ -42,7 +46,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
             return;
         }
         try {
-            await updateProduct(accessToken, product.id, titleTxt, price === "" ? undefined : Number(price), media ?? undefined)
+            await updateProduct(token, product.id, titleTxt, price === "" ? undefined : Number(price), media ?? undefined)
             setTitleTxt("");
             setPrice("");
             dialogRef.current?.close();
@@ -59,9 +63,9 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
 
     async function deleteProductHandler() {
 
-        if (!accessToken || isLoading) return;
+        if (!token) return;
         try {
-            await deleteProduct(accessToken, product.id);
+            await deleteProduct(token, product.id);
             toast.success(t("productDeletedToast"), {
                 closeButton: false,
                 autoClose: 3000,
@@ -89,7 +93,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                         </button>
 
                         <button
-                            onClick={() => { deleteProductHandler(); closeToast() }}
+                            onClick={() => {deleteProductHandler(); closeToast()}}
                             className="bg-red-500 text-white px-3 py-2 rounded-lg cursor-pointer hover:bg-[#fb2c36d2]"
                         >
                             {t("delete")}
@@ -129,7 +133,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                     {/* <ProfilePicture path="" size="size-8" /> */}
 
                     <span className="text-xs text-[#6B7280] truncate">
-                        {t("productSeller")} {product.fullName}
+                        {t("productSeller")} {profile?.fullname}
                     </span>
                 </div>
                 <div className="flex justify-between">

@@ -1,7 +1,7 @@
 const SOCIAL_API_URL =
     process.env.NEXT_PUBLIC_SOCIAL_API_URL;
 
-export async function likePost(token: string | null,  postId: number)
+export async function likePost(token: string,  postId: number)
 {
     const url = `/api/post/${postId}/like`;
                             
@@ -21,7 +21,7 @@ export async function likePost(token: string | null,  postId: number)
     return (data)
 }
 
-export async function unlikePost(token: string | null,  postId: number)
+export async function unlikePost(token: string,  postId: number)
 {
     const url = `/api/post/${postId}/like`;
                             
