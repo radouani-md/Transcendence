@@ -25,11 +25,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 //add
 import {useAuth} from "@/context/AuthContext";
 
+<<<<<<< HEAD
 
 import Skeleton from "@/components/components-profile/Skeleton";
 
 const Settings = () => {
   // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjMsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk3NDQ2NDUyLCJleHAiOjE3OTc1MzI4NTJ9.ZCa8sD_HdGsHNLMW6LjB7tCcm7VKvCJW3yNT8x_GrYA";
+=======
+const Settings = () => {
+>>>>>>> origin/main
   const [profile, setProfile] = useState<Profile | null>(null);
   const [username, setUsername] = useState("");
   const [fullName, setfullName] = useState("");
