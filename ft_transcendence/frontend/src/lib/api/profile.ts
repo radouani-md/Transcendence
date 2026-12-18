@@ -170,6 +170,10 @@ export async function getMyPofilePost(token: string, clubId?: string | null): Pr
   return response.json();
 }
 
+export async function DeletePhoto(userId: number) {
+  
+}
+
 
 
 

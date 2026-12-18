@@ -287,6 +287,16 @@ export class ProfileController {
         return this.profileService.removeCoverImgae(userId);
     }
 
+    // @Delete('/me/photo')
+    // @UseGuards(ProfileAuthGuard)
+    // public async removeProfilePhoto(@Req() req: AuthenticateReqoust){
+    //     const userId = req.user?.id;
+    //     if (!Number.isInteger(userId) || !userId)
+    //         throw new UnauthorizedException();
+
+    //     return this.profileService.removePhoto(userId);
+    // }
+
     @Delete('/me/delete')
     @UseGuards(ProfileAuthGuard)
     deleteUser(@Req() req: AuthenticateReqoust){
