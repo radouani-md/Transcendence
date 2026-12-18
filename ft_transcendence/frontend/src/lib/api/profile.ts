@@ -2,7 +2,7 @@
 import type {Profile ,ProfilePhoto, ProfileSavePost } from "@/types/profile"
 import type {Post } from "@/types/post"
 
-export async function uploadPhoto(token: string, file: File){
+export async function uploadPhoto(token: string | null, file: File){
   const formData = new FormData();
 
   formData.append("file", file);
@@ -20,7 +20,7 @@ export async function uploadPhoto(token: string, file: File){
   return response.json();
 }
 
-export async function getMyProfile(token: string): Promise<Profile> {
+export async function getMyProfile(token: string | null): Promise<Profile> {
   const response = await fetch("/api/profile/me", {
     method: "GET",
     headers: {
@@ -29,6 +29,8 @@ export async function getMyProfile(token: string): Promise<Profile> {
   });
 
   if (!response.ok) {
+
+   
     throw new Error(`Failed to fetch profile: ${response.status}`);
   }
 
@@ -56,7 +58,7 @@ export async function getPublicProfile(userId: string) : Promise<Profile>{
     return {
       id: profile.id,
       userId: profile.userId,
-      fullname: user.fullname,
+      fullName: user.fullName,
       username: user.username,
       email: "",
       role: user.role,
@@ -126,7 +128,7 @@ export async function getMyProfileSavePhoto(token: string): Promise<Post[]> {
 
   const Posts = await Promise.all(
     savePosts.map(async (savedPost) => {
-      const response = await fetch(`api/post/${savedPost.postId}`, {
+      const response = await fetch(`/api/post/${savedPost.postId}`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -147,8 +149,8 @@ export async function getMyProfileSavePhoto(token: string): Promise<Post[]> {
 }
 
 
-export async function getMyPofilePost(token: string, clubId?: number): Promise<{ posts: Post[] }>{
-  const url = clubId !== undefined
+export async function getMyPofilePost(token: string, clubId?: string | null): Promise<{ posts: Post[] }>{
+  const url = clubId !== null
         ? `/api/post/profile?clubId=${clubId}`
         : `/api/post/profile`
   const response = await fetch(url ,{
@@ -158,7 +160,7 @@ export async function getMyPofilePost(token: string, clubId?: number): Promise<{
     },
   });
 
-  if ( response.ok) {
+  if (!response.ok) {
     throw new Error(
       `Failed to get profile photos: ${response.status}`
     );

@@ -4,6 +4,18 @@ import { AuthService } from "./auth.service";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
 
+//add youssef
+import {JwtAuthGuard } from "./guards/jwt-auth.guard";
+import type { JWTPayloadType } from "./decorators/current-user.decorator";
+import { Get, UseGuards, Patch, Delete, ParseUUIDPipe, Param} from "@nestjs/common";
+import {CurrentUser } from "./decorators/current-user.decorator";
+
+import { UpdatefullNameDto } from './dto/update-fullname.dto.js';
+import { UpdateUsernameDto } from './dto/update-username.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import {UpdateEmailDto} from './dto/update-email.dto.js';
+//
+
 @Controller("auth")
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -73,4 +85,58 @@ export class AuthController {
 
     return responseBody;
   }
+
+  // add youssef
+
+  @Get("current-user")
+  @UseGuards(JwtAuthGuard)
+  public getCurrentUser(@CurrentUser() payload: JWTPayloadType) {
+      
+      return this.authService.getCurentUser(payload.sub);
+  }
+
+
+  @Patch('username')
+  @UseGuards(JwtAuthGuard)
+  updateUsername(@CurrentUser() payload: JWTPayloadType, @Body() body: UpdateUsernameDto) {
+      
+      return this.authService.updateUsername(payload.sub, body.username);
+  }
+
+  @Patch('fullName')
+  @UseGuards(JwtAuthGuard)
+  updatefullName(@CurrentUser() payload: JWTPayloadType, @Body() body: UpdatefullNameDto) {
+      
+      return this.authService.updatefullName(payload.sub, body.fullName);
+  }
+
+  @Patch('email')
+  @UseGuards(JwtAuthGuard)
+  updateEmail(@CurrentUser() payload: JWTPayloadType, @Body() body: UpdateEmailDto) {
+
+      return this.authService.updateEmail(payload.sub, body.email);
+  }
+
+  @Patch('password')
+  @UseGuards(JwtAuthGuard)
+  changePassword(@CurrentUser() payload: JWTPayloadType, @Body() body: ChangePasswordDto) {
+
+      return this.authService.changePassword(
+          payload.sub,
+          body.currentPassword,
+          body.newPassword,
+          body.confirmPassword
+      );
+  }
+
+  @Delete('delete:userId')
+  @UseGuards(JwtAuthGuard)
+  deleteUser(@Param("userId", ParseUUIDPipe) userId: string){
+      return this.authService.deleteUser(userId);
+  }
+  //
 }
+
+
+
+// add youssef folder decorators

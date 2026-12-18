@@ -7,9 +7,16 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 
+// add chatgpt
+import { isUUID } from "class-validator";
+//
+
 interface AuthUser {
-  id: number;
-  role?: string;
+  id: string;
+  fullName: string;
+  username: string;
+  email: string;
+  role: string;
 }
 
 interface AuthenticatedRequest extends Request {
@@ -65,9 +72,12 @@ export class ProfileAuthGuard implements CanActivate {
       throw new ServiceUnavailableException('Invalid Auth response');
     }
 
-    if (!Number.isSafeInteger(user.id) || user.id <= 0) {
-      throw new ServiceUnavailableException('Invalid user ID');
+    // add chatgpt
+    if ( !user || typeof user.id !== "string" || !isUUID(user.id)) {
+
+      throw new ServiceUnavailableException("Invalid user ID");
     }
+    //
 
     request.user = user;
 

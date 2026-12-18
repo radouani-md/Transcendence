@@ -40,7 +40,7 @@ export class ProfileService {
 
     async updateBio(userId: string | undefined, newBio: string | undefined) {
 
-        if (!Number.isInteger(userId) || !userId)
+        if (!userId)
             throw new UnauthorizedException();
 
         const profile = await this.getProfile(userId);

@@ -37,12 +37,12 @@ export default function ProfilePage() {
 
   const friendId = searchParams.get("userId");
   const UploadPhotoRef = useRef<HTMLInputElement>(null);
-  // const { token } = useAuth();
 
 
-  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
+  const { accessToken, isLoading: isAuthLoading } = useAuth();
+
+
   useEffect(() => {
-    // const token = sessionStorage.getItem("access_token");
     let cancelled = false;
 
     async function loadData() {
@@ -50,9 +50,9 @@ export default function ProfilePage() {
       setError(null);
       setProfile(null);
       setPhoto([]);
-
       try {
-        if (!token) {
+        if (isAuthLoading) return;
+        if (!accessToken) {
           throw new Error("You are not logged in");
         }
 
@@ -62,29 +62,36 @@ export default function ProfilePage() {
         let posts: { posts: Post[] };
 
         if (friendId !== null) {
-          const userId = Number(friendId);
+          const userId = friendId;
 
-          if (!Number.isSafeInteger(userId) || userId <= 0) {
-            throw new Error("Invalid user ID");
-          }
+          // if (!Number.isSafeInteger(userId) || userId <= 0) {
+          //   throw new Error("Invalid user ID");
+          // }
 
           [profileData, photosData, posts] = await Promise.all([
             getPublicProfile(friendId),
             getPublicProfilePhoto(friendId),
-            getMyPofilePost(token, Number(friendId)),
+            getMyPofilePost(accessToken, friendId),
 
           ]);
           setuserTab(false);
         } else {
-          [profileData, photosData, savedPostsData,posts] = await Promise.all([
-            getMyProfile(token),
-            getMyProfilePhoto(token),
-            getMyProfileSavePhoto(token),
-            getMyPofilePost(token, Number(friendId)),
+          // [profileData, photosData, savedPostsData,posts] = await Promise.all([
+          //   getMyProfile(accessToken),
+          //   getMyProfilePhoto(accessToken),
+          //   getMyProfileSavePhoto(accessToken),
+          //   getMyPofilePost(accessToken, friendId),
+          // ]);
+
+          [profileData, photosData,] = await Promise.all([
+            getMyProfile(accessToken),
+            getMyProfilePhoto(accessToken),
+            // getMyProfileSavePhoto(accessToken),
+            // getMyPofilePost(accessToken, friendId),
           ]);
 
           setuserTab(true);
-          setSavePost(savedPostsData);
+          // setSavePost(savedPostsData);
         }
 
 
@@ -92,7 +99,7 @@ export default function ProfilePage() {
 
         setProfile(profileData);
         setPhoto(photosData);
-        setpostsFeed(posts.posts ?? []);
+        // setpostsFeed(posts.posts ?? []);
 
       } catch (error) {
         if (cancelled) return;
@@ -111,7 +118,7 @@ export default function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [friendId]);
+  }, [friendId, accessToken, isAuthLoading]);
 
   function handelUpoadPhoto(event: React.ChangeEvent<HTMLInputElement>){
     const file = event.target.files?.[0];
@@ -121,7 +128,7 @@ export default function ProfilePage() {
       return;
     }
 
-    uploadPhoto(token, file);
+    uploadPhoto(accessToken, file);
 
   }
 
@@ -162,7 +169,7 @@ export default function ProfilePage() {
               <p className="text-red-500">{error}</p>
             ) : (
               <>
-                <h1 className="text-2xl font-bold">{profile?.fullname ?? "Unknown user"}</h1>
+                <h1 className="text-2xl font-bold">{profile?.fullName ?? "Unknown user"}</h1>
                 <p className="text-xl font-medium text-[#6B7280]">@{profile?.username ?? ""}</p>
                 <p className="mt-2">{profile?.bio ?? "No bio yet."}</p>
               </>
