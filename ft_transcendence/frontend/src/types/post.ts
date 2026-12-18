@@ -22,7 +22,7 @@ export type ClubPost = {
 }
 
 export type Post = {
-    id: number;
+    id: string;
     content: string;
     isLiked: boolean;
     media: PostMedia[];

@@ -7,6 +7,10 @@ import {
 
 import { JwtService } from '@nestjs/jwt';
 
+// add chatgpt
+import { isUUID } from "class-validator";
+//
+
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(private readonly jwtService: JwtService) {}
@@ -24,6 +28,14 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwtService.verifyAsync(token);
+
+      // add chatgpt
+      if (typeof payload.sub !== "string" ||
+        !isUUID(payload.sub))
+      {
+        throw new UnauthorizedException("Invalid user ID");
+      }
+      //
 
       request.user = payload;
 

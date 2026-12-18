@@ -40,7 +40,7 @@ const CommentCard = ({ comment, profile }: PostCardProps) => {
                 <div className="flex gap-2">
                     <ProfilePicture path="" size="size-9" />
                     <div>
-                        <p className="text-sm font-semibold"> {profile?.fullname} </p>
+                        <p className="text-sm font-semibold"> {profile?.fullName} </p>
                         <p className="text-xs text-[#6B7280]">@{profile?.username}</p>
                     </div>
                 </div>

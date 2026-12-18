@@ -133,7 +133,7 @@ const ProductCardEdit = ({ product, profile }: ProductCardProps) => {
                     {/* <ProfilePicture path="" size="size-8" /> */}
 
                     <span className="text-xs text-[#6B7280] truncate">
-                        {t("productSeller")} {profile?.fullname}
+                        {t("productSeller")} {profile?.fullName}
                     </span>
                 </div>
                 <div className="flex justify-between">

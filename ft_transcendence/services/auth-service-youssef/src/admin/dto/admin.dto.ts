@@ -18,7 +18,7 @@ export class CreateUserDto {
     @IsString()
     @IsNotEmpty()
     @MaxLength(30)
-    fullname: string;
+    fullName: string;
 
     @IsEmail()
     email: string;

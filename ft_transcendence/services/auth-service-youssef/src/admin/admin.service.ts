@@ -13,7 +13,7 @@ export class AdminService {
         const users = await this.prisma.user.findMany({
             select: {
                 id: true,
-                fullname: true,
+                fullName: true,
                 username: true,
                 email: true,
                 role: true,
@@ -28,7 +28,7 @@ export class AdminService {
     }
 
     public async addUser(dto: CreateUserDto) {
-        const { username, email, password, role, fullname } = dto;
+        const { username, email, password, role, fullName } = dto;
 
         const existingUser = await this.prisma.user.findUnique({
             where: { email },
@@ -43,7 +43,7 @@ export class AdminService {
         const user = await this.prisma.user.create({
             data: {
                 username,
-                fullname,
+                fullName,
                 email,
                 password: hashedPassword,
                 role,
@@ -51,7 +51,7 @@ export class AdminService {
             select: {
                 id: true,
                 username: true,
-                fullname: true,
+                fullName: true,
                 email: true,
                 role: true,
                 createdAt: true,
@@ -75,7 +75,7 @@ export class AdminService {
             data: { username: body.username},
             select: {
                 id: true,
-                fullname: true,
+                fullName: true,
                 username: true,
                 email: true,
                 role: true

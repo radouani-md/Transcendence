@@ -16,18 +16,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Profile } from "@/types/profile";
 import { getMyProfile } from "@/lib/api/profile";
-import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changeFullname, changePassword, DeleteAccont, RemoveCover, RemoveAvatar } from "@/lib/api/setting";
+import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changefullName, changePassword, DeleteAccont, RemoveCover, RemoveAvatar } from "@/lib/api/setting";
 import ChangeAvatar from "@/components/components-profile/changeAvatar";
 import ChangeCover from "@/components/components-profile/changeCover";
 import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 
+//add
+import {useAuth} from "@/context/AuthContext";
+
 const Settings = () => {
-  const token = 
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
   const [profile, setProfile] = useState<Profile | null>(null);
   const [username, setUsername] = useState("");
-  const [fullname, setFullname] = useState("");
+  const [fullName, setfullName] = useState("");
   const [email, setEmail] = useState("");
   const [bio, setBio] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -43,49 +44,51 @@ const Settings = () => {
 
   const [coverRemover, setCoverRemover] = useState<boolean>(false);
   const [avatarRemove, setAvatarRemove] = useState<boolean>(false);
+  const { accessToken, isLoading: isAuthLoading } = useAuth();
 
 
 
   useEffect(() => {
 
-    if (!token) return;
+    if (isAuthLoading) return;
+    if (!accessToken) return;
 
-    getMyProfile(token)
+    getMyProfile(accessToken)
       .then((data) => {
         setProfile(data);
         setUsername(data.username ?? "");
-        setFullname(data.fullname ?? "");
+        setfullName(data.fullName ?? "");
         setEmail(data.email ?? "");
         setBio(data.bio ?? "");
       })
       .catch(console.error);
 
-  }, []);
+  }, [accessToken, isAuthLoading]);
 
   async function handleSaveChanges() {
 
     setIsSaving(true);
     try {
       if (avatarRemove)
-        await RemoveAvatar(token);
+        await RemoveAvatar(accessToken);
       else if (avatarFile)
-        await uploadAvatar(token, avatarFile);
+        await uploadAvatar(accessToken, avatarFile);
       if (coverRemover)
-        await RemoveCover(token);
+        await RemoveCover(accessToken);
       else if (coverFile)
-        await uploadCover(token, coverFile);
-      if (fullname && fullname !== profile?.fullname)
-        await changeFullname(token, fullname)
+        await uploadCover(accessToken, coverFile);
+      if (fullName && fullName !== profile?.fullName)
+        await changefullName(accessToken, fullName)
       if (username && username !== profile?.username)
-        await changeUsername(token, username);
+        await changeUsername(accessToken, username);
       if (bio && bio !== profile?.bio)
-        await changeBio(token, bio);
+        await changeBio(accessToken, bio);
       if (email && email !== profile?.email)
-        await changeEmail(token, email)
+        await changeEmail(accessToken, email)
       if (newPassword && currentPassword && newPassword === confirmPassword)
-        await changePassword(token, currentPassword, newPassword, confirmPassword);
+        await changePassword(accessToken, currentPassword, newPassword, confirmPassword);
 
-      const updatedProfile = await getMyProfile(token)
+      const updatedProfile = await getMyProfile(accessToken)
       setProfile(updatedProfile);
       setAvatarFile(null);
       setCoverFile(null);
@@ -109,7 +112,7 @@ const Settings = () => {
     if (!confirmed) return;
 
     try {
-      await DeleteAccont(token);
+      await DeleteAccont(accessToken);
 
       window.location.replace("/login");
     } catch (error) {
@@ -150,14 +153,14 @@ const Settings = () => {
           {/* Full Name */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             <div className="space-y-2 ">
-              <Label htmlFor="fullname" className="font-bold">Full Name</Label>
+              <Label htmlFor="fullName" className="font-bold">Full Name</Label>
 
               <Input
-                id="fullname"
+                id="fullName"
                 type="text"
-                placeholder="Enter fullname"
-                value={fullname}
-                onChange={(event) => setFullname(event.target.value)}
+                placeholder="Enter fullName"
+                value={fullName}
+                onChange={(event) => setfullName(event.target.value)}
                 className="py-6 bg-[#F3F5F9] border-[#DAE0E8]"
               />
             </div>
