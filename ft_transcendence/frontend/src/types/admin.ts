@@ -2,7 +2,7 @@
 
 export type CreateUser = {
     username: string;
-    fullname: string;
+    fullName: string;
     email: string;
     password: string;
     role: "FAN" | "CLUB";

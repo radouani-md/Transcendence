@@ -3,7 +3,7 @@ import type {Profile ,ProfilePhoto, ProfileSavePost, Post } from "@/types/profil
 
 
 
-export async function uploadAvatar(token: string, file: File) {
+export async function uploadAvatar(token: string | null, file: File) {
   const formData = new FormData();
 
   formData.append("file", file);
@@ -23,17 +23,24 @@ export async function uploadAvatar(token: string, file: File) {
   return response.json();
 }
 
-export async function RemoveAvatar(token: string){
-  const response = await fetch("api/profile/me/avatar",{
+export async function RemoveAvatar(token: string | null){
+  const response = await fetch("/api/profile/me/avatar",{
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to remove avatar: ${response.status}`
+    );
+  }
+  return response.json();
 }
 
 
-export async function uploadCover(token:string, file:File) {
+export async function uploadCover(token:string | null, file:File) {
   const formData = new FormData();
 
   formData.append("file", file);
@@ -55,8 +62,8 @@ export async function uploadCover(token:string, file:File) {
 }
 
 
-export async function RemoveCover(token: string){
-  const response = await fetch("api/profile/me/cover",{
+export async function RemoveCover(token: string | null){
+  const response = await fetch("/api/profile/me/cover",{
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -69,16 +76,16 @@ export async function RemoveCover(token: string){
   return response.json();
 }
 
-export async function changeFullname(token:string, fullname: string) {
+export async function changefullName(token:string | null, fullName: string) {
 
-  const response = await fetch("/auth/fullname",{
+  const response = await fetch("/auth/fullName",{
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      fullname: fullname,
+      fullName: fullName,
     }),
   })
 
@@ -90,7 +97,7 @@ export async function changeFullname(token:string, fullname: string) {
   
 }
 
-export async function changeUsername(token:string, username: string) {
+export async function changeUsername(token:string | null, username: string) {
 
   const response = await fetch("/auth/username",{
     method: "PATCH",
@@ -111,7 +118,7 @@ export async function changeUsername(token:string, username: string) {
   
 }
 
-export async function changeEmail(token:string, email: string) {
+export async function changeEmail(token:string | null, email: string) {
 
   const response = await fetch("/auth/email",{
     method: "PATCH",
@@ -133,7 +140,7 @@ export async function changeEmail(token:string, email: string) {
 }
 
 
-export async function changeBio(token:string, bio: string) {
+export async function changeBio(token:string | null, bio: string) {
 
   const response = await fetch("/api/profile/me/bio",{
     method: "PATCH",
@@ -154,7 +161,7 @@ export async function changeBio(token:string, bio: string) {
   
 }
 
-export async function changePassword(token:string, currentPassword:string, newPassword:string, confirmPassword:string) {
+export async function changePassword(token:string | null, currentPassword:string, newPassword:string, confirmPassword:string) {
 
   const response = await fetch("/auth/password",{
     method: "PATCH",
@@ -178,7 +185,7 @@ export async function changePassword(token:string, currentPassword:string, newPa
 }
 
 
-export async function DeleteAccont(token:string){
+export async function DeleteAccont(token:string | null){
   const response = await fetch("/api/profile/me/delete",{
     method: "DELETE",
     headers: {

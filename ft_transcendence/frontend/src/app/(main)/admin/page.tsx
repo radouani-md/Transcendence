@@ -43,7 +43,7 @@ export default function AdminPage() {
     };
     const [newUser, setNewUser] = useState<CreateUser>({
         username: "",
-        fullname: "",
+        fullName: "",
         email: "",
         password: "",
         role: "FAN"
@@ -116,7 +116,7 @@ export default function AdminPage() {
             setShowAddUser(false);
             setNewUser({
                 username: "",
-                fullname: "",
+                fullName: "",
                 email: "",
                 password: "",
                 role: "FAN"
@@ -362,21 +362,21 @@ export default function AdminPage() {
                             </div>
                             <div className="mt-6">
                                 <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
-                                    {t("fullname")}
+                                    {t("fullName")}
                                 </label>
 
                                 <input
                                     type="text"
                                     required
-                                    value={newUser.fullname}
+                                    value={newUser.fullName}
                                     onChange={(e) =>
                                         setNewUser({
                                             ...newUser,
-                                            fullname: e.target.value,
+                                            fullName: e.target.value,
                                         })
                                     }
-                                    id="user-fullname"
-                                    placeholder={t("fullnamePlaceholder")}
+                                    id="user-fullName"
+                                    placeholder={t("fullNamePlaceholder")}
                                     className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
                                 />
                             </div>

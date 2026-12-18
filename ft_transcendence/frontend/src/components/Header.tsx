@@ -110,7 +110,7 @@ const Header = () => {
 
                         <div className="hidden xl:flex flex-col min-w-0 max-w-40">
                             <p className="text-sm font-semibold truncate">
-                                {profile?.fullname}
+                                {profile?.fullName}
                             </p>
                             <p className="text-xs text-[#6B7280] truncate">
                                 @{profile?.username}

@@ -46,7 +46,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
     return (
 
-        <article className="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden">
+        <article className="bg-white rounded-xl border  border-[#E5E7EB] overflow-hidden">
             <Image
                 src={`/${product.imageUrl}`}   //1200 × 400
                 width={0}

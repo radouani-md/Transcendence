@@ -14,7 +14,7 @@ export default function Signup() {
   const router = useRouter();
   const isArabic = language === "ar";
 
-  const [fullName, setFullName] = useState("");
+  const [fullName, setfullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -199,8 +199,8 @@ setTimeout(() => {
               id="fullName"
               type="text"
               value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              placeholder={t("enterFullName")}
+              onChange={(event) => setfullName(event.target.value)}
+              placeholder={t("enterfullName")}
               autoComplete="name"
               required
               className="auth-input"

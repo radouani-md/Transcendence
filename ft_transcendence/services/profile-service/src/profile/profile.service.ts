@@ -40,7 +40,7 @@ export class ProfileService {
 
     async updateBio(userId: string | undefined, newBio: string | undefined) {
 
-        if (!Number.isInteger(userId) || !userId)
+        if (!userId)
             throw new UnauthorizedException();
 
         const profile = await this.getProfile(userId);
@@ -221,7 +221,19 @@ export class ProfileService {
         }
     }
 
+<<<<<<< HEAD
     async deleteUser(userId: string) {
+=======
+    // async removePhoto(userId:number){
+    //     const profile = await this.getProfile(userId);
+
+    //     if (!profile) {
+    //         throw new NotFoundException("Profile not found");
+    //     }
+    // }
+
+    async deleteUser(userId: number) {
+>>>>>>> b6decdf0 (feat: I made some changes to the profile and settings pages on the frontend)
         const profile = await this.getProfile(userId);
 
         if (!profile) {
