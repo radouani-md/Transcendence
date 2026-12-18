@@ -10,7 +10,7 @@ datasource db {
 
 model Profile {
   id        Int     @id @default(autoincrement())
-  userId    Int     @unique
+  userId    String  @unique @db.Uuid
   bio       String?
   avatarUrl String? @default("default-avatar.jpeg")
   coverUrl  String? @default("default-cover.jpeg")

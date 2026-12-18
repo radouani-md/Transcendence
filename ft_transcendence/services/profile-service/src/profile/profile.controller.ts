@@ -27,8 +27,8 @@ import type { Express, Response } from 'express';
 
 interface AuthenticateReqoust {
     user?: {
-        id?: number;
-        userId?: number;
+        id?: string;
+        userId?: string;
         sub?: number;
         username: string;
         fullname: string;
@@ -46,7 +46,7 @@ export class ProfileController {
 
     @Post("/me/internal")
     async createProfileInternal(
-        @Body("userId") userId: number,
+        @Body("userId") userId: string,
         @Headers("x-internal-key") key: string,
         ) {
         if (
@@ -60,7 +60,7 @@ export class ProfileController {
     }
 
     @Get("users/:usreId")
-    async getUserProfile(@Param("usreId", ParseIntPipe) userId: number) {
+    async getUserProfile(@Param("usreId", ParseIntPipe) userId: string) {
 
         // const user = await this.getuserdata(userId);
         const profile = await this.profileService.getProfile(userId);
@@ -181,7 +181,7 @@ export class ProfileController {
     }
 
     @Get("users/:userId/photos")
-    async getPublicPhotos(@Param("userId", ParseIntPipe) userId: number) {
+    async getPublicPhotos(@Param("userId", ParseIntPipe) userId: string) {
         return this.profileService.getPhotos(userId);
     }
 
