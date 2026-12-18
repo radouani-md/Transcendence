@@ -9,13 +9,14 @@ import { getMyProfile } from "@/lib/api/profile";
 import { Profile } from "@/types/profile";
 import { toast } from "react-toastify";
 import { postPostMedia } from "@/lib/api/social";
+import { useAuth } from "@/context/AuthContext";
 
 
 
 
 const FillField = () => {
-    const token = 
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";// club
+    const { accessToken, isLoading } = useAuth();
+
 
     const [text, setText] = useState('');
 
@@ -26,22 +27,22 @@ const FillField = () => {
 
     useEffect(() => {
 
-        if (!token) return;
+        if (!accessToken || isLoading) return;
 
-        getMyProfile(token)
+        getMyProfile(accessToken)
             .then(setProfile)
             .catch(console.error);
     }, []);
 
     async function postPostsHandler() {
-        if (!token) return;
+        if (!accessToken || isLoading) return;
         if (!media || !text.trim()) {
             toast.error(t("postFieldsRequiredToast"));
             return;
         }
         try {
 
-            await postPostMedia(token, media, text);
+            await postPostMedia(accessToken, media, text);
             setText('');
             toast.success(t("postPublishedToast"))
         }

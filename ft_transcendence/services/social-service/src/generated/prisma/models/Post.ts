@@ -28,18 +28,16 @@ export type AggregatePost = {
 
 export type PostAvgAggregateOutputType = {
   id: number | null
-  userId: number | null
 }
 
 export type PostSumAggregateOutputType = {
   id: number | null
-  userId: number | null
 }
 
 export type PostMinAggregateOutputType = {
   id: number | null
   content: string | null
-  userId: number | null
+  userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,7 +45,7 @@ export type PostMinAggregateOutputType = {
 export type PostMaxAggregateOutputType = {
   id: number | null
   content: string | null
-  userId: number | null
+  userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,12 +62,10 @@ export type PostCountAggregateOutputType = {
 
 export type PostAvgAggregateInputType = {
   id?: true
-  userId?: true
 }
 
 export type PostSumAggregateInputType = {
   id?: true
-  userId?: true
 }
 
 export type PostMinAggregateInputType = {
@@ -186,7 +182,7 @@ export type PostGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type PostGroupByOutputType = {
   id: number
   content: string
-  userId: number
+  userId: string
   createdAt: Date
   updatedAt: Date
   _count: PostCountAggregateOutputType | null
@@ -217,7 +213,7 @@ export type PostWhereInput = {
   NOT?: Prisma.PostWhereInput | Prisma.PostWhereInput[]
   id?: Prisma.IntFilter<"Post"> | number
   content?: Prisma.StringFilter<"Post"> | string
-  userId?: Prisma.IntFilter<"Post"> | number
+  userId?: Prisma.UuidFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Post"> | Date | string
   media?: Prisma.PostMediaListRelationFilter
@@ -242,7 +238,7 @@ export type PostWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.PostWhereInput[]
   NOT?: Prisma.PostWhereInput | Prisma.PostWhereInput[]
   content?: Prisma.StringFilter<"Post"> | string
-  userId?: Prisma.IntFilter<"Post"> | number
+  userId?: Prisma.UuidFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Post"> | Date | string
   media?: Prisma.PostMediaListRelationFilter
@@ -269,14 +265,14 @@ export type PostScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PostScalarWhereWithAggregatesInput | Prisma.PostScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Post"> | number
   content?: Prisma.StringWithAggregatesFilter<"Post"> | string
-  userId?: Prisma.IntWithAggregatesFilter<"Post"> | number
+  userId?: Prisma.UuidWithAggregatesFilter<"Post"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Post"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Post"> | Date | string
 }
 
 export type PostCreateInput = {
   content: string
-  userId: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   media?: Prisma.PostMediaCreateNestedManyWithoutPostInput
@@ -287,7 +283,7 @@ export type PostCreateInput = {
 export type PostUncheckedCreateInput = {
   id?: number
   content: string
-  userId: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   media?: Prisma.PostMediaUncheckedCreateNestedManyWithoutPostInput
@@ -297,7 +293,7 @@ export type PostUncheckedCreateInput = {
 
 export type PostUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   media?: Prisma.PostMediaUpdateManyWithoutPostNestedInput
@@ -308,7 +304,7 @@ export type PostUpdateInput = {
 export type PostUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   media?: Prisma.PostMediaUncheckedUpdateManyWithoutPostNestedInput
@@ -319,14 +315,14 @@ export type PostUncheckedUpdateInput = {
 export type PostCreateManyInput = {
   id?: number
   content: string
-  userId: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type PostUpdateManyMutationInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -334,7 +330,7 @@ export type PostUpdateManyMutationInput = {
 export type PostUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -349,7 +345,6 @@ export type PostCountOrderByAggregateInput = {
 
 export type PostAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
 }
 
 export type PostMaxOrderByAggregateInput = {
@@ -370,7 +365,6 @@ export type PostMinOrderByAggregateInput = {
 
 export type PostSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
 }
 
 export type PostScalarRelationFilter = {
@@ -382,16 +376,16 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
+export type DateTimeFieldUpdateOperationsInput = {
+  set?: Date | string
+}
+
 export type IntFieldUpdateOperationsInput = {
   set?: number
   increment?: number
   decrement?: number
   multiply?: number
   divide?: number
-}
-
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
 }
 
 export type PostCreateNestedOneWithoutMediaInput = {
@@ -438,7 +432,7 @@ export type PostUpdateOneRequiredWithoutCommentsNestedInput = {
 
 export type PostCreateWithoutMediaInput = {
   content: string
-  userId: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   reactions?: Prisma.ReactionCreateNestedManyWithoutPostInput
@@ -448,7 +442,7 @@ export type PostCreateWithoutMediaInput = {
 export type PostUncheckedCreateWithoutMediaInput = {
   id?: number
   content: string
-  userId: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutPostInput
@@ -473,7 +467,7 @@ export type PostUpdateToOneWithWhereWithoutMediaInput = {
 
 export type PostUpdateWithoutMediaInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reactions?: Prisma.ReactionUpdateManyWithoutPostNestedInput
@@ -483,7 +477,7 @@ export type PostUpdateWithoutMediaInput = {
 export type PostUncheckedUpdateWithoutMediaInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutPostNestedInput
@@ -492,7 +486,7 @@ export type PostUncheckedUpdateWithoutMediaInput = {
 
 export type PostCreateWithoutReactionsInput = {
   content: string
-  userId: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   media?: Prisma.PostMediaCreateNestedManyWithoutPostInput
@@ -502,7 +496,7 @@ export type PostCreateWithoutReactionsInput = {
 export type PostUncheckedCreateWithoutReactionsInput = {
   id?: number
   content: string
-  userId: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   media?: Prisma.PostMediaUncheckedCreateNestedManyWithoutPostInput
@@ -527,7 +521,7 @@ export type PostUpdateToOneWithWhereWithoutReactionsInput = {
 
 export type PostUpdateWithoutReactionsInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   media?: Prisma.PostMediaUpdateManyWithoutPostNestedInput
@@ -537,7 +531,7 @@ export type PostUpdateWithoutReactionsInput = {
 export type PostUncheckedUpdateWithoutReactionsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   media?: Prisma.PostMediaUncheckedUpdateManyWithoutPostNestedInput
@@ -546,7 +540,7 @@ export type PostUncheckedUpdateWithoutReactionsInput = {
 
 export type PostCreateWithoutCommentsInput = {
   content: string
-  userId: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   media?: Prisma.PostMediaCreateNestedManyWithoutPostInput
@@ -556,7 +550,7 @@ export type PostCreateWithoutCommentsInput = {
 export type PostUncheckedCreateWithoutCommentsInput = {
   id?: number
   content: string
-  userId: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   media?: Prisma.PostMediaUncheckedCreateNestedManyWithoutPostInput
@@ -581,7 +575,7 @@ export type PostUpdateToOneWithWhereWithoutCommentsInput = {
 
 export type PostUpdateWithoutCommentsInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   media?: Prisma.PostMediaUpdateManyWithoutPostNestedInput
@@ -591,7 +585,7 @@ export type PostUpdateWithoutCommentsInput = {
 export type PostUncheckedUpdateWithoutCommentsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   content?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   media?: Prisma.PostMediaUncheckedUpdateManyWithoutPostNestedInput
@@ -703,7 +697,7 @@ export type $PostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     content: string
-    userId: number
+    userId: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["post"]>
@@ -1134,7 +1128,7 @@ export interface Prisma__PostClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface PostFieldRefs {
   readonly id: Prisma.FieldRef<"Post", 'Int'>
   readonly content: Prisma.FieldRef<"Post", 'String'>
-  readonly userId: Prisma.FieldRef<"Post", 'Int'>
+  readonly userId: Prisma.FieldRef<"Post", 'String'>
   readonly createdAt: Prisma.FieldRef<"Post", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Post", 'DateTime'>
 }

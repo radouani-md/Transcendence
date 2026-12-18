@@ -102,12 +102,11 @@ export class PostController {
         return (this.postService.deletePost(postId, payload.id))
     }
 
-    @Get('api/post')
+    @Get('api/post/profile')
     @UseGuards(JwtAuthGuard)
-    public GetUniquePosts(@Query('clubId', new ParseIntPipe({ optional: true })) clubId: number | undefined,
+    public GetUniquePosts(@Query('clubId', new ParseIntPipe({ optional: true })) clubId: string | undefined,
         @Req() request: AuthRequest) {
         const payload = request.user;
-        if (payload.role !== 'CLUB') throw new ForbiddenException('Only club can create Post');
 
         return (this.postService.GetUniquePosts(clubId, payload.id))
     }

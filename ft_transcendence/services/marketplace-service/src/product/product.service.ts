@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from "@nestjs/common";
+import { BadGatewayException, BadRequestException, ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { ProductDto, UpdateProductDto } from "./dtos/product.dto.js";
 import { fileTypeFromFile } from 'file-type';
@@ -7,12 +7,40 @@ import { join } from 'node:path';
 
 import { unlinkSync } from "node:fs";
 
+type UserInfo = {
+    id: string;
+    username: string;
+    fullName: string;
+};
 
 @Injectable()
 export class ProductService {
     constructor(private readonly prisma: PrismaService) { }
 
-    public async postProduct(productDto: ProductDto, userId: number, file: Express.Multer.File) {
+    private async getUsersByIds(userIds: string[]) {
+
+        if (userIds.length === 0)
+            return [];
+
+        const url = "http://auth-service-hajar:3000/auth/users/batch";
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ userIds })
+        });
+
+        if (!response.ok)
+            throw new BadGatewayException("Failed to retrieve users");
+
+        const users = await response.json();
+
+        return users;
+    }
+
+    public async postProduct(productDto: ProductDto, userId: string, file: Express.Multer.File) {
         const allowedMimeTypes = [
             'image/png',
             'image/jpeg',
@@ -47,11 +75,11 @@ export class ProductService {
         return ({ newProduct });
     }
 
-    public async getAllProduct(cursor: number | undefined, userId: number) {
+    public async getAllProduct(cursor: number | undefined, userId: string) {
 
         const limit = 10;
 
-        const product = await this.prisma.listing.findMany({
+        const products = await this.prisma.listing.findMany({
 
             where: {
                 ...(cursor !== undefined && {
@@ -69,27 +97,47 @@ export class ProductService {
             },
         })
 
-        // if (!posts.at(0))
-        //     throw new NotFoundException('posts Not found');
 
-        const hasMoreProduct: boolean = product.length > limit;
+        const hasMoreProduct: boolean = products.length > limit;
 
         if (hasMoreProduct)
-            product.pop();
+            products.pop();
 
         const nextCursor = hasMoreProduct ?
-            product[limit - 1].id
+            products[limit - 1].id
             : null
-        const newProduct = product.map((item) => ({
-            ...item,
-            isBought: item.buyers.length > 0,
-        }));
+
+        const ids: string[] = [];
+
+        for (const product of products) {
+            ids.push(product.sellerId);
+        }
+        const uniqueIds = new Set(ids);
+
+        const userIds = [...uniqueIds];
+
+        const users: UserInfo[] = await this.getUsersByIds(userIds);
+
+        const userMap = new Map(
+            users.map((user) => [user.id, user])
+        );
+
+        const newProduct = products.map((item) => {
+            const user = userMap.get(item.sellerId);
+
+            return ({
+                ...item,
+                isBought: item.buyers.length > 0,
+                username: user?.username ?? "Unknown user",
+                fullName: user?.fullName ?? "Unknown user"
+            })
+        });
         return ({ newProduct, hasMoreProduct, nextCursor });
     }
 
 
 
-    public async updateProduct(updatePostDto: UpdateProductDto, productId: number, userId: number, file?: Express.Multer.File) {
+    public async updateProduct(updatePostDto: UpdateProductDto, productId: number, userId: string, file?: Express.Multer.File) {
         const { title, price } = updatePostDto;
         const allowedMimeTypes = [
             'image/png',
@@ -151,7 +199,7 @@ export class ProductService {
         return ({ updatedProduct });
     }
 
-    public async deleteProduct(productId: number, userId: number) {
+    public async deleteProduct(productId: number, userId: string) {
 
         const product = await this.prisma.listing.findUnique({
             where: { id: productId },
@@ -179,7 +227,7 @@ export class ProductService {
         return ({ message: "The product deleted successfully" })
     }
 
-    async buyProduct(productId: number, buyerId: number) {
+    async buyProduct(productId: number, buyerId: string) {
         const product = await this.prisma.listing.findUnique({
             where: { id: productId },
         });

@@ -20,7 +20,7 @@ export async function uploadPhoto(token: string, file: File){
   return response.json();
 }
 
-export async function getMyProfile(token: string): Promise<Profile> {
+export async function getMyProfile(token: string | null): Promise<Profile> {
   const response = await fetch("/api/profile/me", {
     method: "GET",
     headers: {

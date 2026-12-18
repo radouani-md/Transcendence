@@ -2,6 +2,7 @@
 
 import ProductCard from "@/components/ProductCard";
 import ProductCardEdit from "@/components/ProductCardEdit";
+import { useAuth } from "@/context/AuthContext";
 import { getProduct, postProduct } from "@/lib/api/marketplace";
 import { getMyProfile } from "@/lib/api/profile";
 import { ProductResponse } from "@/types/product";
@@ -19,10 +20,8 @@ export type Role = {
 }
 
 export default function Marcketplace() {
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTcyNzIxMTEsImV4cCI6MTc5NzM1ODUxMX0.AVMK0pA0A8-5KuHxgBTwDHpo4Ncrd2iErazS28b24HI";// club
+    const { accessToken, isLoading, user } = useAuth();
 
-    const token = 
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
 
     const role: Role = { roles: "CLUB" };
     const [media, setMedia] = useState<File | null>(null);
@@ -40,21 +39,12 @@ export default function Marcketplace() {
     const [profile, setProfile] = useState<Profile | null>(null);
 
 
-    useEffect(() => {
-
-        if (!token) return;
-
-        getMyProfile(token)
-            .then(setProfile)
-            .catch(console.error);
-    }, []);
-
     // let activeTab: string = "all";
 
 
     async function loadMorePosts() {
         if (
-            !token ||
+            !accessToken || isLoading ||
             !hasMorePosts ||
             nextCursor === null ||
             isLoadingMore ||
@@ -64,7 +54,7 @@ export default function Marcketplace() {
         loadingRef.current = true;
         setIsLoadingMore(true);
         try {
-            const data = await getProduct(token, nextCursor);
+            const data = await getProduct(accessToken, nextCursor);
             setProduct((prev) => [...prev, ...data.newProduct]);
             setNextCursor(data.nextCursor);
             setHasMorePosts(data.hasMoreProduct);
@@ -81,14 +71,14 @@ export default function Marcketplace() {
 
 
     useEffect(() => {
-        if (!token) return;
+        if (!accessToken || isLoading) return;
         let cancelled = false;
 
         async function fetchProducts() {
             loadingRef.current = true;
 
             try {
-                const data: ProductResponse = await getProduct(token);
+                const data: ProductResponse = await getProduct(accessToken);
                 if (cancelled) return;
                 setProduct(data.newProduct);
                 setNextCursor(data.nextCursor);
@@ -109,13 +99,13 @@ export default function Marcketplace() {
         return () => {
             cancelled = true;
         };
-    }, [token]);
+    }, [accessToken]);
 
     useEffect(() => {
         const element = observerRef.current;
         if (
             !element ||
-            !token ||
+            !accessToken || isLoading ||
             !hasMorePosts ||
             nextCursor === null ||
             isLoadingMore
@@ -132,11 +122,11 @@ export default function Marcketplace() {
         }
         return cleanup;
 
-    }, [nextCursor, hasMorePosts, isLoadingMore, token]);
+    }, [nextCursor, hasMorePosts, isLoadingMore, accessToken]);
 
 
     async function postProductHandler() {
-        if (!token) return;
+        if (!accessToken || isLoading) return;
         if (!media || price === "" || price.length > 7 || !titleTxt.trim()) {
             // console.log(`${media}, ${price}, ${titleTxt}`)
             if (price.length > 7)
@@ -146,7 +136,7 @@ export default function Marcketplace() {
         }
         try {
 
-            await postProduct(token, media, titleTxt, Number(price));
+            await postProduct(accessToken, media, titleTxt, Number(price));
             setTitleTxt('');
             setPrice('');
             toast.success(t("productListedToast"));
@@ -160,7 +150,7 @@ export default function Marcketplace() {
     const visibleProduct = products.filter((product) => {
         if (activeTab === 'all')
             return (true);
-        return (product.sellerId === (profile?.id ?? 0) + 1);
+        return (product.sellerId === (user?.id));
     })
 
 
@@ -258,7 +248,7 @@ export default function Marcketplace() {
                     </div>
                 </section>
             )}
-            {profile?.role !== "ADMIN" && (
+            {user?.role !== "ADMIN" && (
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 mb-4">
 
@@ -306,9 +296,9 @@ export default function Marcketplace() {
                 <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
                     {visibleProduct.map((product) =>
                         activeTab === 'all' ? (
-                            <ProductCard key={product.id} product={product} profile={profile} />
+                            <ProductCard key={product.id} product={product} />
                         ) : (
-                            <ProductCardEdit key={product.id} product={product} profile={profile} />
+                            <ProductCardEdit key={product.id} product={product} />
                         ))}
 
                 </section>

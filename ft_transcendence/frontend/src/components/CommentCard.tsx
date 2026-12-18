@@ -1,8 +1,6 @@
 import { CommentP } from "@/types/post";
 import { ProfilePicture } from "./ProfilePicture";
-import { useState } from "react";
-import { Profile, Post } from "@/types/profile";
-import { profile } from "console";
+import { useAuth } from "@/context/AuthContext";
 
 
 
@@ -12,11 +10,11 @@ import { profile } from "console";
 
 type PostCardProps = {
     comment: CommentP;
-    profile: Profile | null;
 };
 
-const CommentCard = ({ comment, profile }: PostCardProps) => {
+const CommentCard = ({ comment }: PostCardProps) => {
 
+        const { user } = useAuth();
     function timeAgo(createdAt: string) {
         const now = new Date();
         const created = new Date(createdAt);
@@ -40,8 +38,8 @@ const CommentCard = ({ comment, profile }: PostCardProps) => {
                 <div className="flex gap-2">
                     <ProfilePicture path="" size="size-9" />
                     <div>
-                        <p className="text-sm font-semibold"> {profile?.fullname} </p>
-                        <p className="text-xs text-[#6B7280]">@{profile?.username}</p>
+                        <p className="text-sm font-semibold"> {comment.fullname} </p>
+                        <p className="text-xs text-[#6B7280]">@{comment.username}</p>
                     </div>
                 </div>
                 <span className="text-xs text-[#9CA3AF] shrink-0">

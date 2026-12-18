@@ -19,6 +19,7 @@ import Link from "next/link";
 import { Profile } from "@/types/profile";
 import { getMyProfile } from "@/lib/api/profile";
 import VideoPlayer from "./VideoPlayer";
+import { useAuth } from "@/context/AuthContext";
 
 
 type ClubCardProps = {
@@ -31,8 +32,8 @@ type PostCardProps = {
 };
 
 export default function PostCard({ post }: PostCardProps) {
-    const token =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";// club
+    const { accessToken, isLoading, user } = useAuth();
+
 
     const toastId = `comments-${post.id}`;
     const [isDeleted, seIsDeleted] = useState(false);
@@ -60,20 +61,20 @@ export default function PostCard({ post }: PostCardProps) {
 
     useEffect(() => {
 
-        if (!token) return;
+        if (!accessToken || isLoading) return;
 
-        getMyProfile(token)
+        getMyProfile(accessToken)
             .then(setProfile)
             .catch(console.error);
     }, []);
 
 
     useEffect(() => {
-        if (!token) return;
+        if (!accessToken || isLoading) return;
         async function fetchComments() {
 
             try {
-                const data: CommentsResponse = await getComments(token, post.id);
+                const data: CommentsResponse = await getComments(accessToken, post.id);
                 setComments(data.comments);
 
                 // setPosts((prev) => { console.log(prev); return prev })
@@ -88,7 +89,7 @@ export default function PostCard({ post }: PostCardProps) {
         }
 
         fetchComments();
-    }, [token]);
+    }, [accessToken]);
     // useEffect(() => {
     //     setLike(post.isLiked);
     //     setLikesCount(post._count.reactions);
@@ -97,11 +98,11 @@ export default function PostCard({ post }: PostCardProps) {
     async function increaseDecreaseLikes() {
         try {
             if (!isLiked) {
-                await likePost(token, post.id);
+                await likePost(accessToken, post.id);
                 setLikesCount((prev) => prev + 1);
             }
             else {
-                await unlikePost(token, post.id);
+                await unlikePost(accessToken, post.id);
                 setLikesCount((prev) => prev - 1)
             }
             setLike((prev) => !prev);
@@ -115,15 +116,15 @@ export default function PostCard({ post }: PostCardProps) {
 
     async function postCommentHandler() {
 
-        if (!token || !text.trim()) return;
+        if (!accessToken || isLoading || !text.trim()) return;
         try {
-            await postComment(token, post.id, text);
+            await postComment(accessToken, post.id, text);
             setText('');
             toast.success(t("commentAddedToast"), {
                 containerId: toastId,
                 autoClose: 3000,
             })
-            const data = await getComments(token, post.id);
+            const data = await getComments(accessToken, post.id);
             setComments(data.comments);
             setCommentsCount((prev) => prev + 1);
 
@@ -158,18 +159,16 @@ export default function PostCard({ post }: PostCardProps) {
 
     async function deletePostHnadler() {
 
-        if (!token)
+        if (!accessToken || isLoading)
             throw new Error("Token missing");
         try {
-            await deletePost(token, post.id);
+            await deletePost(accessToken, post.id);
             setIsMenuOpen(false);
             seIsDeleted(true);
             toast.success(t("postDeletedToast"))
         }
         catch (error) {
-            toast.error(t("deletePostFailedToast"), {
-                containerId: "comments-toast"
-            })
+            toast.error(t("deletePostFailedToast"))
         }
 
     }
@@ -224,35 +223,37 @@ export default function PostCard({ post }: PostCardProps) {
 
                             </Link>
                             <div>
-                                <p className="text-sm font-semibold"> {profile?.fullname} </p>
-                                <p className="text-xs text-[#6B7280]">@{profile?.username} </p>
+                                <p className="text-sm font-semibold"> {post.fullName} </p>
+                                <p className="text-xs text-[#6B7280]">@{post.username} </p>
                             </div>
                         </div>
 
                     </div>
-                    <div className="relative" ref={menuRef}>
+                    {user?.id === post.userId && (
+                        <div className="relative" ref={menuRef}>
 
-                        <button
-                            type="button"
-                            onClick={() => setIsMenuOpen((prev) => !prev)}
-                            className="p-2 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer shrink-0"
-                            aria-label="Post options"
-                        >
-                            <Ellipsis className="size-5" />
-                        </button>
-                        {isMenuOpen && (
-                            <div className="absolute right-0 top-7 mt-2 w-44 bg-white border border-[#E5E7EB] rounded-lg shadow-lg p-1 z-70">
-                                <button
-                                    type="button"
-                                    onClick={confirmDelete}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#EF4444] hover:bg-[#FEF2F2] rounded-md cursor-pointer"
-                                >
-                                    <Trash2 className="size-4" />
-                                    <span>{t("deletePost")}</span>
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                            <button
+                                type="button"
+                                onClick={() => setIsMenuOpen((prev) => !prev)}
+                                className="p-2 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer shrink-0"
+                                aria-label="Post options"
+                            >
+                                <Ellipsis className="size-5" />
+                            </button>
+                            {isMenuOpen && (
+                                <div className="absolute right-0 top-7 mt-2 w-44 bg-white border border-[#E5E7EB] rounded-lg shadow-lg p-1 z-70">
+                                    <button
+                                        type="button"
+                                        onClick={confirmDelete}
+                                        className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#EF4444] hover:bg-[#FEF2F2] rounded-md cursor-pointer"
+                                    >
+                                        <Trash2 className="size-4" />
+                                        <span>{t("deletePost")}</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
                 <div>
                     <p className="wrap-break-word">{post.content}</p>
@@ -340,7 +341,6 @@ export default function PostCard({ post }: PostCardProps) {
                                         <CommentCard
                                             key={comment.id}
                                             comment={comment}
-                                            profile={profile}
                                         />
                                     ))
                                 )}

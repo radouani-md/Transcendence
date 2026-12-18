@@ -1,4 +1,4 @@
-  // This is your Prisma schema file,
+// This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 // Get a free hosted Postgres database in seconds: `npx create-db`
@@ -6,6 +6,7 @@
 enum MediaType {
   IMAGE
   VIDEO
+
   @@schema("social")
 }
 
@@ -14,22 +15,20 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
-
 datasource db {
   provider = "postgresql"
   schemas  = ["social"]
 }
 
-
 model Post {
   id        Int      @id @default(autoincrement())
   content   String
-  userId    Int
+  userId    String   @db.Uuid
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   // One-to-many relation between art and commt
 
-  media    PostMedia[] 
+  media     PostMedia[]
   reactions Reaction[]
   comments  Comment[]
 
@@ -42,13 +41,14 @@ model PostMedia {
   type   MediaType
   postId Int       @unique
 
-  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
   @@schema("social")
 }
 
 model Reaction {
   id        Int      @id @default(autoincrement())
-  userId    Int
+  userId    String   @db.Uuid
   postId    Int
   createdAt DateTime @default(now())
 
@@ -62,7 +62,7 @@ model Reaction {
 model Comment {
   id        Int      @id @default(autoincrement())
   content   String
-  userId    Int
+  userId    String   @db.Uuid
   postId    Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -71,5 +71,4 @@ model Comment {
 
   @@index([postId, createdAt])
   @@schema("social")
-  
 }

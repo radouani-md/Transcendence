@@ -13,7 +13,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly refreshTokenService: RefreshTokenService,
-  ) {}
+  ) { }
 
   async register(registerDto: RegisterDto) {
     const existingUser = await this.prisma.user.findFirst({
@@ -54,28 +54,28 @@ export class AuthService {
 
     const refreshToken = await this.refreshTokenService.create(user.id);
 
-            const response = await fetch(
-            `http://profile-service:3000/api/profile/me/internal`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-internal-key": process.env.INTERNAL_API_KEY!,
-                },
-                body: JSON.stringify({
-                    userId: user.id,
-                }),
-            },
-        );
+    const response = await fetch(
+      `http://profile-service:3000/api/profile/me/internal`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-internal-key": process.env.INTERNAL_API_KEY!,
+        },
+        body: JSON.stringify({
+          userId: user.id,
+        }),
+      },
+    );
 
-        
 
-        if (!response.ok) {
-            console.error("Profile status:", response.status);
-            console.error("Profile error:", await response.text());
 
-            throw new Error("Failed to create user profile");
-      } 
+    if (!response.ok) {
+      console.error("Profile status:", response.status);
+      console.error("Profile error:", await response.text());
+
+      throw new Error("Failed to create user profile");
+    }
 
     return {
       message: 'Account created successfully',
@@ -180,4 +180,24 @@ export class AuthService {
       user,
     };
   }
+
+  public async getUsersByIds(userIds: string[]) {
+
+    const users = await this.prisma.user.findMany({
+      where: {
+        id: {
+          in: userIds
+        }
+      },
+      select: {
+        id: true,
+        username: true,
+        fullName: true
+      }
+    });
+
+    return users;
+  }
+
+
 }
