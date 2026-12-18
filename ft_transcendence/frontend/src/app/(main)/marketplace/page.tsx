@@ -183,7 +183,7 @@ export default function Marcketplace() {
             />
             {role.roles !== "ADMIN" && (
 
-                <section className=" bg-white border border-[#E5E7EB] rounded-xl p-4 flex flex-col gap-4 justify-between w-full">
+                <section className=" bg-white border border-[#E5E7EB]  rounded-xl p-4 flex flex-col gap-4 justify-between w-full">
                     <div className="flex justify-between">
                         <div className="flex items-center gap-3">
                             <div className="bg-[#EFF6FF] p-4 rounded-xl shrink-0">
