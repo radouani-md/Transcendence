@@ -1,12 +1,6 @@
 'use client'
 
-import ClubCard from "@/components/PostCard";
-import Image from "next/image";
 import { AwardIcon, CalendarDays, CheckCircle2, ChevronRight, Compass, ImageIcon, MessageCircle, Newspaper, ShieldCheck, Store, Video } from 'lucide-react'
-import profile from "../../../../public/images/mradouan7.jpg"
-import raja from "../../../../public/images/raja.jpg"
-import widad from "../../../../public/images/widad.jpg"
-import far from "../../../../public/images/far.jpg"
 
 import PostCard from "@/components/PostCard";
 import { ProfilePicture } from "@/components/ProfilePicture";
@@ -19,15 +13,11 @@ import Link from "next/link";
 
 
 // add youssef
-import { getMyProfile } from "@/lib/api/profile";
-import type { Profile } from "@/types/profile";
 import FillField from "@/components/FillField";
-import PostsFeed from "@/components/PostFeed";
+import { useAuth } from "@/context/AuthContext";
 
 
 export default function HomePage() {
-    const token = 
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";// club
 
     // const role = "ADMIN";
     const role2 = "CLUB"
@@ -39,11 +29,14 @@ export default function HomePage() {
     const observerRef = useRef<HTMLDivElement | null>(null);
     const loadingRef = useRef(false);
     const t = useTranslations();
+    const { accessToken, isLoading, user } = useAuth();
+
 
 
     async function loadMorePosts() {
         if (
-            !token ||
+            !accessToken ||
+            isLoading ||
             !hasMorePosts ||
             nextCursor === null ||
             isLoadingMore ||
@@ -53,7 +46,7 @@ export default function HomePage() {
         loadingRef.current = true;
         setIsLoadingMore(true);
         try {
-            const data = await getPosts(token, nextCursor);
+            const data = await getPosts(accessToken, nextCursor);
             setPosts((prev) => [...prev, ...data.posts]);
             setNextCursor(data.nextCursor);
             setHasMorePosts(data.hasMorePosts);
@@ -70,14 +63,14 @@ export default function HomePage() {
 
 
     useEffect(() => {
-        if (!token) return;
+        if (!accessToken || isLoading) return;
         let cancelled = false;
 
         async function fetchPosts() {
             loadingRef.current = true;
 
             try {
-                const data: PostsResponse = await getPosts(token);
+                const data: PostsResponse = await getPosts(accessToken);
                 if (cancelled) return;
                 setPosts(data.posts);
                 setNextCursor(data.nextCursor);
@@ -99,13 +92,14 @@ export default function HomePage() {
         return () => {
             cancelled = true;
         };
-    }, [token]);
+    }, [accessToken]);
 
     useEffect(() => {
         const element = observerRef.current;
         if (
             !element ||
-            !token ||
+            !accessToken ||
+            isLoading ||
             !hasMorePosts ||
             nextCursor === null ||
             isLoadingMore
@@ -122,28 +116,13 @@ export default function HomePage() {
         }
         return cleanup;
 
-    }, [nextCursor, hasMorePosts, isLoadingMore, token]);
+    }, [nextCursor, hasMorePosts, isLoadingMore, accessToken]);
 
-
-    const [profile, setProfile] = useState<Profile | null>(null);
-
-    useEffect(() => {
-
-        if (!token) return;
-
-        async function fetchInfo() {
-            const data = await getMyProfile(token);
-            setProfile(data);
-        }
-
-        fetchInfo();
-
-    }, [token]);
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6">
             <section className="lg:col-span-2 flex flex-col gap-6">
-                {(profile?.role === "CLUB") && (
+                {(user?.role === "CLUB") && (
                     <FillField />
                 )}
                 {posts.length === 0 ? (

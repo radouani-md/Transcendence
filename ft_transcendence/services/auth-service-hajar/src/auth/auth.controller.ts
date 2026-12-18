@@ -1,8 +1,9 @@
-import { Controller, Post, Body, Res, Req, UnauthorizedException,} from "@nestjs/common";
+import { Controller, Post, Body, Res, Req, UnauthorizedException, } from "@nestjs/common";
 import type { Response, Request } from "express";
 import { AuthService } from "./auth.service";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
+import { UsersBatchDto } from "./dto/users-batch.dto";
 
 //add youssef
 import {JwtAuthGuard } from "./guards/jwt-auth.guard";
@@ -18,7 +19,7 @@ import {UpdateEmailDto} from './dto/update-email.dto.js';
 
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
 
   @Post("register")
   async register(
@@ -85,7 +86,13 @@ export class AuthController {
 
     return responseBody;
   }
+  // add mohammed
 
+  @Post('users/batch')
+  public getUsersByIds(@Body() body: UsersBatchDto) {
+    return this.authService.getUsersByIds(body.userIds);
+  }
+  //
   // add youssef
 
   @Get("current-user")

@@ -28,26 +28,24 @@ export type AggregateReaction = {
 
 export type ReactionAvgAggregateOutputType = {
   id: number | null
-  userId: number | null
   postId: number | null
 }
 
 export type ReactionSumAggregateOutputType = {
   id: number | null
-  userId: number | null
   postId: number | null
 }
 
 export type ReactionMinAggregateOutputType = {
   id: number | null
-  userId: number | null
+  userId: string | null
   postId: number | null
   createdAt: Date | null
 }
 
 export type ReactionMaxAggregateOutputType = {
   id: number | null
-  userId: number | null
+  userId: string | null
   postId: number | null
   createdAt: Date | null
 }
@@ -63,13 +61,11 @@ export type ReactionCountAggregateOutputType = {
 
 export type ReactionAvgAggregateInputType = {
   id?: true
-  userId?: true
   postId?: true
 }
 
 export type ReactionSumAggregateInputType = {
   id?: true
-  userId?: true
   postId?: true
 }
 
@@ -183,7 +179,7 @@ export type ReactionGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type ReactionGroupByOutputType = {
   id: number
-  userId: number
+  userId: string
   postId: number
   createdAt: Date
   _count: ReactionCountAggregateOutputType | null
@@ -213,7 +209,7 @@ export type ReactionWhereInput = {
   OR?: Prisma.ReactionWhereInput[]
   NOT?: Prisma.ReactionWhereInput | Prisma.ReactionWhereInput[]
   id?: Prisma.IntFilter<"Reaction"> | number
-  userId?: Prisma.IntFilter<"Reaction"> | number
+  userId?: Prisma.UuidFilter<"Reaction"> | string
   postId?: Prisma.IntFilter<"Reaction"> | number
   createdAt?: Prisma.DateTimeFilter<"Reaction"> | Date | string
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
@@ -233,7 +229,7 @@ export type ReactionWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ReactionWhereInput | Prisma.ReactionWhereInput[]
   OR?: Prisma.ReactionWhereInput[]
   NOT?: Prisma.ReactionWhereInput | Prisma.ReactionWhereInput[]
-  userId?: Prisma.IntFilter<"Reaction"> | number
+  userId?: Prisma.UuidFilter<"Reaction"> | string
   postId?: Prisma.IntFilter<"Reaction"> | number
   createdAt?: Prisma.DateTimeFilter<"Reaction"> | Date | string
   post?: Prisma.XOR<Prisma.PostScalarRelationFilter, Prisma.PostWhereInput>
@@ -256,52 +252,52 @@ export type ReactionScalarWhereWithAggregatesInput = {
   OR?: Prisma.ReactionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ReactionScalarWhereWithAggregatesInput | Prisma.ReactionScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Reaction"> | number
-  userId?: Prisma.IntWithAggregatesFilter<"Reaction"> | number
+  userId?: Prisma.UuidWithAggregatesFilter<"Reaction"> | string
   postId?: Prisma.IntWithAggregatesFilter<"Reaction"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Reaction"> | Date | string
 }
 
 export type ReactionCreateInput = {
-  userId: number
+  userId: string
   createdAt?: Date | string
   post: Prisma.PostCreateNestedOneWithoutReactionsInput
 }
 
 export type ReactionUncheckedCreateInput = {
   id?: number
-  userId: number
+  userId: string
   postId: number
   createdAt?: Date | string
 }
 
 export type ReactionUpdateInput = {
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   post?: Prisma.PostUpdateOneRequiredWithoutReactionsNestedInput
 }
 
 export type ReactionUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ReactionCreateManyInput = {
   id?: number
-  userId: number
+  userId: string
   postId: number
   createdAt?: Date | string
 }
 
 export type ReactionUpdateManyMutationInput = {
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ReactionUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   postId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -317,7 +313,7 @@ export type ReactionOrderByRelationAggregateInput = {
 }
 
 export type ReactionUserIdPostIdCompoundUniqueInput = {
-  userId: number
+  userId: string
   postId: number
 }
 
@@ -330,7 +326,6 @@ export type ReactionCountOrderByAggregateInput = {
 
 export type ReactionAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
 }
 
@@ -350,7 +345,6 @@ export type ReactionMinOrderByAggregateInput = {
 
 export type ReactionSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
   postId?: Prisma.SortOrder
 }
 
@@ -397,13 +391,13 @@ export type ReactionUncheckedUpdateManyWithoutPostNestedInput = {
 }
 
 export type ReactionCreateWithoutPostInput = {
-  userId: number
+  userId: string
   createdAt?: Date | string
 }
 
 export type ReactionUncheckedCreateWithoutPostInput = {
   id?: number
-  userId: number
+  userId: string
   createdAt?: Date | string
 }
 
@@ -438,31 +432,31 @@ export type ReactionScalarWhereInput = {
   OR?: Prisma.ReactionScalarWhereInput[]
   NOT?: Prisma.ReactionScalarWhereInput | Prisma.ReactionScalarWhereInput[]
   id?: Prisma.IntFilter<"Reaction"> | number
-  userId?: Prisma.IntFilter<"Reaction"> | number
+  userId?: Prisma.UuidFilter<"Reaction"> | string
   postId?: Prisma.IntFilter<"Reaction"> | number
   createdAt?: Prisma.DateTimeFilter<"Reaction"> | Date | string
 }
 
 export type ReactionCreateManyPostInput = {
   id?: number
-  userId: number
+  userId: string
   createdAt?: Date | string
 }
 
 export type ReactionUpdateWithoutPostInput = {
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ReactionUncheckedUpdateWithoutPostInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ReactionUncheckedUpdateManyWithoutPostInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -517,7 +511,7 @@ export type $ReactionPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
-    userId: number
+    userId: string
     postId: number
     createdAt: Date
   }, ExtArgs["result"]["reaction"]>
@@ -945,7 +939,7 @@ export interface Prisma__ReactionClient<T, Null = never, ExtArgs extends runtime
  */
 export interface ReactionFieldRefs {
   readonly id: Prisma.FieldRef<"Reaction", 'Int'>
-  readonly userId: Prisma.FieldRef<"Reaction", 'Int'>
+  readonly userId: Prisma.FieldRef<"Reaction", 'String'>
   readonly postId: Prisma.FieldRef<"Reaction", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Reaction", 'DateTime'>
 }

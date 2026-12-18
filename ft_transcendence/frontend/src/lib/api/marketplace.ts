@@ -5,7 +5,7 @@ const SOCIAL_API_URL =
     process.env.NEXT_PUBLIC_SOCIAL_API_URL;
 // const SOCIAL_API_URL = "http://localhost:3002";
 
-export async function getProduct(token: string, cursor?: number | null): Promise<ProductResponse> {
+export async function getProduct(token: string | null, cursor?: number | null): Promise<ProductResponse> {
     const url = `/api/product`
 
     const response = await fetch(url, {
@@ -23,7 +23,7 @@ export async function getProduct(token: string, cursor?: number | null): Promise
 
     return (data)
 }
-export async function postProduct(token: string, media: File, content: string, price: number): Promise<ProductResponse> {
+export async function postProduct(token: string | null, media: File, content: string, price: number): Promise<ProductResponse> {
     const url = `/api/product`
 
     const formData = new FormData();
@@ -51,7 +51,7 @@ export async function postProduct(token: string, media: File, content: string, p
     return (data)
 }
 
-export async function postBuyingProducts(token: string, productId: number) {
+export async function postBuyingProducts(token: string | null, productId: number) {
     const url = `/api/product/${productId}/buy`
 
 
@@ -73,7 +73,7 @@ export async function postBuyingProducts(token: string, productId: number) {
     return (data)
 }
 
-export async function deleteProduct(token: string, productId: number) {
+export async function deleteProduct(token: string | null, productId: number) {
     const url = `/api/product/${productId}`;
 
     const response = await fetch(url, {
@@ -92,7 +92,7 @@ export async function deleteProduct(token: string, productId: number) {
     return (data);
 }
 
-export async function updateProduct(token: string, productId: number, title?: string, price?: number, media?: File) {
+export async function updateProduct(token: string | null, productId: number, title?: string, price?: number, media?: File) {
     const url = `/api/product/${productId}`;
     const formData = new FormData();
 

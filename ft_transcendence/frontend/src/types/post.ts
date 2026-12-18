@@ -22,7 +22,10 @@ export type ClubPost = {
 }
 
 export type Post = {
-    id: string;
+    id: number;
+    userId: string;
+    username: string;
+    fullName: string;
     content: string;
     isLiked: boolean;
     media: PostMedia[];
@@ -32,17 +35,24 @@ export type Post = {
     };
 };
 
-export type CommentP = {
-    id: number;
-    content: string;
-    createdAt: string;
-}
-
 export type PostsResponseM = {
     posts: Post[];
     hasMorePosts: boolean;
     nextCursor: number | null;
 }
+
+
+export type CommentP = {
+    username: string;
+    fullname: string;
+    id: number;
+    content: string;
+    userId: string;
+    createdAt: string;
+    updatedAt: string;
+    postId: number;
+}
+
 
 
 export type PostsResponse = {

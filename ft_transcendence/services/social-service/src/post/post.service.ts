@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from "@nestjs/common";
+import { BadGatewayException, BadRequestException, ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from "@nestjs/common";
 import { PostDto, UpdatePostDto } from "./dtos/post.dto.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { MediaType } from "../generated/prisma/enums.js";
@@ -6,12 +6,42 @@ import { join } from 'node:path';
 import { fileTypeFromFile } from "file-type";
 import { unlink } from 'node:fs/promises';
 import { unlinkSync } from "node:fs";
+
+type UserInfo = {
+    id: string;
+    username: string;
+    fullName: string;
+};
+
 @Injectable()
 export class PostService {
 
     constructor(private readonly prisma: PrismaService) { }
+    
+    private async getUsersByIds(userIds: string[]) {
 
-    public async sharePost(postDto: PostDto, userId: number, file: Express.Multer.File) {
+        if (userIds.length === 0)
+            return [];
+
+        const url = "http://auth-service-hajar:3000/auth/users/batch";
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ userIds })
+        });
+
+        if (!response.ok)
+            throw new BadGatewayException("Failed to retrieve users");
+
+        const users = await response.json();
+
+        return users;
+    }
+
+    public async sharePost(postDto: PostDto, userId: string, file: Express.Multer.File) {
         const allowedMimeTypes = [
             'image/png',
             'image/jpeg',
@@ -60,7 +90,7 @@ export class PostService {
         return ({ newPost });
     }
 
-    public async updatePost(updatePostDto: UpdatePostDto, postId: number, userId: number, file: Express.Multer.File) {
+    public async updatePost(updatePostDto: UpdatePostDto, postId: number, userId: string, file: Express.Multer.File) {
         const { content } = updatePostDto;
 
         const post = await this.prisma.post.findUnique({
@@ -123,7 +153,7 @@ export class PostService {
         return ({ updatedPost });
     }
 
-    public async deletePost(postId: number, userId: number) {
+    public async deletePost(postId: number, userId: string) {
 
         const post = await this.prisma.post.findUnique({
             where: { id: postId },
@@ -154,7 +184,7 @@ export class PostService {
         return ({ message: "The Post deleted successfully" })
     }
 
-    public async getPost(postId: number, userId: number) {
+    public async getPost(postId: number, userId: string) {
 
         const post = await this.prisma.post.findUnique({
             where: { id: postId },
@@ -189,7 +219,7 @@ export class PostService {
         return ({ post, isLiked });
     }
 
-    public async getAllPosts(cursor: number | undefined, userId: number) {
+    public async getAllPosts(cursor: number | undefined, userId: string) {
 
         const limit = 3;
 
@@ -229,16 +259,35 @@ export class PostService {
         const nextCursor = hasMorePosts ?
             posts[limit - 1].id
             : null
+
+        const ids: string[] = [];
+
+        for (const post of posts) {
+            ids.push(post.userId);
+        }
+        const uniqueIds = new Set(ids);
+
+        const userIds = [...uniqueIds];
+
+        const users: UserInfo[] = await this.getUsersByIds(userIds);
+
+        const userMap = new Map(
+            users.map((user) => [user.id, user])
+        );
+
         const likedposts = posts.map((post: any) => {
             const { reactions, ...postData } = post;
+            const user = userMap.get(post.userId);
             return ({
                 ...postData,
-                isLiked: reactions.length > 0
+                isLiked: reactions.length > 0,
+                username: user?.username ?? "Unknown user",
+                fullName: user?.fullName ?? "Unknown user"
             })
         })
         return ({ posts: likedposts, hasMorePosts, nextCursor });
     }
-    public async GetUniquePosts(clubId: number | undefined, userId: number) {
+    public async GetUniquePosts(clubId: string | undefined, userId: string) {
 
         const posts = await this.prisma.post.findMany({
 
