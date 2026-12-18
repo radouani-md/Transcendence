@@ -1,7 +1,7 @@
 -- CreateTable
 CREATE TABLE "Profile" (
     "id" SERIAL NOT NULL,
-    "userId" INTEGER NOT NULL,
+    "userId" UUID NOT NULL,
     "bio" TEXT,
     "avatarUrl" TEXT DEFAULT 'default-avatar.jpeg',
     "coverUrl" TEXT DEFAULT 'default-cover.jpeg',

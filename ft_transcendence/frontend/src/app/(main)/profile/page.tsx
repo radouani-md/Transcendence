@@ -14,6 +14,7 @@ import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhot
 import type { Profile, ProfilePhoto } from "@/types/profile";
 import type { Post ,PostsResponseProfile} from "@/types/post";
 import PostCard from "@/components/PostCard";
+import {useAuth} from "@/context/AuthContext";
 
 import { useSearchParams } from "next/navigation";
 import  FillField  from "@/components/FillField";
@@ -36,10 +37,10 @@ export default function ProfilePage() {
 
   const friendId = searchParams.get("userId");
   const UploadPhotoRef = useRef<HTMLInputElement>(null);
+  // const { token } = useAuth();
 
 
-  const token = 
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
+  const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
   useEffect(() => {
     // const token = sessionStorage.getItem("access_token");
     let cancelled = false;

@@ -246,6 +246,7 @@ services:
       PORT: "3000"
       ADMIN_EMAIL: ${ADMIN_EMAIL:?required}
       ADMIN_USERNAME: ${ADMIN_USERNAME:?required}
+      ADMIN_FULLNAME: ${ADMIN_FULLNAME:?required}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
 
     ports:
@@ -283,6 +284,7 @@ services:
 
     environment:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?required}
+      PROFILE_SERVICE_URL: http://profile-service:3000
       DATABASE_URL: ${PROFILE_DATABASE_URL:?required}
       PROFILE_DATABASE_URL: ${PROFILE_DATABASE_URL:?required}
       JWT_SECRET: ${JWT_SECRET:?required}

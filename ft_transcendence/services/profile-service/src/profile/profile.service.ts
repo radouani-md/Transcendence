@@ -18,7 +18,7 @@ export class ProfileService {
 
 
 
-    async createProfile(userId: number) {
+    async createProfile(userId: string) {
         return this.prisma.profile.upsert({
             where : {
                 userId: userId,
@@ -30,7 +30,7 @@ export class ProfileService {
         });
     }
 
-    async getProfile(userId : number) {
+    async getProfile(userId : string) {
         return this.prisma.profile.findUnique({
             where: {userId}
         });
@@ -38,7 +38,7 @@ export class ProfileService {
 
     
 
-    async updateBio(userId: number | undefined, newBio: string | undefined) {
+    async updateBio(userId: string | undefined, newBio: string | undefined) {
 
         if (!Number.isInteger(userId) || !userId)
             throw new UnauthorizedException();
@@ -56,7 +56,7 @@ export class ProfileService {
         return updatedProfile;
     }
 
-    public async setProfileImage(userId: number, newProfileImage: string){
+    public async setProfileImage(userId: string, newProfileImage: string){
         const user = await this.getProfile(userId);
         if (!user)
             throw new NotFoundException("user not found");
@@ -78,7 +78,7 @@ export class ProfileService {
     }
 
 
-    public async setProfileCoverImage(userId: number, newProfileConverImage: string){
+    public async setProfileCoverImage(userId: string, newProfileConverImage: string){
         const user = await this.getProfile(userId);
 
         if (!user)
@@ -101,7 +101,7 @@ export class ProfileService {
         return uploadImage;
     }
 
-    async getPhotos(userId: number) {
+    async getPhotos(userId: string) {
         const profile = await this.getProfile(userId);
 
         if (!profile) {
@@ -118,7 +118,7 @@ export class ProfileService {
         });
     }
 
-    async getSavePost(userId: number) {
+    async getSavePost(userId: string) {
         const profile = await this.getProfile(userId);
         if (!profile){
             throw new NotFoundException("Profile not found");
@@ -135,7 +135,7 @@ export class ProfileService {
     }
 
 
-    async uploadPhoto(userId: number, imageUrl: string) {
+    async uploadPhoto(userId: string, imageUrl: string) {
         const profile = await this.getProfile(userId);
 
         if (!profile) {
@@ -150,7 +150,7 @@ export class ProfileService {
         });
     }
 
-    public async removeBio (userId: number) {
+    public async removeBio (userId: string) {
         const profile = await this.getProfile(userId);
         if(!profile)
             throw new NotFoundException("Profile not found");
@@ -167,7 +167,7 @@ export class ProfileService {
         }
     }
 
-    public async removeImgae(userId: number){
+    public async removeImgae(userId: string){
         const user = await this.getProfile(userId);
         if (!user)
             throw new NotFoundException("user not found");
@@ -194,7 +194,7 @@ export class ProfileService {
         }
     }
 
-    public async removeCoverImgae(userId: number){
+    public async removeCoverImgae(userId: string){
         const user = await this.getProfile(userId);
         if (!user)
             throw new NotFoundException("user not found");
@@ -221,7 +221,7 @@ export class ProfileService {
         }
     }
 
-    async deleteUser(userId: number) {
+    async deleteUser(userId: string) {
         const profile = await this.getProfile(userId);
 
         if (!profile) {
