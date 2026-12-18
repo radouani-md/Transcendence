@@ -186,6 +186,7 @@ export class AuthService {
     };
   }
   // mohammed 
+
   public async getUsersByIds(userIds: string[]) {
 
     const users = await this.prisma.user.findMany({
@@ -375,4 +376,6 @@ export class AuthService {
       return bcrypt.hash(password, salt);
   }
   //
+
+
 }
