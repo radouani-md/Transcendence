@@ -33,7 +33,7 @@ export class AdminSeeder implements OnApplicationBootstrap {
       if (
         existingUser.email === email &&
         existingUser.username === username &&
-        existingUser.role === 'admin'
+        existingUser.role === 'ADMIN'
       ) {
         this.logger.log('Initial admin already exists');
         return;
@@ -52,7 +52,7 @@ export class AdminSeeder implements OnApplicationBootstrap {
         email,
         username,
         password: hashedPassword,
-        role: 'admin',
+        role: 'ADMIN',
       },
     });
 

@@ -18,6 +18,7 @@ export class CommentController {
     }
 
     @Get(':id/comment')
+    @UseGuards()
     public  getComments(
         @Param('id', ParseIntPipe) postId: number,
         @Query('cursor', new ParseIntPipe({ optional: true })) cursor: number  | undefined

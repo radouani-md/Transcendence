@@ -24,10 +24,12 @@ export class AdminController {
 
     constructor(
         private readonly adminService: AdminService
-    ) {}
+    ) { }
 
     private checkAdmin(request: AuthenticatedRequest) {
         const payload = request.user;
+        console.log("Admin role:", payload?.role);
+        console.log("Admin ID:", payload?.id);
 
         if (!payload) {
             throw new UnauthorizedException('User not authenticated');

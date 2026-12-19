@@ -11,7 +11,7 @@ export type PostMedia = {
 
 export type Reaction = {
     id: number;
-    userId:  number;
+    userId: number;
 }
 
 export type ClubPost = {
@@ -23,6 +23,9 @@ export type ClubPost = {
 
 export type Post = {
     id: number;
+    userId: string;
+    username: string;
+    fullName: string;
     content: string;
     isLiked: boolean;
     media: PostMedia[];
@@ -32,10 +35,24 @@ export type Post = {
     };
 };
 
+export type PostsResponseM = {
+    posts: Post[];
+    hasMorePosts: boolean;
+    nextCursor: number | null;
+}
+
+
 export type CommentP = {
+    username: string;
+    fullname: string;
     id: number;
     content: string;
+    userId: string;
+    createdAt: string;
+    updatedAt: string;
+    postId: number;
 }
+
 
 
 export type PostsResponse = {
@@ -44,7 +61,9 @@ export type PostsResponse = {
     nextCursor: number | null;
     userId: number; // add youssef
 };
-
+export type PostsResponseProfile = {
+    posts: Post[];
+};
 
 export type CommentsResponse = {
     comments: CommentP[];

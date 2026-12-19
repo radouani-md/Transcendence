@@ -1,4 +1,4 @@
-import { BadRequestException, UnauthorizedException, Injectable, NotFoundException, } from '@nestjs/common';
+import { BadRequestException, UnauthorizedException, Injectable, NotFoundException,ConflictException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -69,6 +69,8 @@ export class UserService {
             },
         );
 
+        
+
         if (!response.ok) {
             console.error("Profile status:", response.status);
             console.error("Profile error:", await response.text());
@@ -111,37 +113,161 @@ export class UserService {
         return {accessToken};
     }
 
-    
+    public async update(id: number, updateUserDto: UpdateUserDto) {
+        const { password, username } = updateUserDto;
 
-    
+        const user = await this.prisma.user.findUnique({ where: { id },});
+
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        const updatedUser = await this.prisma.user.update({
+            where: { id },
+            data: {
+                ...(username !== undefined && { username }),
+                ...(password !== undefined && { password: await this.hashPassword(password),}),
+            },
+            select: {
+                id: true,
+                username: true,
+                fullname: true,
+                email: true,
+                userType: true,
+            },
+        });
+
+        return updatedUser;
+    }
+
+    async updateUsername(id: number | undefined, newUsername: string | undefined) {
+
+        if (!Number.isInteger(id) || !id)
+            throw new UnauthorizedException();
+
+        
+        const User = await this.prisma.user.findUnique({ where: {id},});
+
+        if (!User)
+            throw new NotFoundException('user not found');
+
+        const updatedUser = await this.prisma.user.update({
+            where:{id: id},
+            data:{
+                username: newUsername,
+            }
+        });
+        return updatedUser;
+    }
+
+    async updateFullname(id: number | undefined, newFullname: string | undefined) {
+
+        if (!Number.isInteger(id) || !id)
+            throw new UnauthorizedException();
+        if (!newFullname)
+            throw new BadRequestException('Fullname is required');
+        
+        const User = await this.prisma.user.findUnique({ where: {id},});
+
+        if (!User)
+            throw new NotFoundException('user not found');
+
+        const updatedUser = await this.prisma.user.update({
+            where:{id: id},
+            data:{
+                fullname: newFullname,
+            }
+        });
+        return {
+            user: updatedUser,
+        }
+    }
+
+    async updateEmail(id: number | undefined, newEmail: string | undefined) {
+
+        if (!Number.isInteger(id) || !id)
+            throw new UnauthorizedException();
+        if (!newEmail)
+            throw new BadRequestException('Email is required');
+
+        const User = await this.prisma.user.findUnique({ where: {id},})
+
+        if (!User)
+            throw new NotFoundException('user not found');
+
+        const existingUser = await this.prisma.user.findUnique({where: { email: newEmail },});
+        if (existingUser && existingUser.id !== id)
+            throw new ConflictException('Email already in use');
+
+        const updatedUser = await this.prisma.user.update({
+            where:{id: id},
+            data:{
+                email: newEmail,
+            },
+            omit: {
+                password: true,
+            }
+        });
+        return {
+            message: 'Email updated successfully',
+            user: updatedUser,
+        }
+    }
+
+    async changePassword(id: number | undefined, currentPassword: string | undefined, newPassword: string | undefined, confirmPassword: string | undefined) {
+        
+        if (!Number.isInteger(id) || !id)
+            throw new UnauthorizedException();
+
+        if (newPassword != confirmPassword)
+            throw new BadRequestException('Passwords do not match');
 
 
-public async update(id: number, updateUserDto: UpdateUserDto) {
-  const { password, username } = updateUserDto;
+        const user = await this.prisma.user.findUnique({
+            where: {id: id},
+            select:{
+                id: true,
+                password: true,
+            }
+        });
+        if (!user)
+            throw new NotFoundException('user not found');
 
-  const user = await this.prisma.user.findUnique({ where: { id },});
+        if (!newPassword || !currentPassword || !confirmPassword) {
+            throw new BadRequestException('All password fields are required');
+        }
 
-  if (!user) {
-    throw new NotFoundException('User not found');
-  }
+        const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
+        if (!isCurrentPasswordValid)
+            throw new UnauthorizedException('Current password is incorrect');
 
-  const updatedUser = await this.prisma.user.update({
-    where: { id },
-    data: {
-      ...(username !== undefined && { username }),
-      ...(password !== undefined && { password: await this.hashPassword(password),}),
-    },
-    select: {
-      id: true,
-      username: true,
-      fullname: true,
-      email: true,
-      userType: true,
-    },
-  });
+        const hashedPassword = await this.hashPassword(newPassword);
 
-  return updatedUser;
-}
+        await this.prisma.user.update({
+            where:{id: id},
+            data:{
+                password: hashedPassword,
+            },
+            omit:{
+                password: true,
+            },
+        });
+        return {
+            message: 'Password updated successfully',
+        };
+    }
+
+    async  deleteUser(id:number) {
+        const user = await this.prisma.user.findUnique({where:{id}});
+
+        if (!user)
+            throw new NotFoundException('user not found');
+
+        await this.prisma.user.delete({where:{id}});
+        return {
+            message: 'user delete successfully',
+        }
+    }
 
 
     private genretJWT(payload: JWTPayloadType) : Promise<string> {

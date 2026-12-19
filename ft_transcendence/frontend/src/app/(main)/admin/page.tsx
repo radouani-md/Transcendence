@@ -23,7 +23,10 @@ import { useRouter } from "next/navigation";
 
 export default function AdminPage() {
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY4MTM0MDAsImV4cCI6MTc5Njg5OTgwMH0.AduCXcPrvKVAe_R5ULsnpgouNezeMNhAGovN4-drSFw";
+    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTczNTQ2NDAsImV4cCI6MTc5NzQ0MTA0MH0.ReENANnY7V_7PTKfK3s8iNxHdsvDNJE9OW6VyuSNZyI";
+    const token = 
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
+    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
     const [search, setSearch] = useState("");
     const [editUsername, setEditUsername] = useState("");
     const [showAddUser, setShowAddUser] = useState(false);
@@ -40,6 +43,7 @@ export default function AdminPage() {
     };
     const [newUser, setNewUser] = useState<CreateUser>({
         username: "",
+        fullName: "",
         email: "",
         password: "",
         role: "FAN"
@@ -112,6 +116,7 @@ export default function AdminPage() {
             setShowAddUser(false);
             setNewUser({
                 username: "",
+                fullName: "",
                 email: "",
                 password: "",
                 role: "FAN"
@@ -189,7 +194,7 @@ export default function AdminPage() {
                     </div>
 
                     <p className="text-3xl font-bold text-[#111111] mt-2">
-                        {users.length}
+                        {users.filter(user => user.role !== "ADMIN").length}
                     </p>
                 </div>
                 <div className="bg-white rounded-xl border border-[#E5E7EB] p-5">
@@ -276,7 +281,7 @@ export default function AdminPage() {
                         </thead>
 
                         <tbody>
-                            {filteredUsers.map((user) => (
+                            {filteredUsers.filter((user) => user.role !== "ADMIN").map((user) => (
                                 <tr
                                     key={user.id}
                                     className="border-b border-[#E5E7EB] hover:bg-[#F9FAFB]"
@@ -352,6 +357,26 @@ export default function AdminPage() {
                                     }
                                     id="user-username"
                                     placeholder={t("usernamePlaceholder")}
+                                    className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
+                                />
+                            </div>
+                            <div className="mt-6">
+                                <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
+                                    {t("fullName")}
+                                </label>
+
+                                <input
+                                    type="text"
+                                    required
+                                    value={newUser.fullName}
+                                    onChange={(e) =>
+                                        setNewUser({
+                                            ...newUser,
+                                            fullName: e.target.value,
+                                        })
+                                    }
+                                    id="user-fullName"
+                                    placeholder={t("fullNamePlaceholder")}
                                     className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
                                 />
                             </div>

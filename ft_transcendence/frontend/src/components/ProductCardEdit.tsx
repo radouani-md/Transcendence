@@ -1,16 +1,14 @@
 'use client'
 
-import productImage from "../../public/images/kora3.jpg"
 import Image from "next/image";
-import { ProfilePicture } from "./ProfilePicture";
 import { Product } from "@/types/product";
 import { deleteProduct, updateProduct } from "@/lib/api/marketplace";
 import { toast, ToastContainer } from "react-toastify";
 import { useRef, useState } from "react";
 import { CloudUpload, MessageCircle, SquarePen } from "lucide-react";
 import { MdClear } from "react-icons/md";
-import { AiFillHeart } from "react-icons/ai";
 import { useTranslations } from "next-intl";
+import { useAuth } from "@/context/AuthContext";
 
 
 type ProductCardProps = {
@@ -18,8 +16,8 @@ type ProductCardProps = {
 };
 
 const ProductCardEdit = ({ product }: ProductCardProps) => {
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NTAyNjA5LCJleHAiOjE3OTY1ODkwMDl9.ldGDdLVL7Mcqm1zC24Q3ac2M55mcG7k4MZREA8m4g7A";
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY5MjIwOTYsImV4cCI6MTc5NzAwODQ5Nn0.j7Gqkxfdm418zSBr7he3NxbtxDiCNhcABKGrWxpbsWQ";
+    const { accessToken, isLoading, user } = useAuth();
+
 
     const [IsDeleted, setIsDeleted] = useState(false);
     const [media, setMedia] = useState<File | null>(null);
@@ -34,7 +32,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
 
 
     async function UpdateProductHandler() {
-        if (!token)
+        if (!accessToken || isLoading)
             return;
         if (!media && price === "" && !titleTxt.trim()) {
             toast.error(t("productEditRequiredToast"), {
@@ -44,7 +42,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
             return;
         }
         try {
-            await updateProduct(token, product.id, titleTxt, price === "" ? undefined : Number(price), media ?? undefined)
+            await updateProduct(accessToken, product.id, titleTxt, price === "" ? undefined : Number(price), media ?? undefined)
             setTitleTxt("");
             setPrice("");
             dialogRef.current?.close();
@@ -61,10 +59,14 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
 
     async function deleteProductHandler() {
 
-        if (!token) return;
+        if (!accessToken || isLoading) return;
         try {
-            await deleteProduct(token, product.id);
-            toast.success(t("productDeletedToast"))
+            await deleteProduct(accessToken, product.id);
+            toast.success(t("productDeletedToast"), {
+                closeButton: false,
+                autoClose: 3000,
+
+            })
             setIsDeleted(true);
         }
         catch (error) {
@@ -87,7 +89,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                         </button>
 
                         <button
-                            onClick={() => deleteProductHandler()}
+                            onClick={() => { deleteProductHandler(); closeToast() }}
                             className="bg-red-500 text-white px-3 py-2 rounded-lg cursor-pointer hover:bg-[#fb2c36d2]"
                         >
                             {t("delete")}
@@ -97,8 +99,8 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
             ),
             {
                 position: "bottom-right",
-                autoClose: false,
-                closeButton: false
+                autoClose: 3000,
+                closeButton: true,
             }
         );
     };
@@ -127,7 +129,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                     {/* <ProfilePicture path="" size="size-8" /> */}
 
                     <span className="text-xs text-[#6B7280] truncate">
-                        {t("productSeller")} Mohammed Radouani
+                        {t("productSeller")} {product.fullName}
                     </span>
                 </div>
                 <div className="flex justify-between">

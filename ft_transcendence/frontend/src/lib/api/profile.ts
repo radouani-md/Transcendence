@@ -1,47 +1,26 @@
-import { promises } from "dns";
 
-export type Profile = {
-    id: number;
-    userId: number;
-    fullname: string | null;
-    username: string;
-    email: string;
-    bio: string | null;
-    avatarUrl: string | null;
-    coverUrl: string | null;
-    role: string | null;
-};
+import type {Profile ,ProfilePhoto, ProfileSavePost } from "@/types/profile"
+import type {Post } from "@/types/post"
 
-export type ProfilePhoto = {
-  id: number;
-  profileId: number;
-  imageUrl: string;
-  createdAt: string;
-};
+export async function uploadPhoto(token: string | null, file: File){
+  const formData = new FormData();
 
-export type ProfileSavePost = {
-  id: number;
-  profileId: number;
-  postId: number;
-  createdAt: string;
+  formData.append("file", file);
+
+  const response = await fetch("/api/profile/me/photos", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!response.ok)
+    throw new Error(`Failed to upload photo: ${response.status}`);
+  return response.json();
 }
 
-export type Post = {
-  id: number;
-  content: string;
-  media: {
-    id: number;
-    url: string;
-    type: "IMAGE" | "VIDEO";
-  }[];
-  isLiked: boolean;
-  _count: {
-    reactions: number;
-    comments: number;
-  };
-};
-
-export async function getMyProfile(token: string): Promise<Profile> {
+export async function getMyProfile(token: string | null): Promise<Profile> {
   const response = await fetch("/api/profile/me", {
     method: "GET",
     headers: {
@@ -50,6 +29,8 @@ export async function getMyProfile(token: string): Promise<Profile> {
   });
 
   if (!response.ok) {
+
+   
     throw new Error(`Failed to fetch profile: ${response.status}`);
   }
 
@@ -77,7 +58,7 @@ export async function getPublicProfile(userId: string) : Promise<Profile>{
     return {
       id: profile.id,
       userId: profile.userId,
-      fullname: user.fullname,
+      fullName: user.fullName,
       username: user.username,
       email: "",
       role: user.role,
@@ -147,7 +128,7 @@ export async function getMyProfileSavePhoto(token: string): Promise<Post[]> {
 
   const Posts = await Promise.all(
     savePosts.map(async (savedPost) => {
-      const response = await fetch(`api/post/${savedPost.postId}`, {
+      const response = await fetch(`/api/post/${savedPost.postId}`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -165,6 +146,32 @@ export async function getMyProfileSavePhoto(token: string): Promise<Post[]> {
   );
   
   return Posts;
+}
+
+
+export async function getMyPofilePost(token: string, clubId?: string | null): Promise<{ posts: Post[] }>{
+  const url = clubId !== null
+        ? `/api/post/profile?clubId=${clubId}`
+        : `/api/post/profile`
+  const response = await fetch(url ,{
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to get profile photos: ${response.status}`
+    );
+  }
+
+
+  return response.json();
+}
+
+export async function DeletePhoto(userId: number) {
+  
 }
 
 

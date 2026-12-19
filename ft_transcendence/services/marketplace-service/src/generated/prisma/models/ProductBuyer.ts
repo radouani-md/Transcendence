@@ -29,26 +29,24 @@ export type AggregateProductBuyer = {
 export type ProductBuyerAvgAggregateOutputType = {
   id: number | null
   productId: number | null
-  buyerId: number | null
 }
 
 export type ProductBuyerSumAggregateOutputType = {
   id: number | null
   productId: number | null
-  buyerId: number | null
 }
 
 export type ProductBuyerMinAggregateOutputType = {
   id: number | null
   productId: number | null
-  buyerId: number | null
+  buyerId: string | null
   createdAt: Date | null
 }
 
 export type ProductBuyerMaxAggregateOutputType = {
   id: number | null
   productId: number | null
-  buyerId: number | null
+  buyerId: string | null
   createdAt: Date | null
 }
 
@@ -64,13 +62,11 @@ export type ProductBuyerCountAggregateOutputType = {
 export type ProductBuyerAvgAggregateInputType = {
   id?: true
   productId?: true
-  buyerId?: true
 }
 
 export type ProductBuyerSumAggregateInputType = {
   id?: true
   productId?: true
-  buyerId?: true
 }
 
 export type ProductBuyerMinAggregateInputType = {
@@ -184,7 +180,7 @@ export type ProductBuyerGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 export type ProductBuyerGroupByOutputType = {
   id: number
   productId: number
-  buyerId: number
+  buyerId: string
   createdAt: Date
   _count: ProductBuyerCountAggregateOutputType | null
   _avg: ProductBuyerAvgAggregateOutputType | null
@@ -214,7 +210,7 @@ export type ProductBuyerWhereInput = {
   NOT?: Prisma.ProductBuyerWhereInput | Prisma.ProductBuyerWhereInput[]
   id?: Prisma.IntFilter<"ProductBuyer"> | number
   productId?: Prisma.IntFilter<"ProductBuyer"> | number
-  buyerId?: Prisma.IntFilter<"ProductBuyer"> | number
+  buyerId?: Prisma.UuidFilter<"ProductBuyer"> | string
   createdAt?: Prisma.DateTimeFilter<"ProductBuyer"> | Date | string
   product?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
 }
@@ -234,7 +230,7 @@ export type ProductBuyerWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ProductBuyerWhereInput[]
   NOT?: Prisma.ProductBuyerWhereInput | Prisma.ProductBuyerWhereInput[]
   productId?: Prisma.IntFilter<"ProductBuyer"> | number
-  buyerId?: Prisma.IntFilter<"ProductBuyer"> | number
+  buyerId?: Prisma.UuidFilter<"ProductBuyer"> | string
   createdAt?: Prisma.DateTimeFilter<"ProductBuyer"> | Date | string
   product?: Prisma.XOR<Prisma.ListingScalarRelationFilter, Prisma.ListingWhereInput>
 }, "id" | "productId_buyerId">
@@ -257,12 +253,12 @@ export type ProductBuyerScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ProductBuyerScalarWhereWithAggregatesInput | Prisma.ProductBuyerScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"ProductBuyer"> | number
   productId?: Prisma.IntWithAggregatesFilter<"ProductBuyer"> | number
-  buyerId?: Prisma.IntWithAggregatesFilter<"ProductBuyer"> | number
+  buyerId?: Prisma.UuidWithAggregatesFilter<"ProductBuyer"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProductBuyer"> | Date | string
 }
 
 export type ProductBuyerCreateInput = {
-  buyerId: number
+  buyerId: string
   createdAt?: Date | string
   product: Prisma.ListingCreateNestedOneWithoutBuyersInput
 }
@@ -270,12 +266,12 @@ export type ProductBuyerCreateInput = {
 export type ProductBuyerUncheckedCreateInput = {
   id?: number
   productId: number
-  buyerId: number
+  buyerId: string
   createdAt?: Date | string
 }
 
 export type ProductBuyerUpdateInput = {
-  buyerId?: Prisma.IntFieldUpdateOperationsInput | number
+  buyerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   product?: Prisma.ListingUpdateOneRequiredWithoutBuyersNestedInput
 }
@@ -283,26 +279,26 @@ export type ProductBuyerUpdateInput = {
 export type ProductBuyerUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   productId?: Prisma.IntFieldUpdateOperationsInput | number
-  buyerId?: Prisma.IntFieldUpdateOperationsInput | number
+  buyerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProductBuyerCreateManyInput = {
   id?: number
   productId: number
-  buyerId: number
+  buyerId: string
   createdAt?: Date | string
 }
 
 export type ProductBuyerUpdateManyMutationInput = {
-  buyerId?: Prisma.IntFieldUpdateOperationsInput | number
+  buyerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProductBuyerUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   productId?: Prisma.IntFieldUpdateOperationsInput | number
-  buyerId?: Prisma.IntFieldUpdateOperationsInput | number
+  buyerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -318,7 +314,7 @@ export type ProductBuyerOrderByRelationAggregateInput = {
 
 export type ProductBuyerProductIdBuyerIdCompoundUniqueInput = {
   productId: number
-  buyerId: number
+  buyerId: string
 }
 
 export type ProductBuyerCountOrderByAggregateInput = {
@@ -331,7 +327,6 @@ export type ProductBuyerCountOrderByAggregateInput = {
 export type ProductBuyerAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   productId?: Prisma.SortOrder
-  buyerId?: Prisma.SortOrder
 }
 
 export type ProductBuyerMaxOrderByAggregateInput = {
@@ -351,7 +346,6 @@ export type ProductBuyerMinOrderByAggregateInput = {
 export type ProductBuyerSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   productId?: Prisma.SortOrder
-  buyerId?: Prisma.SortOrder
 }
 
 export type ProductBuyerCreateNestedManyWithoutProductInput = {
@@ -397,13 +391,13 @@ export type ProductBuyerUncheckedUpdateManyWithoutProductNestedInput = {
 }
 
 export type ProductBuyerCreateWithoutProductInput = {
-  buyerId: number
+  buyerId: string
   createdAt?: Date | string
 }
 
 export type ProductBuyerUncheckedCreateWithoutProductInput = {
   id?: number
-  buyerId: number
+  buyerId: string
   createdAt?: Date | string
 }
 
@@ -439,30 +433,30 @@ export type ProductBuyerScalarWhereInput = {
   NOT?: Prisma.ProductBuyerScalarWhereInput | Prisma.ProductBuyerScalarWhereInput[]
   id?: Prisma.IntFilter<"ProductBuyer"> | number
   productId?: Prisma.IntFilter<"ProductBuyer"> | number
-  buyerId?: Prisma.IntFilter<"ProductBuyer"> | number
+  buyerId?: Prisma.UuidFilter<"ProductBuyer"> | string
   createdAt?: Prisma.DateTimeFilter<"ProductBuyer"> | Date | string
 }
 
 export type ProductBuyerCreateManyProductInput = {
   id?: number
-  buyerId: number
+  buyerId: string
   createdAt?: Date | string
 }
 
 export type ProductBuyerUpdateWithoutProductInput = {
-  buyerId?: Prisma.IntFieldUpdateOperationsInput | number
+  buyerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProductBuyerUncheckedUpdateWithoutProductInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  buyerId?: Prisma.IntFieldUpdateOperationsInput | number
+  buyerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProductBuyerUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  buyerId?: Prisma.IntFieldUpdateOperationsInput | number
+  buyerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -518,7 +512,7 @@ export type $ProductBuyerPayload<ExtArgs extends runtime.Types.Extensions.Intern
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     productId: number
-    buyerId: number
+    buyerId: string
     createdAt: Date
   }, ExtArgs["result"]["productBuyer"]>
   composites: {}
@@ -946,7 +940,7 @@ export interface Prisma__ProductBuyerClient<T, Null = never, ExtArgs extends run
 export interface ProductBuyerFieldRefs {
   readonly id: Prisma.FieldRef<"ProductBuyer", 'Int'>
   readonly productId: Prisma.FieldRef<"ProductBuyer", 'Int'>
-  readonly buyerId: Prisma.FieldRef<"ProductBuyer", 'Int'>
+  readonly buyerId: Prisma.FieldRef<"ProductBuyer", 'String'>
   readonly createdAt: Prisma.FieldRef<"ProductBuyer", 'DateTime'>
 }
     

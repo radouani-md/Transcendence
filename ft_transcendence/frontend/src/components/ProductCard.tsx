@@ -2,12 +2,12 @@
 
 import productImage from "../../public/images/kora3.jpg"
 import Image from "next/image";
-import { ProfilePicture } from "./ProfilePicture";
 import { Product } from "@/types/product";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { postBuyingProducts } from "@/lib/api/marketplace";
 import { useTranslations } from "next-intl";
+import { useAuth } from "@/context/AuthContext";
 
 
 type ProductCardProps = {
@@ -17,17 +17,17 @@ type ProductCardProps = {
 const ProductCard = ({ product }: ProductCardProps) => {
 
     const [isBought, setIsBought] = useState(product.isBought);
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk2NTAyNjA5LCJleHAiOjE3OTY1ODkwMDl9.ldGDdLVL7Mcqm1zC24Q3ac2M55mcG7k4MZREA8m4g7A";
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkZBTiIsImlhdCI6MTc5Njc1NDMyMiwiZXhwIjoxNzk2ODQwNzIyfQ.rUyIzfIHqDfOFtDnXQ-yySlBCIgyvXr3u9LbbcJoRgI";
+    const { accessToken, isLoading, user } = useAuth();
+
 
     const t = useTranslations();
 
     async function handelBuying() {
-        if (!token)
+        if (!accessToken || isLoading)
             return;
         //if () mo9aranat user m3a his product ERROR: The seller can't buy his product
         try {
-            await postBuyingProducts(token, product.id);
+            await postBuyingProducts(accessToken, product.id);
             setIsBought(true);
             toast.success(t("productPurchasedToast"));
 
@@ -46,7 +46,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
     return (
 
-        <article className="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden">
+        <article className="bg-white rounded-xl border  border-[#E5E7EB] overflow-hidden">
             <Image
                 src={`/${product.imageUrl}`}   //1200 × 400
                 width={0}
@@ -66,7 +66,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
                     {/* <ProfilePicture path="" size="size-8" /> */}
 
                     <span className="text-xs text-[#6B7280] truncate">
-                        {t("productSeller")} Mohammed Radouani
+                        {t("productSeller")} {product.fullName}
                     </span>
                 </div>
                 <div className="flex justify-between">

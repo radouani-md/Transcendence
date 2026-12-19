@@ -28,17 +28,15 @@ export type AggregateProfile = {
 
 export type ProfileAvgAggregateOutputType = {
   id: number | null
-  userId: number | null
 }
 
 export type ProfileSumAggregateOutputType = {
   id: number | null
-  userId: number | null
 }
 
 export type ProfileMinAggregateOutputType = {
   id: number | null
-  userId: number | null
+  userId: string | null
   bio: string | null
   avatarUrl: string | null
   coverUrl: string | null
@@ -46,7 +44,7 @@ export type ProfileMinAggregateOutputType = {
 
 export type ProfileMaxAggregateOutputType = {
   id: number | null
-  userId: number | null
+  userId: string | null
   bio: string | null
   avatarUrl: string | null
   coverUrl: string | null
@@ -64,12 +62,10 @@ export type ProfileCountAggregateOutputType = {
 
 export type ProfileAvgAggregateInputType = {
   id?: true
-  userId?: true
 }
 
 export type ProfileSumAggregateInputType = {
   id?: true
-  userId?: true
 }
 
 export type ProfileMinAggregateInputType = {
@@ -185,7 +181,7 @@ export type ProfileGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ProfileGroupByOutputType = {
   id: number
-  userId: number
+  userId: string
   bio: string | null
   avatarUrl: string | null
   coverUrl: string | null
@@ -216,7 +212,7 @@ export type ProfileWhereInput = {
   OR?: Prisma.ProfileWhereInput[]
   NOT?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
   id?: Prisma.IntFilter<"Profile"> | number
-  userId?: Prisma.IntFilter<"Profile"> | number
+  userId?: Prisma.UuidFilter<"Profile"> | string
   bio?: Prisma.StringNullableFilter<"Profile"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -236,7 +232,7 @@ export type ProfileOrderByWithRelationInput = {
 
 export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  userId?: number
+  userId?: string
   AND?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
   OR?: Prisma.ProfileWhereInput[]
   NOT?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
@@ -265,14 +261,14 @@ export type ProfileScalarWhereWithAggregatesInput = {
   OR?: Prisma.ProfileScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ProfileScalarWhereWithAggregatesInput | Prisma.ProfileScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Profile"> | number
-  userId?: Prisma.IntWithAggregatesFilter<"Profile"> | number
+  userId?: Prisma.UuidWithAggregatesFilter<"Profile"> | string
   bio?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   coverUrl?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
 }
 
 export type ProfileCreateInput = {
-  userId: number
+  userId: string
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
@@ -282,7 +278,7 @@ export type ProfileCreateInput = {
 
 export type ProfileUncheckedCreateInput = {
   id?: number
-  userId: number
+  userId: string
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
@@ -291,7 +287,7 @@ export type ProfileUncheckedCreateInput = {
 }
 
 export type ProfileUpdateInput = {
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -301,7 +297,7 @@ export type ProfileUpdateInput = {
 
 export type ProfileUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -311,14 +307,14 @@ export type ProfileUncheckedUpdateInput = {
 
 export type ProfileCreateManyInput = {
   id?: number
-  userId: number
+  userId: string
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
 }
 
 export type ProfileUpdateManyMutationInput = {
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -326,7 +322,7 @@ export type ProfileUpdateManyMutationInput = {
 
 export type ProfileUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -342,7 +338,6 @@ export type ProfileCountOrderByAggregateInput = {
 
 export type ProfileAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
 }
 
 export type ProfileMaxOrderByAggregateInput = {
@@ -363,12 +358,19 @@ export type ProfileMinOrderByAggregateInput = {
 
 export type ProfileSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
 }
 
 export type ProfileScalarRelationFilter = {
   is?: Prisma.ProfileWhereInput
   isNot?: Prisma.ProfileWhereInput
+}
+
+export type StringFieldUpdateOperationsInput = {
+  set?: string
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -377,10 +379,6 @@ export type IntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
 }
 
 export type ProfileCreateNestedOneWithoutProfilePhotosInput = {
@@ -412,7 +410,7 @@ export type ProfileUpdateOneRequiredWithoutSavedPostsNestedInput = {
 }
 
 export type ProfileCreateWithoutProfilePhotosInput = {
-  userId: number
+  userId: string
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
@@ -421,7 +419,7 @@ export type ProfileCreateWithoutProfilePhotosInput = {
 
 export type ProfileUncheckedCreateWithoutProfilePhotosInput = {
   id?: number
-  userId: number
+  userId: string
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
@@ -445,7 +443,7 @@ export type ProfileUpdateToOneWithWhereWithoutProfilePhotosInput = {
 }
 
 export type ProfileUpdateWithoutProfilePhotosInput = {
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -454,7 +452,7 @@ export type ProfileUpdateWithoutProfilePhotosInput = {
 
 export type ProfileUncheckedUpdateWithoutProfilePhotosInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -462,7 +460,7 @@ export type ProfileUncheckedUpdateWithoutProfilePhotosInput = {
 }
 
 export type ProfileCreateWithoutSavedPostsInput = {
-  userId: number
+  userId: string
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
@@ -471,7 +469,7 @@ export type ProfileCreateWithoutSavedPostsInput = {
 
 export type ProfileUncheckedCreateWithoutSavedPostsInput = {
   id?: number
-  userId: number
+  userId: string
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
@@ -495,7 +493,7 @@ export type ProfileUpdateToOneWithWhereWithoutSavedPostsInput = {
 }
 
 export type ProfileUpdateWithoutSavedPostsInput = {
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -504,7 +502,7 @@ export type ProfileUpdateWithoutSavedPostsInput = {
 
 export type ProfileUncheckedUpdateWithoutSavedPostsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -603,7 +601,7 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
-    userId: number
+    userId: string
     bio: string | null
     avatarUrl: string | null
     coverUrl: string | null
@@ -1033,7 +1031,7 @@ export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface ProfileFieldRefs {
   readonly id: Prisma.FieldRef<"Profile", 'Int'>
-  readonly userId: Prisma.FieldRef<"Profile", 'Int'>
+  readonly userId: Prisma.FieldRef<"Profile", 'String'>
   readonly bio: Prisma.FieldRef<"Profile", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"Profile", 'String'>
   readonly coverUrl: Prisma.FieldRef<"Profile", 'String'>

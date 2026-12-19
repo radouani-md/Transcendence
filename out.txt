@@ -1,0 +1,20 @@
+========== DELETED NODE_MODULES BY PACKAGE ==========
+   2014 dist
+    426 core
+    419 common
+    264 src
+    108 lib
+     47 serve-static
+     15 package.json
+     13 inflate
+     12 csprng
+     10 source
+      9 README.md
+      7 spec
+      6 index.d.ts
+      5 text-codec
+      5 readme.md
+========== ENV CHANGED KEYS ONLY ==========
+ADMIN_FULLNAME REMOVED
+ADMIN_fullName ADDED
+JWT_SECRET CHANGED

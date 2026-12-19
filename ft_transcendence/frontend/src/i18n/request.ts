@@ -5,7 +5,10 @@ import { translations } from "@/lib/translations";
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
   const savedLanguage = cookieStore.get("language")?.value;
-  const locale = savedLanguage === "ar" ? "ar" : "en";
+  const locale =
+    savedLanguage === "ar" || savedLanguage === "fr"
+      ? savedLanguage
+      : "en";
 
   return {
     locale,

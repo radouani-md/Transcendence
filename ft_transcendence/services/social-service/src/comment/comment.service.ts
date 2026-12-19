@@ -1,14 +1,45 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadGatewayException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CommentDto } from "./dtos/comment.dto.js";
+
+type UserInfo = {
+    id: string;
+    username: string;
+    fullName: string;
+};
+
 
 @Injectable()
 export class CommentService {
 
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(private readonly prisma: PrismaService) { }
 
-    public async addComment(commentDto: CommentDto, userId: number, postId: number) {
-        
+    private async getUsersByIds(userIds: string[]) {
+
+        if (userIds.length === 0)
+            return [];
+
+        const url = "http://auth-service-hajar:3000/auth/users/batch";
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ userIds })
+        });
+
+        if (!response.ok)
+            throw new BadGatewayException("Failed to retrieve users");
+
+        const users = await response.json();
+
+        return users;
+    }
+
+
+    public async addComment(commentDto: CommentDto, userId: string, postId: number) {
+
         const { content } = commentDto;
 
         const post = await this.prisma.post.findUnique({
@@ -33,7 +64,7 @@ export class CommentService {
     public async getComments(cursor: number | undefined, postId: number) {
 
         const post = await this.prisma.post.findUnique({
-            where: { id: postId}
+            where: { id: postId }
         })
         if (!post)
             throw new NotFoundException('post Not Found');
@@ -43,11 +74,35 @@ export class CommentService {
             },
             orderBy: { id: 'desc' },
         })
+        const ids: string[] = [];
 
-        return ({ comments });
+        for (const comment of comments) {
+            ids.push(comment.userId);
+        }
+        const uniqueIds = new Set(ids);
+
+        const userIds = [...uniqueIds];
+
+        const users: UserInfo[] = await this.getUsersByIds(userIds);
+        const userMap = new Map(
+            users.map((user) => [user.id, user])
+        );
+
+        const responseComment = comments.map((comment) => {
+
+            const user = userMap.get(comment.userId);
+
+            return {
+                ...comment,
+                username: user?.username ?? "Unknown user",
+                fullname: user?.fullName ?? "Unknown user"
+            };
+        });
+
+        return ({ comments: responseComment });
     }
 
-    public async deleteComment(commentId: number, userId: number) {
+    public async deleteComment(commentId: number, userId: string) {
 
         const comment = await this.prisma.comment.findUnique({
             where: { id: commentId }

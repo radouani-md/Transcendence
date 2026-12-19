@@ -1,14 +1,27 @@
-import { Controller, Post, Body, Res } from '@nestjs/common';
-import type { Response } from 'express';
-import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+import { Controller, Post, Body, Res, Req, UnauthorizedException, } from "@nestjs/common";
+import type { Response, Request } from "express";
+import { AuthService } from "./auth.service";
+import { RegisterDto } from "./dto/register.dto";
+import { LoginDto } from "./dto/login.dto";
+import { UsersBatchDto } from "./dto/users-batch.dto";
 
-@Controller('auth')
+//add youssef
+import {JwtAuthGuard } from "./guards/jwt-auth.guard";
+import type { JWTPayloadType } from "./decorators/current-user.decorator";
+import { Get, UseGuards, Patch, Delete, ParseUUIDPipe, Param} from "@nestjs/common";
+import {CurrentUser } from "./decorators/current-user.decorator";
+
+import { UpdatefullNameDto } from './dto/update-fullname.dto.js';
+import { UpdateUsernameDto } from './dto/update-username.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import {UpdateEmailDto} from './dto/update-email.dto.js';
+//
+
+@Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
 
-  @Post('register')
+  @Post("register")
   async register(
     @Body() registerDto: RegisterDto,
     @Res({ passthrough: true }) response: Response,
@@ -17,18 +30,18 @@ export class AuthController {
 
     const { refreshToken, ...responseBody } = result;
 
-    response.cookie('refreshToken', refreshToken, {
+    response.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/auth',
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     return responseBody;
   }
 
-  @Post('login')
+  @Post("login")
   async login(
     @Body() loginDto: LoginDto,
     @Res({ passthrough: true }) response: Response,
@@ -37,14 +50,100 @@ export class AuthController {
 
     const { refreshToken, ...responseBody } = result;
 
-    response.cookie('refreshToken', refreshToken, {
+    response.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/auth',
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     return responseBody;
   }
+
+  @Post("refresh")
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const refreshToken = request.cookies?.refreshToken;
+
+    if (!refreshToken) {
+      throw new UnauthorizedException("Refresh token is missing");
+    }
+
+    const result = await this.authService.refresh(refreshToken);
+
+    const { refreshToken: newRefreshToken, ...responseBody } = result;
+
+    response.cookie("refreshToken", newRefreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/auth",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return responseBody;
+  }
+  // add mohammed
+
+  @Post('users/batch')
+  public getUsersByIds(@Body() body: UsersBatchDto) {
+    return this.authService.getUsersByIds(body.userIds);
+  }
+  //
+  // add youssef
+
+  @Get("current-user")
+  @UseGuards(JwtAuthGuard)
+  public getCurrentUser(@CurrentUser() payload: JWTPayloadType) {
+      
+      return this.authService.getCurentUser(payload.sub);
+  }
+
+
+  @Patch('username')
+  @UseGuards(JwtAuthGuard)
+  updateUsername(@CurrentUser() payload: JWTPayloadType, @Body() body: UpdateUsernameDto) {
+      
+      return this.authService.updateUsername(payload.sub, body.username);
+  }
+
+  @Patch('fullName')
+  @UseGuards(JwtAuthGuard)
+  updatefullName(@CurrentUser() payload: JWTPayloadType, @Body() body: UpdatefullNameDto) {
+      
+      return this.authService.updatefullName(payload.sub, body.fullName);
+  }
+
+  @Patch('email')
+  @UseGuards(JwtAuthGuard)
+  updateEmail(@CurrentUser() payload: JWTPayloadType, @Body() body: UpdateEmailDto) {
+
+      return this.authService.updateEmail(payload.sub, body.email);
+  }
+
+  @Patch('password')
+  @UseGuards(JwtAuthGuard)
+  changePassword(@CurrentUser() payload: JWTPayloadType, @Body() body: ChangePasswordDto) {
+
+      return this.authService.changePassword(
+          payload.sub,
+          body.currentPassword,
+          body.newPassword,
+          body.confirmPassword
+      );
+  }
+
+  @Delete('delete:userId')
+  @UseGuards(JwtAuthGuard)
+  deleteUser(@Param("userId", ParseUUIDPipe) userId: string){
+      return this.authService.deleteUser(userId);
+  }
+  //
 }
+
+
+
+// add youssef folder decorators

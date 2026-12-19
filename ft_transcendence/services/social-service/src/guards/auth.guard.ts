@@ -1,3 +1,4 @@
+
 import {
   CanActivate,
   ExecutionContext,
@@ -9,13 +10,22 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 
+type UserRole = 'FAN' | 'CLUB' | 'ADMIN';
+
+// The JWT created by Auth Hajar
 export type JwtPayload = {
-  id: number;
-  role: 'FAN' | 'CLUB' | 'ADMIN';
+  sub: string;
+  email: string;
+  role: UserRole;
+  fullName: string;
 };
 
+// The user information used by Social Service
 export type AuthRequest = Request & {
-  user: JwtPayload;
+  user: {
+    id: string;
+    role: UserRole;
+  };
 };
 
 @Injectable()
@@ -49,14 +59,20 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid or expired token');
     }
 
+    // Validate the UUID stored in "sub"
     if (
-      !Number.isInteger(payload.id) ||
+      typeof payload?.sub !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.sub) ||
       !['FAN', 'CLUB', 'ADMIN'].includes(payload.role)
     ) {
       throw new UnauthorizedException('Invalid token payload');
     }
 
-    request.user = payload;
+    // Convert sub to id for Social Service
+    request.user = {
+      id: payload.sub,
+      role: payload.role,
+    };
 
     return true;
   }
