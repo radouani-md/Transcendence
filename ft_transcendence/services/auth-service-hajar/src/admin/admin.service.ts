@@ -39,7 +39,7 @@ export class AdminService {
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
-            
+
         const user = await this.prisma.user.create({
             data: {
                 username,
@@ -58,6 +58,29 @@ export class AdminService {
             },
         });
 
+        const response = await fetch(
+            `http://profile-service:3000/api/profile/me/internal`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-internal-key": process.env.INTERNAL_API_KEY!,
+                },
+                body: JSON.stringify({
+                    userId: user.id,
+                }),
+            },
+        );
+
+
+
+        if (!response.ok) {
+            console.error("Profile status:", response.status);
+            console.error("Profile error:", await response.text());
+
+            throw new Error("Failed to create user profile");
+        }
+
         return { user };
     }
 
@@ -72,7 +95,7 @@ export class AdminService {
 
         const updateUser = await this.prisma.user.update({
             where: { id: userId },
-            data: { username: body.username},
+            data: { username: body.username },
             select: {
                 id: true,
                 fullName: true,
