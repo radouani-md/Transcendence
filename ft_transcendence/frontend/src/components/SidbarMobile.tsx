@@ -15,14 +15,14 @@ import {
 
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useAuth } from "@/context/AuthContext";
 
 const SidbarMobile = () => {
+    const { user } = useAuth();
+
     const pathname = usePathname();
     const t = useTranslations();
 
-    // Temporary role for testing
-    const role: string = "CLUB";
-    const isAdmin = role === "ADMIN";
 
 
     const linkClass = (active: boolean) =>
@@ -52,7 +52,7 @@ const SidbarMobile = () => {
                     </Link>
 
                     {/* Dashboard — ADMIN only */}
-                    {isAdmin && (
+                    {user?.role === "ADMIN" && (
                         <Link
                             href="/admin"
                             className={linkClass(pathname === "/admin")}
@@ -62,8 +62,24 @@ const SidbarMobile = () => {
                         </Link>
                     )}
 
+                    <Link
+                        href="/chat"
+                        className={linkClass(pathname === "/chat")}
+                    >
+                        <MessagesSquare className="size-5" />
+                        <span>{t("chat")}</span>
+                    </Link>
+
+                    <Link
+                        href="/marketplace"
+                        className={linkClass(pathname === "/marketplace")}
+                    >
+                        <Store className="size-5" />
+                        <span>{t("marketplace")}</span>
+                    </Link>
+
                     {/* Matches and Marketplace — FAN / CLUB */}
-                    {!isAdmin && (
+                    {user?.role !== "ADMIN" && (
                         <>
                             <Link
                                 href="/matches"
@@ -80,44 +96,27 @@ const SidbarMobile = () => {
                                 <Trophy className="size-5" />
                                 <span> {t("standings")} </span>
                             </Link>
-
-                            <Link
-                                href="/marketplace"
-                                className={linkClass(pathname === "/marketplace")}
-                            >
-                                <Store className="size-5" />
-                                <span>{t("marketplace")}</span>
-                            </Link>
                         </>
                     )}
 
-                    {/* Chat — Everyone */}
-                    <Link
-                        href="/chat"
-                        className={linkClass(pathname === "/chat")}
-                    >
-                        <MessagesSquare className="size-5" />
-                        <span>{t("chat")}</span>
-                    </Link>
+                    {user?.role !== "ADMIN" && (
+                        <>
+                            <Link
+                                href="/profile"
+                                className={linkClass(pathname === "/profile")}
+                            >
+                                <UserRound className="size-5" />
+                                <span>{t("profile")}</span>
+                            </Link>
+                            <Link
+                                href="/settings"
+                                className={linkClass(pathname === "/settings")}
+                            >
+                                <Settings className="size-5" />
+                                <span>{t("settings")}</span>
+                            </Link>
+                        </>
 
-                    {/* Profile — FAN / CLUB */}
-                    {!isAdmin && (
-                        <Link
-                            href="/profile"
-                            className={linkClass(pathname === "/profile")}
-                        >
-                            <UserRound className="size-5" />
-                            <span>{t("profile")}</span>
-                        </Link>
-                    )}
-                    {!isAdmin && (
-                        <Link
-                            href="/settings"
-                            className={linkClass(pathname === "/settings")}
-                        >
-                            <Settings className="size-5" />
-                            <span>{t("settings")}</span>
-                        </Link>
                     )}
 
                 </div>
