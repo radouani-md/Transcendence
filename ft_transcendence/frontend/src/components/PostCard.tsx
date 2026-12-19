@@ -49,7 +49,8 @@ export default function PostCard({ post }: PostCardProps) {
 
     const [isLiked, setLike] = useState(
         post.isLiked ?? (post._count.reactions ?? 0) > 0
-    ); const [likesCount, setLikesCount] = useState(post._count.reactions);
+    ); 
+    const [likesCount, setLikesCount] = useState(post._count.reactions);
     const [isCommented, setComment] = useState(false);
     const [commentsCount, setCommentsCount] = useState(post._count.comments);
     const dialogRef = useRef<HTMLDialogElement | null>(null);
