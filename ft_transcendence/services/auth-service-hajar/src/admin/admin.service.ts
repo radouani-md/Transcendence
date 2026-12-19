@@ -67,7 +67,7 @@ export class AdminService {
                     "x-internal-key": process.env.INTERNAL_API_KEY!,
                 },
                 body: JSON.stringify({
-                    userId: user.id,
+                    userId: user.id, 
                 }),
             },
         );
