@@ -352,38 +352,38 @@ services:
     depends_on:
       marketplace-db:
         condition: service_healthy
-  # chat-service:
-  #   build:
-  #     context: ./services/chat-service
+  chat-service:
+    build:
+      context: ./services/chat-service
 
-  #   container_name: touchline-chat
-  #   restart: unless-stopped
+    container_name: touchline-chat
+    restart: unless-stopped
 
-  #   command: npm run start:dev -- --no-shell
+    command: npm run start:dev -- --no-shell
 
-  #   env_file:
-  #     - .env
+    env_file:
+      - .env
 
-  #   environment:
-  #     DATABASE_URL: ${CHAT_DATABASE_URL:?required}
-  #     CHAT_DATABASE_URL: ${CHAT_DATABASE_URL:?required}
-  #     JWT_SECRET: ${JWT_SECRET:?required}
-  #     PORT: "3000"
+    environment:
+      DATABASE_URL: ${CHAT_DATABASE_URL:?required}
+      CHAT_DATABASE_URL: ${CHAT_DATABASE_URL:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      PORT: "3000"
 
-  #   ports:
-  #     - "127.0.0.1:3006:3000"
+    ports:
+      - "127.0.0.1:3006:3000"
 
-  #   volumes:
-  #     - ./services/chat-service:/app
-  #     - /app/node_modules
+    volumes:
+      - ./services/chat-service:/app
+      - /app/node_modules
 
-  #   networks:
-  #     - database
-  #     - app
+    networks:
+      - database
+      - app
 
-  #   depends_on:
-  #     chat-db:
-  #       condition: service_healthy
+    depends_on:
+      chat-db:
+        condition: service_healthy
 
   frontend:
     build:
