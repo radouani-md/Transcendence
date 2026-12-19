@@ -22,7 +22,7 @@ export class PrismaService
 
     const adapter = new PrismaPg(
       { connectionString },
-      { schema: "public" },
+      { schema: "chat" },
     );
 
     super({ adapter });
