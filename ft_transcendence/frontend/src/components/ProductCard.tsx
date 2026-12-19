@@ -74,7 +74,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
                         {product.price} {t("currencyMAD")}
                     </p>
                     <button
-                        className={` text-sm h-8 px-2 py-1 rounded-lg font-medium cursor-pointer  ${isBought ? "bg-[#0055FF] text-white hover:bg-[#0055ffe0]" : "hover:bg-[#E64500] bg-[#FF4D00]  text-white"} transition-colors duration-200`}
+                        disabled={user?.id === product.sellerId}
+                        className={` text-sm h-8 px-2 py-1 rounded-lg font-medium cursor-pointer disabled:bg-[#FFD6C4] disabled:text-[#A63B0A] disabled:cursor-not-allowed transition-colors duration-200  ${isBought ? "bg-[#0055FF] text-white hover:bg-[#0055ffe0]" : "hover:bg-[#E64500] bg-[#FF4D00]  text-white"} transition-colors duration-200`}
                         onClick={() => {
                             isBought ?
                                 redirecting()
