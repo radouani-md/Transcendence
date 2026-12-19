@@ -23,7 +23,6 @@ export default function Marcketplace() {
     const { accessToken, isLoading, user } = useAuth();
 
 
-    const role: Role = { roles: "CLUB" };
     const [media, setMedia] = useState<File | null>(null);
     const [products, setProduct] = useState<Product[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
@@ -36,7 +35,6 @@ export default function Marcketplace() {
     const [activeTab, setActiveTab] = useState<"all" | "mine">("all");
     const t = useTranslations();
     const router = useRouter()
-    const [profile, setProfile] = useState<Profile | null>(null);
 
 
     // let activeTab: string = "all";
@@ -149,7 +147,8 @@ export default function Marcketplace() {
 
     const visibleProduct = products.filter((product) => {
         if (activeTab === 'all')
-            return (true);
+            return product.sellerId !== user?.id;
+
         return (product.sellerId === (user?.id));
     })
 
@@ -171,7 +170,7 @@ export default function Marcketplace() {
                         toast.error(t("productImageRequiredToast"));
                 }}
             />
-            {role.roles !== "ADMIN" && (
+            {user?.role !== "ADMIN" && (
 
                 <section className=" bg-white border border-[#E5E7EB]  rounded-xl p-4 flex flex-col gap-4 justify-between w-full">
                     <div className="flex justify-between">
