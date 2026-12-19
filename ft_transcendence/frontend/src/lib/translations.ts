@@ -135,8 +135,8 @@ export const translations = {
     updateUsernameFailedToast: "Couldn’t update the username.",
     userCreatedToast: "User added successfully.",
     createUserFailedToast: "Couldn’t add the user.",
+    fullName: "Full name",
     fullNamePlaceholder: "Enter your full name",
-
     userDeletedToast: "User deleted.",
     deleteUserFailedToast: "Couldn’t delete the user.",
     logout: "Log out",
