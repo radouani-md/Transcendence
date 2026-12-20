@@ -1,6 +1,10 @@
-import { Controller, Post,Param,ParseIntPipe, Get,Patch, Put, Body, HttpStatus, HttpCode, UseGuards, NotFoundException } from '@nestjs/common';
+import { Controller, Post, Req,Param,ParseIntPipe, Get,Patch, Put, Body, HttpStatus, HttpCode, UseGuards, NotFoundException, Delete } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { UpdateFullnameDto } from './dto/update-fullname.dto.js';
+import { UpdateUsernameDto } from './dto/update-username.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import {UpdateEmailDto} from './dto/update-email.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { AuthGuard  } from '../guards/auth.guard.js'
 import { AuthRolesGuard } from '../guards/auth-role.guard.js';
@@ -9,6 +13,18 @@ import { Roles } from '../decorators/user-role.decorator.js';
 import { Role } from '../utils/enums.js'; 
 import * as type from '../utils/type.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+
+interface AuthenticateReqoust {
+    user?: {
+        id?: number;
+        userId?: number;
+        sub?: number;
+        username: string;
+        fullname: string;
+        email: string;
+        role: string;
+    }
+}
 
 @Controller("auth")
 export class UserController {
@@ -19,7 +35,6 @@ export class UserController {
     @Get("users/:userId")
     async getPublicUser( @Param("userId", ParseIntPipe) userId: number) {
         return this.userService.getPublicUsers(userId);
-            
     }
 
     @Post("register")
@@ -52,6 +67,45 @@ export class UserController {
     public updateUser(@CurrentUser() payload: type.JWTPayloadType, @Body() body: UpdateUserDto){
         return this.userService.update(payload.id, body);
 
+    }
+
+    @Patch('username')
+    @UseGuards(AuthGuard)
+    updateUsername(@Req() req:AuthenticateReqoust, @Body() body: UpdateUsernameDto) {
+        
+        return this.userService.updateUsername(req.user?.id, body.username);
+    }
+
+    @Patch('fullname')
+    @UseGuards(AuthGuard)
+    updateFullname(@Req() req:AuthenticateReqoust, @Body() body: UpdateFullnameDto) {
+        
+        return this.userService.updateFullname(req.user?.id, body.fullname);
+    }
+
+    @Patch('email')
+    @UseGuards(AuthGuard)
+    updateEmail(@Req() req:AuthenticateReqoust, @Body() body: UpdateEmailDto) {
+
+        return this.userService.updateEmail(req.user?.id, body.email);
+    }
+
+    @Patch('password')
+    @UseGuards(AuthGuard)
+    changePassword(@Req() req:AuthenticateReqoust, @Body() body: ChangePasswordDto) {
+
+        return this.userService.changePassword(
+            req.user?.id,
+            body.currentPassword,
+            body.newPassword,
+            body.confirmPassword
+        );
+    }
+
+    @Delete('delete:userId')
+    @UseGuards(AuthGuard)
+    deleteUser(@Param("userId", ParseIntPipe) userId: number){
+        return this.userService.deleteUser(userId);
     }
 
 }

@@ -2,7 +2,7 @@ import { CreateUser } from "@/types/admin";
 
 const API_URL = "/api";
 
-export async function createUserAD(token: string, data: CreateUser) {
+export async function createUserAD(token: string | null, data: CreateUser) {
     const response = await fetch(`${API_URL}/admin/users`, {
         method: "POST",
         headers: {
@@ -20,7 +20,7 @@ export async function createUserAD(token: string, data: CreateUser) {
     return response.json();
 }
 
-export async function getAdminUsers(token: string) {
+export async function getAdminUsers(token: string | null) {
     const response = await fetch(`${API_URL}/admin/users`, {
         method: "GET",
         headers: {
@@ -35,7 +35,7 @@ export async function getAdminUsers(token: string) {
     return response.json();
 }
 
-export async function updateUsername( token: string, userId: number, username: string) {
+export async function updateUsername( token: string | null, userId: string, username: string) {
     
     const response = await fetch(`${API_URL}/admin/users/${userId}`, {
         method: "PATCH",
@@ -53,7 +53,7 @@ export async function updateUsername( token: string, userId: number, username: s
     return response.json();
 }
 
-export async function deleteUser(token: string, userId: number) {
+export async function deleteUser(token: string | null, userId: string) {
     const url = `${API_URL}/admin/users/${userId}`;
 
     const response = await fetch(url, {

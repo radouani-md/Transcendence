@@ -18,6 +18,8 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Profile } from "@/types/profile";
 import { getMyProfile } from "@/lib/api/profile";
+import VideoPlayer from "./VideoPlayer";
+import { useAuth } from "@/context/AuthContext";
 
 
 type ClubCardProps = {
@@ -30,7 +32,8 @@ type PostCardProps = {
 };
 
 export default function PostCard({ post }: PostCardProps) {
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTY4MjM4MjMsImV4cCI6MTc5NjkxMDIyM30.oMLt_e8VpquRF0hN4oeM1BoyveJvSS3Hx3ednTV4GYs";// club
+    const { accessToken, isLoading, user } = useAuth();
+
 
     const toastId = `comments-${post.id}`;
     const [isDeleted, seIsDeleted] = useState(false);
@@ -44,7 +47,9 @@ export default function PostCard({ post }: PostCardProps) {
     const loadingRef = useRef(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const [isLiked, setLike] = useState(post.isLiked);
+    const [isLiked, setLike] = useState(
+        post.isLiked ?? (post._count.reactions ?? 0) > 0
+    ); 
     const [likesCount, setLikesCount] = useState(post._count.reactions);
     const [isCommented, setComment] = useState(false);
     const [commentsCount, setCommentsCount] = useState(post._count.comments);
@@ -54,22 +59,23 @@ export default function PostCard({ post }: PostCardProps) {
 
     const [profile, setProfile] = useState<Profile | null>(null);
 
+
     useEffect(() => {
 
-        if (!token) return;
-        
-        getMyProfile(token)
+        if (!accessToken || isLoading) return;
+
+        getMyProfile(accessToken)
             .then(setProfile)
             .catch(console.error);
     }, []);
 
 
     useEffect(() => {
-        if (!token) return;
+        if (!accessToken || isLoading) return;
         async function fetchComments() {
 
             try {
-                const data: CommentsResponse = await getComments(token, post.id);
+                const data: CommentsResponse = await getComments(accessToken, post.id);
                 setComments(data.comments);
 
                 // setPosts((prev) => { console.log(prev); return prev })
@@ -84,18 +90,20 @@ export default function PostCard({ post }: PostCardProps) {
         }
 
         fetchComments();
-    }, [token]);
-
+    }, [accessToken]);
+    // useEffect(() => {
+    //     setLike(post.isLiked);
+    //     setLikesCount(post._count.reactions);
+    // }, [post.isLiked, post._count.reactions]);
 
     async function increaseDecreaseLikes() {
-
         try {
             if (!isLiked) {
-                await likePost(token, post.id);
+                await likePost(accessToken, post.id);
                 setLikesCount((prev) => prev + 1);
             }
             else {
-                await unlikePost(token, post.id);
+                await unlikePost(accessToken, post.id);
                 setLikesCount((prev) => prev - 1)
             }
             setLike((prev) => !prev);
@@ -109,15 +117,15 @@ export default function PostCard({ post }: PostCardProps) {
 
     async function postCommentHandler() {
 
-        if (!token || !text.trim()) return;
+        if (!accessToken || isLoading || !text.trim()) return;
         try {
-            await postComment(token, post.id, text);
+            await postComment(accessToken, post.id, text);
             setText('');
             toast.success(t("commentAddedToast"), {
                 containerId: toastId,
                 autoClose: 3000,
             })
-            const data = await getComments(token, post.id);
+            const data = await getComments(accessToken, post.id);
             setComments(data.comments);
             setCommentsCount((prev) => prev + 1);
 
@@ -152,18 +160,16 @@ export default function PostCard({ post }: PostCardProps) {
 
     async function deletePostHnadler() {
 
-        if (!token)
+        if (!accessToken || isLoading)
             throw new Error("Token missing");
         try {
-            await deletePost(token, post.id);
+            await deletePost(accessToken, post.id);
             setIsMenuOpen(false);
             seIsDeleted(true);
             toast.success(t("postDeletedToast"))
         }
         catch (error) {
-            toast.error(t("deletePostFailedToast"), {
-                containerId: "comments-toast"
-            })
+            toast.error(t("deletePostFailedToast"))
         }
 
     }
@@ -212,41 +218,43 @@ export default function PostCard({ post }: PostCardProps) {
                 <div className="flex justify-between">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-4">
-                            <Link href={`/profile?userId=${post.id}`}> 
-    
+                            <Link href={`/profile?userId=${post.id}`}>
+
                                 <ProfilePicture path={`/images/users/${profile?.avatarUrl}`} size="size-12" />
-                    
+
                             </Link>
                             <div>
-                                <p className="text-sm font-semibold">mohammed radouani</p>
-                                <p className="text-xs text-[#6B7280]">@radouani-md</p>
+                                <p className="text-sm font-semibold"> {post.fullName} </p>
+                                <p className="text-xs text-[#6B7280]">@{post.username} </p>
                             </div>
                         </div>
 
                     </div>
-                    <div className="relative" ref={menuRef}>
+                    {user?.id === post.userId && (
+                        <div className="relative" ref={menuRef}>
 
-                        <button
-                            type="button"
-                            onClick={() => setIsMenuOpen((prev) => !prev)}
-                            className="p-2 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer shrink-0"
-                            aria-label="Post options"
-                        >
-                            <Ellipsis className="size-5" />
-                        </button>
-                        {isMenuOpen && (
-                            <div className="absolute right-0 top-7 mt-2 w-44 bg-white border border-[#E5E7EB] rounded-lg shadow-lg p-1 z-70">
-                                <button
-                                    type="button"
-                                    onClick={confirmDelete}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#EF4444] hover:bg-[#FEF2F2] rounded-md cursor-pointer"
-                                >
-                                    <Trash2 className="size-4" />
-                                    <span>{t("deletePost")}</span>
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                            <button
+                                type="button"
+                                onClick={() => setIsMenuOpen((prev) => !prev)}
+                                className="p-2 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer shrink-0"
+                                aria-label="Post options"
+                            >
+                                <Ellipsis className="size-5" />
+                            </button>
+                            {isMenuOpen && (
+                                <div className="absolute right-0 top-7 mt-2 w-44 bg-white border border-[#E5E7EB] rounded-lg shadow-lg p-1 z-70">
+                                    <button
+                                        type="button"
+                                        onClick={confirmDelete}
+                                        className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#EF4444] hover:bg-[#FEF2F2] rounded-md cursor-pointer"
+                                    >
+                                        <Trash2 className="size-4" />
+                                        <span>{t("deletePost")}</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
                 <div>
                     <p className="wrap-break-word">{post.content}</p>
@@ -263,12 +271,7 @@ export default function PostCard({ post }: PostCardProps) {
                 )}
 
                 {post.media.length > 0 && post.media[0].type === "VIDEO" && (
-                    <video
-                        src={`/${post.media[0].url}`}
-                        controls
-                        preload="metadata"
-                        className="w-full rounded-2xl h-64 sm:h-100 aspect-video object-cover"
-                    />
+                    <VideoPlayer path={`/${post.media[0].url}`} />
                 )}
                 <div className="border-t border-[#E5E7EB]" />
 
@@ -279,7 +282,7 @@ export default function PostCard({ post }: PostCardProps) {
                         onClick={increaseDecreaseLikes}
                         className={`flex items-center gap-2 px-2 sm:px-3 py-2 font-medium  hover:text-[#FF4D00] ${isLiked ? "text-[#FF4D00]" : "text-[#6B7280]"} rounded-lg cursor-pointer transition-colors duration-200`}
                     >
-                        <Heart fill={`${isLiked ? "#FF4D00" : "transparent"}`} className="w-5 h-5 " />
+                        <Heart className={`w-5 h-5 ${isLiked ? "text-[#FF4D00] fill-[#FF4D00]" : "transparent"}`} />
                         <span>{likesCount}</span>
                     </button>
 
@@ -319,9 +322,29 @@ export default function PostCard({ post }: PostCardProps) {
                             </div>
 
                             <div className="flex-1 flex flex-col overflow-y-auto p-4 gap-5">
-                                {comments.map((comment) => (
-                                    <CommentCard key={comment.id} comment={comment} />
-                                ))}
+
+                                {comments.length === 0 ? (
+                                    <div className="flex flex-1 flex-col items-center justify-center text-center p-10">
+
+                                        <MessageCircle className="w-12 h-12 text-[#0055FF] mb-4" />
+
+                                        <h2 className="text-xl font-semibold text-[#111111]">
+                                            {t("noCommentsTitle")}
+                                        </h2>
+
+                                        <p className="text-sm text-[#6B7280] mt-2">
+                                            {t("noCommentsDescription")}
+                                        </p>
+
+                                    </div>
+                                ) : (
+                                    comments.map((comment) => (
+                                        <CommentCard
+                                            key={comment.id}
+                                            comment={comment}
+                                        />
+                                    ))
+                                )}
 
                             </div>
                             <div ref={observerRef} />

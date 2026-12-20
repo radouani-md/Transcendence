@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type SubmitEvent } from "react";
@@ -7,10 +8,16 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
 
+// NEW: Import the shared authentication context.
+import { useAuth } from "@/context/AuthContext";
+
 export default function Login() {
   const t = useTranslations("auth");
   const language = useLocale();
   const router = useRouter();
+
+  // NEW: Get the login function from AuthContext.
+  const { login } = useAuth();
 
   const isArabic = language === "ar";
 
@@ -20,6 +27,9 @@ export default function Login() {
   const [messageType, setMessageType] = useState<"error" | "success">("error");
   const [showPassword, setShowPassword] = useState(false);
 
+  // NEW: Prevent multiple login submissions.
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   function changeLanguage() {
     const newLanguage = language === "en" ? "ar" : "en";
 
@@ -27,11 +37,37 @@ export default function Login() {
     router.refresh();
   }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  // UPDATED: Authenticate using the real backend through AuthContext.
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setMessageType("success");
-    setMessage(t("loginSuccessMessage"));
+    // Clear any previous message.
+    setMessage("");
+    setIsSubmitting(true);
+
+    try {
+      // Send the email and password to the backend.
+      await login(email, password);
+
+      // Display the existing translated success message.
+      setMessageType("success");
+      setMessage(t("loginSuccessMessage"));
+
+      // Redirect the authenticated user to the home page.
+      router.replace("/home");
+    } catch (error) {
+      // Display the error returned by the backend.
+      setMessageType("error");
+
+      if (error instanceof Error) {
+        setMessage(error.message);
+      } else {
+        setMessage("Login failed. Please try again.");
+      }
+    } finally {
+      // Re-enable the login button.
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -171,9 +207,10 @@ export default function Login() {
           {/* Login Button */}
           <button
             type="submit"
-            className="w-full rounded-lg bg-blue-600 py-3 font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700"
+            disabled={isSubmitting}
+            className="w-full rounded-lg bg-blue-600 py-3 font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {t("loginButton")}
+            {isSubmitting ? "Signing in..." : t("loginButton")}
           </button>
         </form>
 
@@ -181,6 +218,7 @@ export default function Login() {
         {message && (
           <p
             role="status"
+            aria-live="polite"
             className={`mt-4 text-center text-sm ${
               messageType === "success" ? "text-green-600" : "text-red-600"
             }`}

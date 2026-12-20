@@ -5,6 +5,7 @@ export const translations = {
     marketplace: "Marketplace",
     chat: "Chat",
     profile: "Profile",
+    standings: "Standings",
     notifications: "Notifications",
     globalFeed: "Global Feed",
     searchPlaceholder: "Search...",
@@ -14,6 +15,8 @@ export const translations = {
     settings: "Settings",
     writeComment: "Write a comment...",
     commentsTitle: "Comments",
+    noCommentsTitle: "No comments yet",
+    noCommentsDescription: "Be the first to share your thoughts on this post!",
     deletePost: "Delete post",
     confirmDeletePost: "Are you sure you want to delete this product?",
     deletePostWarning: "This action cannot be undone.",
@@ -132,8 +135,14 @@ export const translations = {
     updateUsernameFailedToast: "Couldn’t update the username.",
     userCreatedToast: "User added successfully.",
     createUserFailedToast: "Couldn’t add the user.",
+    fullName: "Full name",
+    fullNamePlaceholder: "Enter your full name",
     userDeletedToast: "User deleted.",
     deleteUserFailedToast: "Couldn’t delete the user.",
+    logout: "Log out",
+    confirmLogoutTitle: "Log out?",
+    confirmLogoutDescription:
+      "Are you sure you want to log out of your account?",
 
     // =================================
     // AUTHENTICATION
@@ -150,8 +159,7 @@ export const translations = {
       hidePassword: "Hide password",
 
       loginButton: "Log In to FanZone",
-      loginSuccessMessage:
-        "Login form submitted! Backend is not connected yet.",
+      loginSuccessMessage: "Login successful! Redirecting...",
 
       orContinueWith: "OR CONTINUE WITH",
 
@@ -162,14 +170,12 @@ export const translations = {
       signupSubtitle: "Create your account and connect with fans worldwide.",
       profilePictureOptional: "Profile picture (optional)",
       fullName: "Full Name",
-      enterFullName: "Enter your full name",
+      enterfullName: "Enter your full name",
       enterUsername: "Enter your username",
       confirmPassword: "Confirm Password",
       confirmYourPassword: "Confirm your password",
       hideConfirmPassword: "Hide confirm password",
       showConfirmPassword: "Show confirm password",
-      hidePassword: "Hide password",
-      showPassword: "Show password",
       chooseRole: "Choose your role",
       fanRole: "Fan",
       clubRole: "Club",
@@ -184,9 +190,9 @@ export const translations = {
         "Please agree to the Terms of Service and Privacy Policy.",
       passwordsDoNotMatch: "Passwords do not match!",
       signupFanSuccess:
-        "Signup form submitted for the fan role! Backend is not connected yet.",
+        "Your Fan account has been created successfully! Redirecting you to login...",
       signupClubSuccess:
-        "Signup form submitted for the club role! Backend is not connected yet.",
+        "Your Club account has been created successfully! Redirecting you to login...",
       username: "Username",
 
       twoFactorTitle: "Two-Factor Authentication",
@@ -332,6 +338,8 @@ export const translations = {
 
     commentAddedToast: "تمت إضافة التعليق بنجاح!",
     addCommentFailedToast: "تعذّرت إضافة التعليق.",
+    noCommentsTitle: "لا توجد تعليقات بعد",
+    noCommentsDescription: "كن أول من يشارك رأيه في هذا المنشور!",
     postDeletedToast: "تم حذف المنشور بنجاح!",
     deletePostFailedToast: "تعذّر حذف المنشور.",
 
@@ -371,6 +379,7 @@ export const translations = {
     edit: "تعديل",
     currencyMAD: "دم",
     sendMessage: "مراسلة",
+    standings: "الترتيب",
 
     loadProductsFailedToast: "تعذّر تحميل المنتجات. حاول مرة أخرى.",
     productFieldsRequiredToast: "أضف اسم المنتج وسعره وصورته.",
@@ -424,6 +433,8 @@ export const translations = {
     password: "كلمة المرور",
     usernamePlaceholder: "أدخل اسم المستخدم",
     emailPlaceholder: "أدخل عنوان البريد الإلكتروني",
+    fullNamePlaceholder: "أدخل اسمك الكامل",
+
     passwordPlaceholder: "أدخل كلمة المرور",
 
     editUserLabel: "تعديل حساب",
@@ -437,6 +448,9 @@ export const translations = {
     createUserFailedToast: "تعذّرت إضافة المستخدم.",
     userDeletedToast: "تم حذف المستخدم.",
     deleteUserFailedToast: "تعذّر حذف المستخدم.",
+    logout: "تسجيل الخروج",
+    confirmLogoutTitle: "تسجيل الخروج؟",
+    confirmLogoutDescription: "هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟",
 
     // =================================
     // AUTHENTICATION
@@ -453,8 +467,7 @@ export const translations = {
       hidePassword: "إخفاء كلمة المرور",
 
       loginButton: "تسجيل الدخول إلى FanZone",
-      loginSuccessMessage:
-        "تم إرسال نموذج تسجيل الدخول! لم يتم ربط الواجهة بالخادم بعد.",
+      loginSuccessMessage: "تم تسجيل الدخول بنجاح! جارٍ تحويلك...",
 
       orContinueWith: "أو تابع باستخدام",
 
@@ -465,14 +478,12 @@ export const translations = {
       signupSubtitle: "أنشئ حسابك وتواصل مع مشجعي كرة القدم حول العالم.",
       profilePictureOptional: "الصورة الشخصية (اختياري)",
       fullName: "الاسم الكامل",
-      enterFullName: "أدخل اسمك الكامل",
+      enterfullName: "أدخل اسمك الكامل",
       enterUsername: "أدخل اسم المستخدم",
       confirmPassword: "تأكيد كلمة المرور",
       confirmYourPassword: "أعد إدخال كلمة المرور",
       hideConfirmPassword: "إخفاء كلمة المرور المؤكدة",
       showConfirmPassword: "إظهار كلمة المرور المؤكدة",
-      hidePassword: "إخفاء كلمة المرور",
-      showPassword: "إظهار كلمة المرور",
       chooseRole: "اختر نوع حسابك",
       fanRole: "مشجع",
       clubRole: "نادي",
@@ -486,9 +497,9 @@ export const translations = {
       signupAgreeError: "يرجى الموافقة على شروط الخدمة وسياسة الخصوصية.",
       passwordsDoNotMatch: "كلمتا المرور غير متطابقتين!",
       signupFanSuccess:
-        "تم إرسال نموذج التسجيل لحساب المشجع! لم يتم ربط الواجهة بالخادم بعد.",
+        "تم إنشاء حساب المشجع بنجاح! سيتم توجيهك إلى صفحة تسجيل الدخول...",
       signupClubSuccess:
-        "تم إرسال نموذج التسجيل لحساب النادي! لم يتم ربط الواجهة بالخادم بعد.",
+        "تم إنشاء حساب النادي بنجاح! سيتم توجيهك إلى صفحة تسجيل الدخول...",
       username: "اسم المستخدم",
 
       twoFactorTitle: "المصادقة الثنائية",
@@ -602,6 +613,156 @@ export const translations = {
       otherPositions: "المراكز الأخرى",
       team: "النادي",
     },
+  },
+  fr: {
+    home: "Accueil",
+    matches: "Matchs",
+    marketplace: "Boutique",
+    chat: "Discussion",
+    profile: "Profil",
+    notifications: "Notifications",
+    globalFeed: "Fil d’actualité",
+    searchPlaceholder: "Rechercher...",
+    switchLanguage: "Changer de langue",
+    dashboard: "Tableau de bord",
+    tickets: "Billets",
+    settings: "Paramètres",
+    writeComment: "Écrire un commentaire...",
+    commentsTitle: "Commentaires",
+    deletePost: "Supprimer la publication",
+    confirmDeletePost: "Voulez-vous vraiment supprimer cette publication ?",
+    deletePostWarning: "Cette action est irréversible.",
+    cancel: "Annuler",
+    delete: "Supprimer",
+    noCommentsTitle: "Aucun commentaire pour le moment",
+    noCommentsDescription: "Soyez le premier à donner votre avis sur cette publication !",
+    commentAddedToast: "Commentaire ajouté avec succès !",
+    addCommentFailedToast: "Impossible d’ajouter le commentaire.",
+    postDeletedToast: "Publication supprimée avec succès !",
+    deletePostFailedToast: "Impossible de supprimer la publication.",
+
+    exploreTouchline: "Découvrir Touchline",
+    footballMatches: "Matchs de football",
+    exploreFixtures: "Découvrez le calendrier et les résultats",
+    buySell: "Achetez et vendez des articles de football",
+    messages: "Messages",
+    connectFans: "Échangez avec les passionnés de football",
+    communityGuidelines: "Règles de la communauté",
+    respectFans: "Respectez les autres supporters et les clubs.",
+    friendlyDiscussions: "Gardez des discussions amicales.",
+    sharePassion: "Partagez votre passion pour le football.",
+    footerCopyright: "© 2026 Touchline · Conçu pour les passionnés de football",
+
+    postPlaceholder: "À quoi pensez-vous ?",
+    photo: "Photo",
+    video: "Vidéo",
+    sharePost: "Publier",
+
+    sellProduct: "Vendre un produit",
+    sellProductDescription:
+      "Proposez vos articles de football à la communauté.",
+    uploadProduct: "Ajouter une image",
+    productName: "Nom du produit",
+    fullNamePlaceholder: "Saisissez votre nom complet",
+    productNamePlaceholder: "Saisissez le nom du produit...",
+    productPrice: "Prix du produit (MAD)",
+    productPricePlaceholder: "Saisissez le prix du produit...",
+    submit: "Valider",
+
+    marketplaceDescription: "Parcourez et gérez les produits",
+    allProducts: "Tous les produits",
+    myProducts: "Mes produits",
+
+    newProductBadge: "NOUVEAU",
+    productSeller: "Par",
+    buy: "Acheter",
+    edit: "Modifier",
+    currencyMAD: "MAD",
+    sendMessage: "Contacter",
+
+    loadProductsFailedToast:
+      "Impossible de charger les produits. Veuillez réessayer.",
+    productFieldsRequiredToast: "Ajoutez un nom, un prix et une image.",
+    productPriceTooLongToast:
+      "Le prix ne doit pas dépasser 7 caractères, séparateur décimal compris.",
+    productImageRequiredToast: "Choisissez une image pour votre produit.",
+    productImageTooLargeToast: "Choisissez une image de 50 Mo maximum.",
+    productListedToast: "Votre produit est maintenant en vente.",
+    listProductFailedToast:
+      "Impossible de publier votre produit. Veuillez réessayer.",
+    productPurchasedToast: "Produit acheté avec succès !",
+    purchaseProductFailedToast:
+      "Impossible de finaliser votre achat. Veuillez réessayer.",
+    editProduct: "Modifier le produit",
+    closeEditProduct: "Fermer la fenêtre de modification",
+    productEditRequiredToast:
+      "Modifiez le nom, le prix ou l’image avant d’enregistrer.",
+    productUpdatedToast: "Produit mis à jour avec succès.",
+    updateProductFailedToast:
+      "Impossible de modifier le produit. Veuillez réessayer.",
+    productDeletedToast: "Produit supprimé avec succès.",
+    deleteProductFailedToast:
+      "Impossible de supprimer le produit. Veuillez réessayer.",
+
+    postFieldsRequiredToast: "Veuillez remplir les champs obligatoires.",
+    postPublishedToast: "Votre publication a été publiée avec succès.",
+    postFileTooLargeToast:
+      "Ce fichier est trop volumineux. Choisissez un fichier plus petit.",
+    postImageRequiredToast: "Veuillez choisir une image.",
+    postVideoRequiredToast: "Veuillez choisir une vidéo.",
+
+    noPostsTitle: "Aucune publication pour le moment",
+    noPostsDescription:
+      "Aucune publication disponible pour le moment. Revenez plus tard pour découvrir les actualités de vos clubs préférés !",
+    noProductsTitle: "Aucun produit pour le moment",
+    noProductsDescription:
+      "Aucun produit disponible pour le moment. Revenez plus tard pour découvrir les nouveautés !",
+
+    adminDashboard: "Tableau de bord administrateur",
+    totalUsers: "Nombre total d’utilisateurs",
+    clubs: "Clubs",
+    fans: "Supporters",
+
+    userManagement: "Gestion des utilisateurs",
+    userManagementDescription: "Gérez les utilisateurs et les clubs inscrits",
+    searchUsersPlaceholder: "Rechercher un utilisateur...",
+    addUser: "Ajouter un utilisateur",
+
+    user: "Utilisateur",
+    accountType: "Type de compte",
+    actions: "Actions",
+    roleClub: "Club",
+    roleFan: "Supporter",
+    roleAdmin: "Administrateur",
+    addUserDescription: "Saisissez les informations du nouvel utilisateur.",
+    createUser: "Créer un utilisateur",
+    editUser: "Modifier l’utilisateur",
+    editUserDescription: "Modifiez le nom d’utilisateur.",
+    saveChanges: "Enregistrer les modifications",
+
+    username: "Nom d’utilisateur",
+    email: "Adresse e-mail",
+    password: "Mot de passe",
+    usernamePlaceholder: "Saisissez un nom d’utilisateur",
+    emailPlaceholder: "Saisissez une adresse e-mail",
+    passwordPlaceholder: "Saisissez un mot de passe",
+
+    editUserLabel: "Modifier",
+    deleteUserLabel: "Supprimer",
+    confirmDeleteUser: "Voulez-vous vraiment supprimer ce compte ?",
+
+    usernameRequiredToast: "Veuillez saisir un nom d’utilisateur.",
+    usernameUpdatedToast: "Nom d’utilisateur mis à jour avec succès.",
+    updateUsernameFailedToast: "Impossible de modifier le nom d’utilisateur.",
+    userCreatedToast: "Utilisateur ajouté avec succès.",
+    createUserFailedToast: "Impossible d’ajouter l’utilisateur.",
+    userDeletedToast: "Utilisateur supprimé avec succès.",
+    deleteUserFailedToast: "Impossible de supprimer l’utilisateur.",
+
+    logout: "Se déconnecter",
+    confirmLogoutTitle: "Se déconnecter ?",
+    confirmLogoutDescription:
+      "Voulez-vous vraiment vous déconnecter de votre compte ?",
   },
 };
 

@@ -384,10 +384,6 @@ export type ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput = {
   deleteMany?: Prisma.ProfilePhotoScalarWhereInput | Prisma.ProfilePhotoScalarWhereInput[]
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
-}
-
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }

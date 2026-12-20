@@ -2,12 +2,12 @@
 
 import productImage from "../../public/images/kora3.jpg"
 import Image from "next/image";
-import { ProfilePicture } from "./ProfilePicture";
 import { Product } from "@/types/product";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { postBuyingProducts } from "@/lib/api/marketplace";
 import { useTranslations } from "next-intl";
+import { useAuth } from "@/context/AuthContext";
 
 
 type ProductCardProps = {
@@ -17,16 +17,17 @@ type ProductCardProps = {
 const ProductCard = ({ product }: ProductCardProps) => {
 
     const [isBought, setIsBought] = useState(product.isBought);
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjgwODI4MCwiZXhwIjoxNzk2ODk0NjgwfQ.asmZGd-IwiXLQdCaUZi4sQy8o9FoJTD9sDGAW20ou4s";
+    const { accessToken, isLoading, user } = useAuth();
+
 
     const t = useTranslations();
 
     async function handelBuying() {
-        if (!token)
+        if (!accessToken || isLoading)
             return;
         //if () mo9aranat user m3a his product ERROR: The seller can't buy his product
         try {
-            await postBuyingProducts(token, product.id);
+            await postBuyingProducts(accessToken, product.id);
             setIsBought(true);
             toast.success(t("productPurchasedToast"));
 
@@ -45,7 +46,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
     return (
 
-        <article className="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden">
+        <article className="bg-white rounded-xl border  border-[#E5E7EB] overflow-hidden">
             <Image
                 src={`/${product.imageUrl}`}   //1200 × 400
                 width={0}
@@ -65,7 +66,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
                     {/* <ProfilePicture path="" size="size-8" /> */}
 
                     <span className="text-xs text-[#6B7280] truncate">
-                        {t("productSeller")} Mohammed Radouani
+                        {t("productSeller")} {product.fullName}
                     </span>
                 </div>
                 <div className="flex justify-between">
@@ -73,7 +74,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
                         {product.price} {t("currencyMAD")}
                     </p>
                     <button
-                        className={` text-sm h-8 px-2 py-1 rounded-lg font-medium cursor-pointer  ${isBought ? "bg-[#0055FF] text-white hover:bg-[#0055ffe0]" : "hover:bg-[#E64500] bg-[#FF4D00]  text-white"} transition-colors duration-200`}
+                        disabled={user?.id === product.sellerId}
+                        className={` text-sm h-8 px-2 py-1 rounded-lg font-medium cursor-pointer disabled:bg-[#FFD6C4] disabled:text-[#A63B0A] disabled:cursor-not-allowed transition-colors duration-200  ${isBought ? "bg-[#0055FF] text-white hover:bg-[#0055ffe0]" : "hover:bg-[#E64500] bg-[#FF4D00]  text-white"} transition-colors duration-200`}
                         onClick={() => {
                             isBought ?
                                 redirecting()

@@ -28,19 +28,17 @@ export type AggregateListing = {
 
 export type ListingAvgAggregateOutputType = {
   id: number | null
-  sellerId: number | null
   price: runtime.Decimal | null
 }
 
 export type ListingSumAggregateOutputType = {
   id: number | null
-  sellerId: number | null
   price: runtime.Decimal | null
 }
 
 export type ListingMinAggregateOutputType = {
   id: number | null
-  sellerId: number | null
+  sellerId: string | null
   title: string | null
   price: runtime.Decimal | null
   imageUrl: string | null
@@ -51,7 +49,7 @@ export type ListingMinAggregateOutputType = {
 
 export type ListingMaxAggregateOutputType = {
   id: number | null
-  sellerId: number | null
+  sellerId: string | null
   title: string | null
   price: runtime.Decimal | null
   imageUrl: string | null
@@ -75,13 +73,11 @@ export type ListingCountAggregateOutputType = {
 
 export type ListingAvgAggregateInputType = {
   id?: true
-  sellerId?: true
   price?: true
 }
 
 export type ListingSumAggregateInputType = {
   id?: true
-  sellerId?: true
   price?: true
 }
 
@@ -207,7 +203,7 @@ export type ListingGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ListingGroupByOutputType = {
   id: number
-  sellerId: number
+  sellerId: string
   title: string
   price: runtime.Decimal
   imageUrl: string
@@ -241,7 +237,7 @@ export type ListingWhereInput = {
   OR?: Prisma.ListingWhereInput[]
   NOT?: Prisma.ListingWhereInput | Prisma.ListingWhereInput[]
   id?: Prisma.IntFilter<"Listing"> | number
-  sellerId?: Prisma.IntFilter<"Listing"> | number
+  sellerId?: Prisma.UuidFilter<"Listing"> | string
   title?: Prisma.StringFilter<"Listing"> | string
   price?: Prisma.DecimalFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFilter<"Listing"> | string
@@ -268,7 +264,7 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ListingWhereInput | Prisma.ListingWhereInput[]
   OR?: Prisma.ListingWhereInput[]
   NOT?: Prisma.ListingWhereInput | Prisma.ListingWhereInput[]
-  sellerId?: Prisma.IntFilter<"Listing"> | number
+  sellerId?: Prisma.UuidFilter<"Listing"> | string
   title?: Prisma.StringFilter<"Listing"> | string
   price?: Prisma.DecimalFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFilter<"Listing"> | string
@@ -299,7 +295,7 @@ export type ListingScalarWhereWithAggregatesInput = {
   OR?: Prisma.ListingScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ListingScalarWhereWithAggregatesInput | Prisma.ListingScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Listing"> | number
-  sellerId?: Prisma.IntWithAggregatesFilter<"Listing"> | number
+  sellerId?: Prisma.UuidWithAggregatesFilter<"Listing"> | string
   title?: Prisma.StringWithAggregatesFilter<"Listing"> | string
   price?: Prisma.DecimalWithAggregatesFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringWithAggregatesFilter<"Listing"> | string
@@ -309,7 +305,7 @@ export type ListingScalarWhereWithAggregatesInput = {
 }
 
 export type ListingCreateInput = {
-  sellerId: number
+  sellerId: string
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
@@ -321,7 +317,7 @@ export type ListingCreateInput = {
 
 export type ListingUncheckedCreateInput = {
   id?: number
-  sellerId: number
+  sellerId: string
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
@@ -332,7 +328,7 @@ export type ListingUncheckedCreateInput = {
 }
 
 export type ListingUpdateInput = {
-  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
@@ -344,7 +340,7 @@ export type ListingUpdateInput = {
 
 export type ListingUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
@@ -356,7 +352,7 @@ export type ListingUncheckedUpdateInput = {
 
 export type ListingCreateManyInput = {
   id?: number
-  sellerId: number
+  sellerId: string
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
@@ -366,7 +362,7 @@ export type ListingCreateManyInput = {
 }
 
 export type ListingUpdateManyMutationInput = {
-  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
@@ -377,7 +373,7 @@ export type ListingUpdateManyMutationInput = {
 
 export type ListingUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
@@ -399,7 +395,6 @@ export type ListingCountOrderByAggregateInput = {
 
 export type ListingAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  sellerId?: Prisma.SortOrder
   price?: Prisma.SortOrder
 }
 
@@ -427,21 +422,12 @@ export type ListingMinOrderByAggregateInput = {
 
 export type ListingSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  sellerId?: Prisma.SortOrder
   price?: Prisma.SortOrder
 }
 
 export type ListingScalarRelationFilter = {
   is?: Prisma.ListingWhereInput
   isNot?: Prisma.ListingWhereInput
-}
-
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -464,6 +450,14 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type ListingCreateNestedOneWithoutBuyersInput = {
   create?: Prisma.XOR<Prisma.ListingCreateWithoutBuyersInput, Prisma.ListingUncheckedCreateWithoutBuyersInput>
   connectOrCreate?: Prisma.ListingCreateOrConnectWithoutBuyersInput
@@ -479,7 +473,7 @@ export type ListingUpdateOneRequiredWithoutBuyersNestedInput = {
 }
 
 export type ListingCreateWithoutBuyersInput = {
-  sellerId: number
+  sellerId: string
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
@@ -490,7 +484,7 @@ export type ListingCreateWithoutBuyersInput = {
 
 export type ListingUncheckedCreateWithoutBuyersInput = {
   id?: number
-  sellerId: number
+  sellerId: string
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
@@ -516,7 +510,7 @@ export type ListingUpdateToOneWithWhereWithoutBuyersInput = {
 }
 
 export type ListingUpdateWithoutBuyersInput = {
-  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
@@ -527,7 +521,7 @@ export type ListingUpdateWithoutBuyersInput = {
 
 export type ListingUncheckedUpdateWithoutBuyersInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  sellerId?: Prisma.IntFieldUpdateOperationsInput | number
+  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
@@ -628,7 +622,7 @@ export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
-    sellerId: number
+    sellerId: string
     title: string
     price: runtime.Decimal
     imageUrl: string
@@ -1060,7 +1054,7 @@ export interface Prisma__ListingClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface ListingFieldRefs {
   readonly id: Prisma.FieldRef<"Listing", 'Int'>
-  readonly sellerId: Prisma.FieldRef<"Listing", 'Int'>
+  readonly sellerId: Prisma.FieldRef<"Listing", 'String'>
   readonly title: Prisma.FieldRef<"Listing", 'String'>
   readonly price: Prisma.FieldRef<"Listing", 'Decimal'>
   readonly imageUrl: Prisma.FieldRef<"Listing", 'String'>

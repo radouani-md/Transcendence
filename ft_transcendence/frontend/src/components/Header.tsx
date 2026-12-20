@@ -15,10 +15,12 @@ import { translations } from "@/lib/translations";
 // add youssef
 import { useEffect, useState } from "react";
 import { getMyProfile } from "@/lib/api/profile";
-import type { Profile } from "@/lib/api/profile";
+import type { Profile } from "@/types/profile";
+import { useAuth } from "@/context/AuthContext";
 
 
 const Header = () => {
+    const { accessToken, isLoading, user } = useAuth();
     const pathname = usePathname();
     const isNotification = pathname === "/notification"
 
@@ -26,9 +28,8 @@ const Header = () => {
     const t = useTranslations();
     const router = useRouter();
 
-    function changeLanguage() {
-        const newLanguage = language === "en" ? "ar" : "en";
 
+    function changeLanguage(newLanguage: string) {
         document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
         router.refresh();
     }
@@ -37,14 +38,14 @@ const Header = () => {
 
     useEffect(() => {
         // const token = sessionStorage.getItem("access_token"); // add youssef
-        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjgwODI4MCwiZXhwIjoxNzk2ODk0NjgwfQ.asmZGd-IwiXLQdCaUZi4sQy8o9FoJTD9sDGAW20ou4s";
 
-        if (!token) return;
 
-        getMyProfile(token)
+        if (!accessToken || isLoading || user?.role === "ADMIN") return;
+
+        getMyProfile(accessToken)
             .then(setProfile)
             .catch(console.error);
-    }, []);
+    }, [accessToken]);
 
     return (
         <header className="fixed top-0 right-0 left-67 z-30 h-20 bg-white border-b border-[#E5E7EB]">
@@ -80,14 +81,20 @@ const Header = () => {
                         <Store className="w-4 h-4 shrink-0" />
                         <span className="hidden xl:inline">	{t("marketplace")}</span>
                     </Link>
-                    <button
-                        type="button"
-                        onClick={changeLanguage}
-                        className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2 text-sm font-medium hover:bg-[#E5E7EB]"
-                    >
+                    <div className="flex items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-2 hover:bg-[#E5E7EB]">
                         <Languages className="h-4 w-4" />
-                        {language === "en" ? "EN" : "AR"}
-                    </button>
+
+                        <select
+                            value={language}
+                            onChange={(e) => changeLanguage(e.target.value)}
+                            aria-label={t("switchLanguage")}
+                            className="cursor-pointer bg-transparent text-sm font-medium outline-none"
+                        >
+                            <option value="en">EN</option>
+                            <option value="fr">FR</option>
+                            <option value="ar">AR</option>
+                        </select>
+                    </div>
                     <Link href="/notification" className="relative shrink-0">
                         <Bell
                             className={`h-6 w-6 ${isNotification ? "text-[#0055FF]" : "text-[#111111]"
@@ -98,19 +105,21 @@ const Header = () => {
                         )}
                     </Link>
 
-                    <Link href="/profile" className="flex items-center gap-3 shrink-0">
+                    {user?.role !== "ADMIN" && (
+                        <Link href="/profile" className="flex items-center gap-3 shrink-0">
 
-                        <ProfilePicture size="size-10" path={`/images/users/${profile?.avatarUrl}`} />
+                            <ProfilePicture size="size-10" path={`/images/users/${profile?.avatarUrl}`} />
 
-                        <div className="hidden xl:flex flex-col min-w-0 max-w-40">
-                            <p className="text-sm font-semibold truncate">
-                                {profile?.fullname}
-                            </p>
-                            <p className="text-xs text-[#6B7280] truncate">
-                                @{profile?.username}
-                            </p>
-                        </div>
-                    </Link>
+                            <div className="hidden xl:flex flex-col min-w-0 max-w-40">
+                                <p className="text-sm font-semibold truncate">
+                                    {user?.fullName}
+                                </p>
+                                <p className="text-xs text-[#6B7280] truncate">
+                                    @{user?.username}
+                                </p>
+                            </div>
+                        </Link>
+                    )}
 
                 </div>
             </div>

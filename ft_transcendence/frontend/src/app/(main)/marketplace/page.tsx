@@ -2,10 +2,13 @@
 
 import ProductCard from "@/components/ProductCard";
 import ProductCardEdit from "@/components/ProductCardEdit";
+import { useAuth } from "@/context/AuthContext";
 import { getProduct, postProduct } from "@/lib/api/marketplace";
+import { getMyProfile } from "@/lib/api/profile";
 import { ProductResponse } from "@/types/product";
 import { Product } from "@/types/product";
-import { CloudUpload, Plus, RollerCoaster, ShoppingBag } from "lucide-react";
+import { Profile } from "@/types/profile";
+import { CloudUpload, LoaderCircle, Plus, RollerCoaster, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -17,31 +20,37 @@ export type Role = {
 }
 
 export default function Marcketplace() {
+    const { accessToken, isLoading, user } = useAuth();
 
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6IkZBTiIsImlhdCI6MTc5NjgwODI4MCwiZXhwIjoxNzk2ODk0NjgwfQ.asmZGd-IwiXLQdCaUZi4sQy8o9FoJTD9sDGAW20ou4s";
 
-    const role: Role = { roles: "CLUB" };
     const [media, setMedia] = useState<File | null>(null);
     const [products, setProduct] = useState<Product[]>([]);
+
+
     const [nextCursor, setNextCursor] = useState<number | null>(null);
-    const [hasMorePosts, setHasMorePosts] = useState(true);
+    const [hasMoreProducts, setHasMoreProducts] = useState(true);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
-    const [titleTxt, setTitleTxt] = useState('')
-    const [price, setPrice] = useState('')
+    const [isFetching, setIsFetching] = useState(true);
+    const [fetchError, setFetchError] = useState(false);
+
     const loadingRef = useRef(false);
     const observerRef = useRef<HTMLDivElement | null>(null);
+
+    const [titleTxt, setTitleTxt] = useState('');
+    const [price, setPrice] = useState('');
     const [activeTab, setActiveTab] = useState<"all" | "mine">("all");
+
+
     const t = useTranslations();
-    const router = useRouter()
+    const router = useRouter();
 
 
-    // let activeTab: string = "all";
 
-
-    async function loadMorePosts() {
+    async function loadMoreProducts() {
         if (
-            !token ||
-            !hasMorePosts ||
+            !accessToken ||
+            isLoading ||
+            !hasMoreProducts ||
             nextCursor === null ||
             isLoadingMore ||
             loadingRef.current
@@ -49,17 +58,26 @@ export default function Marcketplace() {
 
         loadingRef.current = true;
         setIsLoadingMore(true);
+
         try {
-            const data = await getProduct(token, nextCursor);
-            setProduct((prev) => [...prev, ...data.newProduct]);
-            setNextCursor(data.nextCursor);
-            setHasMorePosts(data.hasMoreProduct);
+            const data: ProductResponse = await getProduct(accessToken, nextCursor);
+
+            setProduct((prev) => {
+                const newProducts = data.newProduct.filter(
+                    (product) => !prev.some((p) => p.id === product.id)
+                );
+
+                return [...prev, ...newProducts];
+            }); setNextCursor(data.nextCursor);
+            setHasMoreProducts(data.hasMoreProduct);
         }
         catch (error) {
             console.error("Failed to fetch products:", error);
+            toast.error(t("listProductFailedToast"));
         }
         finally {
             loadingRef.current = false;
+            setIsFetching(false)
             setIsLoadingMore(false);
         }
     }
@@ -67,64 +85,78 @@ export default function Marcketplace() {
 
 
     useEffect(() => {
-        if (!token) return;
+        if (!accessToken || isLoading) return;
+
         let cancelled = false;
 
         async function fetchProducts() {
             loadingRef.current = true;
 
+
             try {
-                const data: ProductResponse = await getProduct(token);
+                const data: ProductResponse = await getProduct(accessToken);
+
                 if (cancelled) return;
+
                 setProduct(data.newProduct);
                 setNextCursor(data.nextCursor);
-                setHasMorePosts(data.hasMoreProduct);
-
-                // setPosts((prev) => { console.log(prev); return prev })
-
+                setHasMoreProducts(data.hasMoreProduct);
             }
             catch (error) {
                 toast.error(t("listProductFailedToast"));
             }
             finally {
                 loadingRef.current = false;
+                setIsFetching(false);
             }
         }
 
         fetchProducts();
+
         return () => {
             cancelled = true;
         };
-    }, [token]);
+
+    }, [accessToken, isLoading, t]);
 
     useEffect(() => {
         const element = observerRef.current;
+
         if (
             !element ||
-            !token ||
-            !hasMorePosts ||
+            !accessToken ||
+            isLoading ||
+            isFetching ||
+            !hasMoreProducts ||
             nextCursor === null ||
             isLoadingMore
         ) return;
 
         const observer = new IntersectionObserver((entries) => {
+
             if (entries[0].isIntersecting) {
-                loadMorePosts();
+                loadMoreProducts();
             }
         });
-        observer.observe(element);
-        function cleanup() {
-            observer.disconnect();
-        }
-        return cleanup;
 
-    }, [nextCursor, hasMorePosts, isLoadingMore, token]);
+        observer.observe(element);
+
+        return () => {
+            observer.disconnect();
+        };
+
+    }, [
+        nextCursor,
+        hasMoreProducts,
+        isLoadingMore,
+        accessToken,
+        isLoading,
+    ]);
 
 
     async function postProductHandler() {
-        if (!token) return;
+        if (!accessToken || isLoading) return;
         if (!media || price === "" || price.length > 7 || !titleTxt.trim()) {
-            // console.log(`${media}, ${price}, ${titleTxt}`)
             if (price.length > 7)
                 toast.error("Price too large");
             toast.error(t("productFieldsRequiredToast"));
@@ -132,25 +164,24 @@ export default function Marcketplace() {
         }
         try {
 
-            await postProduct(token, media, titleTxt, Number(price));
+            await postProduct(accessToken, media, titleTxt, Number(price));
             setTitleTxt('');
             setPrice('');
+            setMedia(null);
             toast.success(t("productListedToast"));
             router.refresh();
         }
         catch (error) {
             console.log("Failed to post Product");
         }
-
     }
 
     const visibleProduct = products.filter((product) => {
-        if (activeTab === 'all')
-            return (true);
-        return (product.sellerId === 2);
+        if (activeTab === 'all') {
+            return product;
+        }
+        return (product.sellerId === (user?.id));
     })
-
-
     return (
         <div className="flex flex-col gap-6 p-4 lg:p-6">
             <input
@@ -168,9 +199,9 @@ export default function Marcketplace() {
                         toast.error(t("productImageRequiredToast"));
                 }}
             />
-            {role.roles !== "ADMIN" && (
+            {user?.role !== "ADMIN" && (
 
-                <section className=" bg-white border border-[#E5E7EB] rounded-xl p-4 flex flex-col gap-4 justify-between w-full">
+                <section className=" bg-white border border-[#E5E7EB]  rounded-xl p-4 flex flex-col gap-4 justify-between w-full">
                     <div className="flex justify-between">
                         <div className="flex items-center gap-3">
                             <div className="bg-[#EFF6FF] p-4 rounded-xl shrink-0">
@@ -245,7 +276,7 @@ export default function Marcketplace() {
                     </div>
                 </section>
             )}
-            {role.roles !== "ADMIN" && (
+            {user?.role !== "ADMIN" && (
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white p-4 mb-4">
 
@@ -275,8 +306,11 @@ export default function Marcketplace() {
                 </div>
             )}
 
-            {products.length === 0 ? (
-                <div className="flex flex-col items-center justify-center bg-transparent     rounded-xl p-10 text-center">
+            {!isFetching &&
+                !hasMoreProducts &&
+                visibleProduct.length === 0 ? (
+
+                <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-10 text-center">
 
                     <ShoppingBag className="w-12 h-12 text-[#FF4D00] mb-4" />
 
@@ -289,16 +323,39 @@ export default function Marcketplace() {
                     </p>
 
                 </div>
-            ) : (
-                <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
-                    {visibleProduct.map((product) =>
-                        activeTab === 'all' ? (
-                            <ProductCard key={product.id} product={product} />
-                        ) : (
-                            <ProductCardEdit key={product.id} product={product} />
-                        ))}
 
+            ) : (
+
+                <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
+
+                    {visibleProduct.map((product) =>
+                        activeTab === "all" ? (
+                            <ProductCard
+                                key={product.id}
+                                product={product}
+                            />
+
+                        ) : (
+                            <ProductCardEdit
+                                key={product.id}
+                                product={product}
+                            />
+
+                        )
+                    )}
+
+                    <div ref={observerRef} className="h-1 w-full" />
                 </section>
+            )}
+
+            {/* Infinite scroll */}
+            <div ref={observerRef} className="h-1 w-full" />
+
+            {/* Loading indicator */}
+            {(isLoadingMore || isFetching) && (
+                <div className="flex justify-center items-center py-6">
+                    <LoaderCircle className="size-7 text-[#0055FF] animate-spin" />
+                </div>
             )}
 
         </div>

@@ -14,30 +14,28 @@ import {
     BadGatewayException,
     BadRequestException,
     NotFoundException,
-    Param,
-    ParseIntPipe
+    Param
 } from '@nestjs/common';
 import { ProfileService } from './profile.service.js';
 import { ProfileAuthGuard } from './guards/porfile-Auth.guard.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
-import { ChangePasswordDto } from './dto/change-password.dto.js';
-import { UpdateEmailDto } from './dto/update-email.dto.js';
 import { UpdateBioDto } from './dto/update-bio.dto.js';
-import { UpdateUsernameDto } from './dto/update-username.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import type { Express, Response } from 'express';
 
+// add chatgpt
+import { ParseUUIDPipe } from "@nestjs/common";
+//
+
 interface AuthenticateReqoust {
-    user?: {
-        id?: number;
-        userId?: number;
-        sub?: number;
-        username: string;
-        fullname: string;
-        email: string;
-        role: string;
-    }
+  user?: {
+    id: string;
+    username: string;
+    fullName: string;
+    email: string;
+    role: string;
+  };
 }
 
 @Controller("api/profile")
@@ -49,7 +47,7 @@ export class ProfileController {
 
     @Post("/me/internal")
     async createProfileInternal(
-        @Body("userId") userId: number,
+        @Body("userId") userId: string,
         @Headers("x-internal-key") key: string,
         ) {
         if (
@@ -63,25 +61,27 @@ export class ProfileController {
     }
 
     @Get("users/:usreId")
-    async getUserProfile(@Param("usreId", ParseIntPipe) userId: number) {
+    async getUserProfile(@Param("usreId", ParseUUIDPipe) userId: string) {
 
         // const user = await this.getuserdata(userId);
         const profile = await this.profileService.getProfile(userId);
         if (!profile)
             throw new NotFoundException("Profile not found");
 
-        return {
-            ...profile,
-        }
+        return profile;
 
     }
-
+    
     @Get("/me")
     @UseGuards(ProfileAuthGuard)
     async getMyProfile(@Req() req: AuthenticateReqoust) {
 
         const userId = req.user?.id;
-        if (!Number.isSafeInteger(userId) || !userId) {
+        // if (!Number.isSafeInteger(userId) || !userId) {
+        //     throw new UnauthorizedException();
+        // }
+
+        if (!userId) {
             throw new UnauthorizedException();
         }
     
@@ -91,11 +91,11 @@ export class ProfileController {
 
         return {
             ...profile,
-            fullname: req.user?.fullname,
+            fullName: req.user?.fullName,
             username: req.user?.username,
             email: req.user?.email,
             role: req.user?.role,
-            userId: req.user?.userId,
+            userId: req.user?.id,
         }
     }
 
@@ -184,7 +184,7 @@ export class ProfileController {
     }
 
     @Get("users/:userId/photos")
-    async getPublicPhotos(@Param("userId", ParseIntPipe) userId: number) {
+    async getPublicPhotos(@Param("userId", ParseUUIDPipe) userId: string) {
         return this.profileService.getPhotos(userId);
     }
 
@@ -261,7 +261,7 @@ export class ProfileController {
     @UseGuards(ProfileAuthGuard)
     public async removeProfileBio(@Req() req: AuthenticateReqoust){
         const userId = req.user?.id;
-        if (!Number.isInteger(userId) || !userId)
+        if (!userId)
             throw new UnauthorizedException();
 
         return this.profileService.removeBio(userId);
@@ -271,7 +271,7 @@ export class ProfileController {
     @UseGuards(ProfileAuthGuard)
     public async removeProfileImage(@Req() req: AuthenticateReqoust){
         const userId = req.user?.id;
-        if (!Number.isInteger(userId) || !userId)
+        if (!userId)
             throw new UnauthorizedException();
 
         return this.profileService.removeImgae(userId);
@@ -281,49 +281,33 @@ export class ProfileController {
     @UseGuards(ProfileAuthGuard)
     public async removeProfileCoverImage(@Req() req: AuthenticateReqoust){
         const userId = req.user?.id;
-        if (!Number.isInteger(userId) || !userId)
+        if (!userId)
             throw new UnauthorizedException();
 
         return this.profileService.removeCoverImgae(userId);
     }
 
-    // @Patch('username')
+    // @Delete('/me/photo')
     // @UseGuards(ProfileAuthGuard)
-    // updateUsername(@Req() req:AuthenticateReqoust, @Body() body: UpdateUsernameDto) {
-        
-    //     return this.profileService.updateUsername(req.user?.id, body.username);
-    // }
-
-    // @Patch('email')
-    // @UseGuards(ProfileAuthGuard)
-    // updateEmail(@Req() req:AuthenticateReqoust, @Body() body: UpdateEmailDto) {
-
-    //     return this.profileService.updateEmail(req.user?.id, body.email);
-    // }
-
-    // @Patch('password')
-    // @UseGuards(ProfileAuthGuard)
-    // changePassword(@Req() req:AuthenticateReqoust, @Body() body: ChangePasswordDto) {
-
-    //     return this.profileService.changePassword(
-    //         req.user?.id,
-    //         body.currentPassword,
-    //         body.newPassword,
-    //         body.confirmPassword
-    //     );
-    // }
-
-    // @Delete()
-    // @UseGuards(ProfileAuthGuard)
-    // deleteUser(@Req() req: AuthenticateReqoust){
+    // public async removeProfilePhoto(@Req() req: AuthenticateReqoust){
     //     const userId = req.user?.id;
-
     //     if (!Number.isInteger(userId) || !userId)
     //         throw new UnauthorizedException();
 
-    //     return this.profileService.deleteUser(userId);
-
+    //     return this.profileService.removePhoto(userId);
     // }
+
+    @Delete('/me/delete')
+    @UseGuards(ProfileAuthGuard)
+    deleteUser(@Req() req: AuthenticateReqoust){
+        const userId = req.user?.id;
+
+        if (!userId)
+            throw new UnauthorizedException();
+
+        return this.profileService.deleteUser(userId);
+
+    }
 
 }
 
