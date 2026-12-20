@@ -244,18 +244,6 @@ export class ProfileController {
         return this.profileService.getPhotos(userId);
     }
 
-    @Get("me/savePosts")
-    @UseGuards(ProfileAuthGuard)
-    async getSavePosts(@Req() req: AuthenticateReqoust) {
-        const userId = req.user?.id;
-
-        if (!userId) {
-            throw new UnauthorizedException();
-        }
-
-        return this.profileService.getSavePost(userId);
-    }
-
 
     @Delete('/me/bio')
     @UseGuards(ProfileAuthGuard)

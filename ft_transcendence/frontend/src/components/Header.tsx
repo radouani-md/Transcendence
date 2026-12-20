@@ -16,6 +16,7 @@ import { translations } from "@/lib/translations";
 import { useEffect, useState } from "react";
 import { getMyProfile } from "@/lib/api/profile";
 import type { Profile } from "@/types/profile";
+import SearchBar from "@/components/components-profile/SearchBar";
 import { useAuth } from "@/context/AuthContext";
 
 
@@ -38,6 +39,7 @@ const Header = () => {
 
     useEffect(() => {
         // const token = sessionStorage.getItem("access_token"); // add youssef
+        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
 
 
         if (!accessToken || isLoading || user?.role === "ADMIN") return;
@@ -59,6 +61,7 @@ const Header = () => {
                 </div>
 
                 {/* CENTER: Search */}
+                <SearchBar />
                 <div className="flex-1 min-w-0 max-w-md">
                     <div className="flex items-center bg-[#F3F4F6] rounded-full px-3 xl:px-4 py-2 gap-2 focus-within:ring-2 focus-within:ring-[#0055FF]">
                         <Search className="w-5 h-5 shrink-0 text-[#6B7280]" />

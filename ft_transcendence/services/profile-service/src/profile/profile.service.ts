@@ -118,21 +118,21 @@ export class ProfileService {
         });
     }
 
-    async getSavePost(userId: string) {
-        const profile = await this.getProfile(userId);
-        if (!profile){
-            throw new NotFoundException("Profile not found");
-        }
+    // async getSavePost(userId: string) {
+    //     const profile = await this.getProfile(userId);
+    //     if (!profile){
+    //         throw new NotFoundException("Profile not found");
+    //     }
 
-        return this.prisma.savedPost.findMany({
-            where: {
-                profileId: profile.id,
-            },
-            orderBy: {
-                createdAt: "desc",
-            },
-        });
-    }
+    //     return this.prisma.savedPost.findMany({
+    //         where: {
+    //             profileId: profile.id,
+    //         },
+    //         orderBy: {
+    //             createdAt: "desc",
+    //         },
+    //     });
+    // }
 
 
     async uploadPhoto(userId: string, imageUrl: string) {

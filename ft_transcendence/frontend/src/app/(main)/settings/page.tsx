@@ -21,7 +21,7 @@ import ChangeAvatar from "@/components/components-profile/changeAvatar";
 import ChangeCover from "@/components/components-profile/changeCover";
 import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
-
+import ProfileError from "@/components/components-profile/ProfileError";
 //add
 import {useAuth} from "@/context/AuthContext";
 
@@ -157,7 +157,7 @@ const Settings = () => {
       {isLoading ? (
         <Skeleton loading={"setting"}/>
       ) : error ?(
-        <></>
+        <ProfileError er={"setting"}/>
       )
       : (
       <div className="space-y-4 bg-[#ffffff]">
