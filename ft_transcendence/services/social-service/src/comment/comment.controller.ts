@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Post, Query, Req, UseGuards } from "@nestjs/common";
 import { CommentService } from "./comment.service.js";
 import { JwtAuthGuard } from "../guards/auth.guard.js";
 import type { AuthRequest } from "../guards/auth.guard.js";

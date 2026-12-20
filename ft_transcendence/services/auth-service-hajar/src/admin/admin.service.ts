@@ -9,8 +9,17 @@ export class AdminService {
 
     constructor(private readonly prisma: PrismaService) { }
 
-    public async getAllUsers() {
+    public async getAllUsers(cursor: string | undefined) {
+        const limit = 10;
+
         const users = await this.prisma.user.findMany({
+            where: {
+                ...(cursor !== undefined && {
+                    id: {lt: cursor }
+                })
+            },
+            take: limit + 1,
+
             select: {
                 id: true,
                 fullName: true,
@@ -23,8 +32,18 @@ export class AdminService {
                 id: 'desc',
             },
         });
+        
+        const hasMoreUsers: boolean = users.length > limit;
 
-        return { users };
+        if (hasMoreUsers)
+            users.pop();
+
+        const nextCursor = hasMoreUsers ?
+            users[limit - 1].id
+            : null
+
+
+        return ({ users, hasMoreUsers, nextCursor });
     }
 
     public async addUser(dto: CreateUserDto) {

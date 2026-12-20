@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { searchUsers } from "@/lib/api/search";
 import { SearchUser } from "@/types/search";
+import { useTranslations } from "use-intl";
 
 export default function SearchBar() {
 
@@ -13,6 +14,7 @@ export default function SearchBar() {
     const [users, setUsers] = useState<SearchUser[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const t = useTranslations()
 
     const { accessToken } = useAuth();
 
@@ -76,7 +78,7 @@ export default function SearchBar() {
 
                 <input
                     type="text"
-                    placeholder="Search users..."
+                    placeholder={t("searchPlaceholder")}
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     className="w-full bg-transparent outline-none text-sm"
@@ -110,7 +112,7 @@ export default function SearchBar() {
 
                     ) : (
 
-                        users.map((user) => (
+                        users.filter((user) => user.fullName.toLocaleLowerCase() !== "administrator" && user.username.toLocaleLowerCase() !== "admin").map((user) => (
 
                             <Link
                                 key={user.id}

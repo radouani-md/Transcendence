@@ -63,6 +63,8 @@ export class CommentService {
 
     public async getComments(cursor: number | undefined, postId: number) {
 
+        const limit = 10;
+
         const post = await this.prisma.post.findUnique({
             where: { id: postId }
         })
@@ -70,10 +72,25 @@ export class CommentService {
             throw new NotFoundException('post Not Found');
         const comments = await this.prisma.comment.findMany({
             where: {
-                postId
+                postId,
+                ...(cursor !== undefined && {
+                    id: { lt: cursor }
+                })
             },
-            orderBy: { id: 'desc' },
+            take: limit + 1,
+            orderBy: { id: 'desc' }
         })
+
+
+        const hasMoreComments: boolean = comments.length > limit;
+
+        if (hasMoreComments)
+            comments.pop();
+
+        const nextCursor = hasMoreComments ?
+            comments[limit - 1].id
+            : null
+
         const ids: string[] = [];
 
         for (const comment of comments) {
@@ -99,7 +116,7 @@ export class CommentService {
             };
         });
 
-        return ({ comments: responseComment });
+        return ({ comments: responseComment, hasMoreComments, nextCursor });
     }
 
     public async deleteComment(commentId: number, userId: string) {
