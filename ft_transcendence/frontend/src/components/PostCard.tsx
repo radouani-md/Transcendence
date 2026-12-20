@@ -232,8 +232,8 @@ export default function PostCard({ post }: PostCardProps) {
 
                             </Link>
                             <div>
-                                <p className="text-sm font-semibold"> {post.fullName} </p>
-                                <p className="text-xs text-[#6B7280]">@{post.username} </p>
+                                <p className="text-sm font-semibold"> {profile?.fullName} </p>
+                                <p className="text-xs text-[#6B7280]">@{profile?.username} </p>
                             </div>
                         </div>
 
