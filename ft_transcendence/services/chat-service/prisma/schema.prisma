@@ -6,7 +6,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["public"]
+  schemas  = ["chat"]
 }
 
 model Conversation {
@@ -21,7 +21,7 @@ model Conversation {
   @@unique([userAId, userBId])
   @@index([userAId])
   @@index([userBId])
-  @@schema("public")
+  @@schema("chat")
 }
 
 model Message {
@@ -36,5 +36,5 @@ model Message {
 
   @@index([conversationId, createdAt])
   @@index([senderId])
-  @@schema("public")
+  @@schema("chat")
 }
