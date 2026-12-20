@@ -373,6 +373,7 @@ services:
 
     container_name: touchline-chat
     restart: unless-stopped
+    user: root
 
     command: npm run start:dev -- --no-shell
 
