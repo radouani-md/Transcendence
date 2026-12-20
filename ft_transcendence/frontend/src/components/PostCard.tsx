@@ -17,7 +17,7 @@ import { deletePost } from "@/lib/api/social";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Profile } from "@/types/profile";
-import { getMyProfile } from "@/lib/api/profile";
+import { getPublicProfile } from "@/lib/api/profile";
 import VideoPlayer from "./VideoPlayer";
 import { useAuth } from "@/context/AuthContext";
 
@@ -61,12 +61,12 @@ export default function PostCard({ post }: PostCardProps) {
 
     useEffect(() => {
 
-        if (!accessToken || isLoading) return;
+        // if (!accessToken || isLoading) return;
 
-        getMyProfile(accessToken)
+        getPublicProfile(post.userId) // youssef youssef youssef
             .then(setProfile)
             .catch(console.error);
-    }, []);
+    }, [post.userId]);
 
 
     useEffect(() => {
@@ -217,7 +217,7 @@ export default function PostCard({ post }: PostCardProps) {
                 <div className="flex justify-between">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-4">
-                            <Link href={`/profile?userId=${post.id}`}>
+                            <Link href={`/profile?userId=${post.userId}`}>
 
                                 <ProfilePicture path={`/images/users/${profile?.avatarUrl}`} size="size-12" />
 

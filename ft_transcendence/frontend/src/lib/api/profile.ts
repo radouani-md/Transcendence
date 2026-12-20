@@ -1,5 +1,5 @@
 
-import type {Profile ,ProfilePhoto, ProfileSavePost } from "@/types/profile"
+import type {Profile ,ProfilePhoto } from "@/types/profile"
 import type {Post } from "@/types/post"
 
 export async function uploadPhoto(token: string | null, file: File){
@@ -16,7 +16,7 @@ export async function uploadPhoto(token: string | null, file: File){
   });
 
   if (!response.ok)
-    throw new Error(`Failed to upload photo: ${response.status}`);
+    throw new Error(`Failed to upload photo7: ${response.status}`);
   return response.json();
 }
 
@@ -31,13 +31,13 @@ export async function getMyProfile(token: string | null): Promise<Profile> {
   if (!response.ok) {
 
    
-    throw new Error(`Failed to fetch profile: ${response.status}`);
+    throw new Error(`Failed to fetch profile5: ${response.status}`);
   }
 
   return response.json();
 }
 
-export async function getPublicProfile(userId: string) : Promise<Profile>{
+export async function getPublicProfile(userId: string | undefined) : Promise<Profile>{
     const responseUser =  await fetch(`/auth/users/${userId}`);
     const response = await fetch(`/api/profile/users/${userId}`);
 
@@ -49,7 +49,7 @@ export async function getPublicProfile(userId: string) : Promise<Profile>{
       const error = await response.text();
 
       throw new Error(
-        `Failed to get profile: ${response.status} - ${error}`
+        `Failed to get profile4: ${response.status} - ${error}`
       );
     }
     const profile = await response.json();
@@ -80,7 +80,7 @@ export async function getMyProfilePhoto(token: string): Promise<ProfilePhoto[]> 
 
   if (!response.ok) {
     throw new Error(
-      `Failed to get profile photos: ${response.status}`
+      `Failed to get profile photos1: ${response.status}`
     );
   }
 
@@ -97,60 +97,36 @@ export async function getPublicProfilePhoto(userId: string) : Promise<ProfilePho
 
     if (!response.ok){
       throw new Error(
-        `Failed to get profile photos: ${response.status}`
+        `Failed to get profile photos2: ${response.status}`
       );
     }
 
     return response.json();
 }
 
-export async function getPostId(token: string): Promise<ProfileSavePost[]> {
-  const response = await fetch("/api/profile/me/savePosts", {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    cache: "no-store",
-  });
+// export async function getPostId(token: string): Promise<ProfileSavePost[]> {
+//   const response = await fetch("/api/profile/me/savePosts", {
+//     method: "GET",
+//     headers: {
+//       Authorization: `Bearer ${token}`,
+//     },
+//     cache: "no-store",
+//   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Failed to get profile photos: ${response.status}`
-    );
-  }
-  return response.json();
-}
+//   if (!response.ok) {
+//     throw new Error(
+//       `Failed to get profile photos: ${response.status}`
+//     );
+//   }
+//   return response.json();
+// }
 
 
-export async function getMyProfileSavePhoto(token: string): Promise<Post[]> {
-  
-  const savePosts = await getPostId(token);
 
-  const Posts = await Promise.all(
-    savePosts.map(async (savedPost) => {
-      const response = await fetch(`/api/post/${savedPost.postId}`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Failed to get profile photos: ${response.status}`
-        );
-      }
-      return response.json() as Promise<Post>;
-    })
-  );
-  
-  return Posts;
-}
 
 
 export async function getMyPofilePost(token: string, clubId?: string | null): Promise<{ posts: Post[] }>{
-  const url = clubId !== null
+  const url = clubId != null
         ? `/api/post/profile?clubId=${clubId}`
         : `/api/post/profile`
   const response = await fetch(url ,{
@@ -162,7 +138,7 @@ export async function getMyPofilePost(token: string, clubId?: string | null): Pr
 
   if (!response.ok) {
     throw new Error(
-      `Failed to get profile photos: ${response.status}`
+      `Failed to get profile photos3: ${response.status}`
     );
   }
 

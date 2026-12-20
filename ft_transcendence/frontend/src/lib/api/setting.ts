@@ -1,5 +1,5 @@
 
-import type {Profile ,ProfilePhoto, ProfileSavePost, Post } from "@/types/profile"
+// import type {Profile ,ProfilePhoto, Post } from "@/types/profile"
 
 
 

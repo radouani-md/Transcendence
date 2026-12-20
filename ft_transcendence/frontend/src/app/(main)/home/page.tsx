@@ -122,8 +122,8 @@ export default function HomePage() {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 lg:p-6">
             <section className="lg:col-span-2 flex flex-col gap-6">
-                {(user?.role === "CLUB") && (
-                    <FillField />
+                {(user?.role === "CLUB") && ( 
+                    <FillField userId={user.id}/>
                 )}
                 {posts.length === 0 ? (
                     <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-10 text-center">

@@ -5,16 +5,18 @@ import { useTranslations } from "next-intl";
 import { ProfilePicture } from "./ProfilePicture";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getMyProfile } from "@/lib/api/profile";
+import { getPublicProfile } from "@/lib/api/profile";
 import { Profile } from "@/types/profile";
 import { toast } from "react-toastify";
 import { postPostMedia } from "@/lib/api/social";
 import { useAuth } from "@/context/AuthContext";
 
+type userId ={
+    userId: string | undefined;
+}
 
 
-
-const FillField = () => {
+const FillField = ({userId}:userId) => {
     const { accessToken, isLoading } = useAuth();
 
 
@@ -29,7 +31,7 @@ const FillField = () => {
 
         if (!accessToken || isLoading) return;
 
-        getMyProfile(accessToken)
+        getPublicProfile(userId)
             .then(setProfile)
             .catch(console.error);
     }, []);
