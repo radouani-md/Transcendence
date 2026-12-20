@@ -1,4 +1,4 @@
-import { CreateUser } from "@/types/admin";
+import { CreateUser, UserAdResponse } from "@/types/admin";
 
 const API_URL = "/api";
 
@@ -20,12 +20,21 @@ export async function createUserAD(token: string | null, data: CreateUser) {
     return response.json();
 }
 
-export async function getAdminUsers(token: string | null) {
-    const response = await fetch(`${API_URL}/admin/users`, {
+export async function getAdminUsers(
+    token: string,
+    cursor?: string | null
+): Promise<UserAdResponse> {
+
+    const url = cursor
+        ? `${API_URL}/admin/users?cursor=${encodeURIComponent(cursor)}`
+        : `${API_URL}/admin/users`;
+
+    const response = await fetch(url, {
         method: "GET",
         headers: {
             Authorization: `Bearer ${token}`,
         },
+        cache: "no-store",
     });
 
     if (!response.ok) {
@@ -35,8 +44,8 @@ export async function getAdminUsers(token: string | null) {
     return response.json();
 }
 
-export async function updateUsername( token: string | null, userId: string, username: string) {
-    
+export async function updateUsername(token: string | null, userId: string, username: string) {
+
     const response = await fetch(`${API_URL}/admin/users/${userId}`, {
         method: "PATCH",
         headers: {

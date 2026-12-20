@@ -221,7 +221,7 @@ export class PostService {
 
     public async getAllPosts(cursor: number | undefined, userId: string) {
 
-        const limit = 3;
+        const limit = 10;
 
         const posts = await this.prisma.post.findMany({
 

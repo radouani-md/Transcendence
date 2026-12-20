@@ -17,7 +17,7 @@ type userId ={
 
 
 const FillField = ({userId}:userId) => {
-    const { accessToken, isLoading } = useAuth();
+    const { accessToken, isLoading, user } = useAuth();
 
 
     const [text, setText] = useState('');
@@ -29,12 +29,12 @@ const FillField = ({userId}:userId) => {
 
     useEffect(() => {
 
-        if (!accessToken || isLoading) return;
+        if (!accessToken || isLoading || user?.role !== "CLUB" || !userId) return;
 
         getPublicProfile(userId)
             .then(setProfile)
             .catch(console.error);
-    }, []);
+    }, [accessToken, isLoading, user?.role, userId]);
 
     async function postPostsHandler() {
         if (!accessToken || isLoading) return;

@@ -68,7 +68,8 @@ export default function Marcketplace() {
                 );
 
                 return [...prev, ...newProducts];
-            }); setNextCursor(data.nextCursor);
+            });
+            setNextCursor(data.nextCursor);
             setHasMoreProducts(data.hasMoreProduct);
         }
         catch (error) {

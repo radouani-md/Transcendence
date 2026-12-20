@@ -49,7 +49,7 @@ export default function PostCard({ post }: PostCardProps) {
 
     const [isLiked, setLike] = useState(
         post.isLiked ?? (post._count.reactions ?? 0) > 0
-    ); 
+    );
     const [likesCount, setLikesCount] = useState(post._count.reactions);
     const [isCommented, setComment] = useState(false);
     const [commentsCount, setCommentsCount] = useState(post._count.comments);
@@ -58,16 +58,24 @@ export default function PostCard({ post }: PostCardProps) {
 
 
     const [profile, setProfile] = useState<Profile | null>(null);
-
+    const [profileT, setProfileT] = useState<Profile | null>(null);
 
     useEffect(() => {
 
-        // if (!accessToken || isLoading) return;
-
-        getPublicProfile(post.userId) // youssef youssef youssef
+        getPublicProfile(post.userId)
             .then(setProfile)
             .catch(console.error);
     }, [post.userId]);
+
+    useEffect(() => {
+
+        if (!accessToken || isLoading || user?.role === "ADMIN") return;
+
+        getPublicProfile(user?.id)
+            .then(setProfileT)
+            .catch(console.error);
+    }, [accessToken]);
+
 
 
     useEffect(() => {
@@ -348,25 +356,27 @@ export default function PostCard({ post }: PostCardProps) {
 
                             </div>
                             <div ref={observerRef} />
+                            {user?.role !== "ADMIN" && (
+                                <div className="flex items-center gap-3 p-4 border-t border-[#E5E7EB] shrink-0">
+                                    <ProfilePicture size="size-12" path={`/images/users/${profileT?.avatarUrl ?? "/images/users/default-avatar.jpeg"}`} />
+                                    <input
+                                        type="text"
+                                        placeholder={t('writeComment')}
+                                        value={text}
+                                        maxLength={250}
+                                        onChange={(e) => setText(e.target.value)}
+                                        className="flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
+                                    />
+                                    <button
+                                        onClick={postCommentHandler}
+                                        className="cursor-pointer hover:text-[#0055FF]"
+                                    >
+                                        <SendHorizontal className="size-7" />
+                                    </button>
 
-                            <div className="flex items-center gap-3 p-4 border-t border-[#E5E7EB] shrink-0">
-                                <ProfilePicture path="" size="size-12" />
-                                <input
-                                    type="text"
-                                    placeholder={t('writeComment')}
-                                    value={text}
-                                    maxLength={250}
-                                    onChange={(e) => setText(e.target.value)}
-                                    className="flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
-                                />
-                                <button
-                                    onClick={postCommentHandler}
-                                    className="cursor-pointer hover:text-[#0055FF]"
-                                >
-                                    <SendHorizontal className="size-7" />
-                                </button>
+                                </div>
 
-                            </div>
+                            )}
 
                         </div>
                     </dialog>
