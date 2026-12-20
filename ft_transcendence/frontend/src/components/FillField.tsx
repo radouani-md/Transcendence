@@ -46,6 +46,7 @@ const FillField = ({userId}:userId) => {
 
             await postPostMedia(accessToken, media, text);
             setText('');
+            setMedia(null);
             toast.success(t("postPublishedToast"))
         }
         catch (error) {

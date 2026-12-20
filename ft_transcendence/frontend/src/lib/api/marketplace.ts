@@ -6,7 +6,9 @@ const SOCIAL_API_URL =
 // const SOCIAL_API_URL = "http://localhost:3002";
 
 export async function getProduct(token: string | null, cursor?: number | null): Promise<ProductResponse> {
-    const url = `/api/product`
+    const url = cursor !== undefined
+        ? `/api/product?cursor=${cursor}`
+        : `/api/product`
 
     const response = await fetch(url, {
         method: "GET",

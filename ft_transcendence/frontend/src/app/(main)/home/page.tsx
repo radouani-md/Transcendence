@@ -20,7 +20,6 @@ import { useAuth } from "@/context/AuthContext";
 export default function HomePage() {
 
     // const role = "ADMIN";
-    const role2 = "CLUB"
     const [posts, setPosts] = useState<Post[]>([]);
     const [nextCursor, setNextCursor] = useState<number | null>(null);
     const [userId, setUserId] = useState<number | null>(null);//add youssef

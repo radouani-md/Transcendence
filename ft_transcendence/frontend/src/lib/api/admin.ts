@@ -35,7 +35,7 @@ export async function getAdminUsers(token: string | null) {
     return response.json();
 }
 
-export async function updateUsername( token: string | null, userId: number, username: string) {
+export async function updateUsername( token: string | null, userId: string, username: string) {
     
     const response = await fetch(`${API_URL}/admin/users/${userId}`, {
         method: "PATCH",
@@ -53,7 +53,7 @@ export async function updateUsername( token: string | null, userId: number, user
     return response.json();
 }
 
-export async function deleteUser(token: string | null, userId: number) {
+export async function deleteUser(token: string | null, userId: string) {
     const url = `${API_URL}/admin/users/${userId}`;
 
     const response = await fetch(url, {

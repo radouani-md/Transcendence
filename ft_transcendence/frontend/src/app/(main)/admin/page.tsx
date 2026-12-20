@@ -18,15 +18,13 @@ import type { SubmitEvent } from "react";
 import { toast } from "react-toastify";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 
 
 
 export default function AdminPage() {
 
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTczNTQ2NDAsImV4cCI6MTc5NzQ0MTA0MH0.ReENANnY7V_7PTKfK3s8iNxHdsvDNJE9OW6VyuSNZyI";
-    const token = 
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
+    const { accessToken, isLoading, user } = useAuth();
     const [search, setSearch] = useState("");
     const [editUsername, setEditUsername] = useState("");
     const [showAddUser, setShowAddUser] = useState(false);
@@ -54,7 +52,7 @@ export default function AdminPage() {
     const handleUpdateUsername = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!userToEdit || !token) return;
+        if (!userToEdit || !accessToken || isLoading) return;
 
         const username = editUsername.trim();
 
@@ -64,7 +62,7 @@ export default function AdminPage() {
         }
 
         try {
-            await updateUsername(token, userToEdit.id, username);
+            await updateUsername(accessToken, userToEdit.id, username);
 
             setUsers(prev =>
                 prev.map(user =>
@@ -88,7 +86,7 @@ export default function AdminPage() {
     useEffect(() => {
         async function fetchUsers() {
             try {
-                const data = await getAdminUsers(token);
+                const data = await getAdminUsers(accessToken);
                 console.log("API response:", data);
                 console.log("Users:", data.users);
 
@@ -98,10 +96,10 @@ export default function AdminPage() {
             }
         }
 
-        if (token) {
+        if (accessToken) {
             fetchUsers();
         }
-    }, [token]);
+    }, [accessToken]);
 
     const filteredUsers = users.filter((user) =>
         (user.username ?? "").toLowerCase().includes(search.toLowerCase()) ||
@@ -111,7 +109,7 @@ export default function AdminPage() {
     const handelCreateUser = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         try {
-            const result = await createUserAD(token, newUser);
+            const result = await createUserAD(accessToken, newUser);
             toast.success(t("userCreatedToast"));
             setShowAddUser(false);
             setNewUser({
@@ -162,11 +160,11 @@ export default function AdminPage() {
         );
     };
     const handleDeleteUser = async (
-        userId: number,
+        userId: string,
         closeToast: () => void
     ) => {
         try {
-            await deleteUser(token, userId);
+            await deleteUser(accessToken, userId);
 
             setUsers(prev => prev.filter(user => user.id !== userId));
 
@@ -342,26 +340,6 @@ export default function AdminPage() {
                         <form onSubmit={handelCreateUser}>
                             <div className="mt-6">
                                 <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
-                                    {t("username")}
-                                </label>
-
-                                <input
-                                    type="text"
-                                    required
-                                    value={newUser.username}
-                                    onChange={(e) =>
-                                        setNewUser({
-                                            ...newUser,
-                                            username: e.target.value,
-                                        })
-                                    }
-                                    id="user-username"
-                                    placeholder={t("usernamePlaceholder")}
-                                    className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
-                                />
-                            </div>
-                            <div className="mt-6">
-                                <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
                                     {t("fullName")}
                                 </label>
 
@@ -377,6 +355,26 @@ export default function AdminPage() {
                                     }
                                     id="user-fullName"
                                     placeholder={t("fullNamePlaceholder")}
+                                    className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
+                                />
+                            </div>
+                            <div className="mt-6">
+                                <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
+                                    {t("username")}
+                                </label>
+
+                                <input
+                                    type="text"
+                                    required
+                                    value={newUser.username}
+                                    onChange={(e) =>
+                                        setNewUser({
+                                            ...newUser,
+                                            username: e.target.value,
+                                        })
+                                    }
+                                    id="user-username"
+                                    placeholder={t("usernamePlaceholder")}
                                     className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
                                 />
                             </div>
