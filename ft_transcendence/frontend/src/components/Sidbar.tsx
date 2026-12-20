@@ -20,15 +20,16 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
+import { useAuth } from "@/context/AuthContext";
 
 const Sidbar = () => {
+    const { user } = useAuth();
+
     const pathname = usePathname();
     const router = useRouter();
     const t = useTranslations();
 
     // Temporary role for testing
-    const role: string = "FAN";
-    const isAdmin = role === "ADMIN";
 
 
     const confirmDelete = () => {
@@ -105,7 +106,7 @@ const Sidbar = () => {
                 </Link>
 
                 {/* Dashboard — ADMIN only */}
-                {isAdmin && (
+                {user?.role === "ADMIN" && (
                     <Link
                         href="/admin"
                         className={linkClass(pathname === "/admin")}
@@ -115,16 +116,24 @@ const Sidbar = () => {
                     </Link>
                 )}
 
-                {!isAdmin && (
-                    <>
-                        <Link
-                            href="/marketplace"
-                            className={linkClass(pathname === "/marketplace")}
-                        >
-                            <Store className="w-5 h-5" />
-                            <span>{t("marketplace")}</span>
-                        </Link>
+                <Link
+                    href="/chat"
+                    className={linkClass(pathname === "/chat")}
+                >
+                    <MessagesSquare className="w-5 h-5" />
+                    <span>{t("chat")}</span>
+                </Link>
 
+                <Link
+                    href="/marketplace"
+                    className={linkClass(pathname === "/marketplace")}
+                >
+                    <Store className="w-5 h-5" />
+                    <span>{t("marketplace")}</span>
+                </Link>
+
+                {user?.role !== "ADMIN" && (
+                    <>
                         <Link
                             href="/tickets"
                             className={linkClass(pathname === "/tickets")}
@@ -143,15 +152,7 @@ const Sidbar = () => {
                     </>
                 )}
 
-                <Link
-                    href="/chat"
-                    className={linkClass(pathname === "/chat")}
-                >
-                    <MessagesSquare className="w-5 h-5" />
-                    <span>{t("chat")}</span>
-                </Link>
-
-                {!isAdmin && (
+                {user?.role !== "ADMIN" && (
                     <>
                         <Link
                             href="/standings"

@@ -50,6 +50,7 @@ export class AuthService {
         createdAt: true,
       },
     });
+
     const accessToken = await this.jwtService.signAsync({
       sub: user.id,
       email: user.email,
@@ -224,6 +225,54 @@ export class AuthService {
 
     if (!user) {
       throw new UnauthorizedException("User not found");
+    }
+
+    return user;
+  }
+
+  public async searchUser(query: string){
+    const search = query.trim();
+    if (search.length < 2)
+      return [];
+    return this.prisma.user.findMany({
+      where: {
+        OR:[
+          {
+            username: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+          {
+            fullName: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
+        ],
+      },
+      select: {
+        id: true,
+        username: true,
+        fullName: true,
+      },
+      take: 8,
+    });
+  }
+
+  public async getPublicUsers(userId: string){
+    const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+            id: true,
+            fullName: true,
+            username: true,
+            role: true,
+        },
+    });
+
+    if (!user) {
+        throw new NotFoundException("User not found");
     }
 
     return user;

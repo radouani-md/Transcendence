@@ -8,8 +8,7 @@ import ImagePost from "@/components/components-profile/ImagePost";
 import ImageAvatar from "@/components/components-profile/ImageAvatar";
 import ImageCover from "@/components/components-profile/ImageCover";
 import ImagePhoto from "@/components/components-profile/ImagePhoto";
-import InfoUser from "@/components/components-profile/InfoUser";
-import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, getMyProfileSavePhoto, uploadPhoto, getMyPofilePost, DeletePhoto } from "@/lib/api/profile";
+import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, uploadPhoto, getMyPofilePost, DeletePhoto } from "@/lib/api/profile";
 // import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
 import type { Profile, ProfilePhoto } from "@/types/profile";
 import type { Post ,PostsResponseProfile} from "@/types/post";
@@ -24,15 +23,14 @@ import { useTranslations } from "next-intl";
 import ProfileError from "@/components/components-profile/ProfileError";
 import Skeleton from "@/components/components-profile/Skeleton";
 
+
 export default function ProfilePage() {
 
   const [postsFeed, setpostsFeed] = useState<Post[]>([]);
-  const [activeTab, setActiveTab] = useState("posts");
   const [userTab, setuserTab] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profilePhotos, setPhoto] = useState<ProfilePhoto[]>([]);
-  const [ProfileSavePosts, setSavePost] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
     const t = useTranslations();
@@ -62,15 +60,10 @@ export default function ProfilePage() {
 
         let profileData: Profile;
         let photosData: ProfilePhoto[];
-        let savedPostsData: Post[];
         let posts: { posts: Post[] };
 
         if (friendId !== null) {
           const userId = friendId;
-
-          // if (!Number.isSafeInteger(userId) || userId <= 0) {
-          //   throw new Error("Invalid user ID");
-          // }
 
           [profileData, photosData, posts] = await Promise.all([
             getPublicProfile(friendId),
@@ -78,32 +71,24 @@ export default function ProfilePage() {
             getMyPofilePost(accessToken, friendId),
 
           ]);
+
           setuserTab(false);
         } else {
-          // [profileData, photosData, savedPostsData,posts] = await Promise.all([
-          //   getMyProfile(accessToken),
-          //   getMyProfilePhoto(accessToken),
-          //   getMyProfileSavePhoto(accessToken),
-          //   getMyPofilePost(accessToken, friendId),
-          // ]);
 
-          [profileData, photosData,] = await Promise.all([
+          [profileData, photosData,posts] = await Promise.all([
             getMyProfile(accessToken),
             getMyProfilePhoto(accessToken),
-            // getMyProfileSavePhoto(accessToken),
-            // getMyPofilePost(accessToken, friendId),
+            getMyPofilePost(accessToken, friendId),
           ]);
 
           setuserTab(true);
-          // setSavePost(savedPostsData);
         }
-
 
         if (cancelled) return;
 
         setProfile(profileData);
         setPhoto(photosData);
-        // setpostsFeed(posts.posts ?? []);
+        setpostsFeed(posts.posts ?? []);
 
       } catch (error) {
         if (cancelled) return;
@@ -151,8 +136,7 @@ export default function ProfilePage() {
           <Skeleton loading={"profile"}/>
         ) 
         : error ? (
-            // <ProfileError error={"profile"}/>
-          <p className="text-red-500">{error}</p>
+            <ProfileError er={"profile"}/>
         ) 
         : (
           <div className="relative flex-1 rounded-2xl bg-white">
@@ -176,9 +160,6 @@ export default function ProfilePage() {
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6">
 
               {/* User information */}
-              {/* < InfoUser /> */}
-
-
 
               <div className=" h-full w-[350px]">
                 <h1 className="text-2xl font-bold">{profile?.fullName ?? "Unknown user"}</h1>
@@ -195,58 +176,43 @@ export default function ProfilePage() {
                     className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
                   > Edit Profile </Link>
                   :
-                  <button
-                    type="button"
-                    className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
-                  > Follow </button>
-                }
-
-
-                {/* Share */}
-                {userTab === true ?
-                  <button
-                    type="button"
-                    className="rounded-lg bg-[#F3F4F6] px-4 py-2 flex items-center gap-2"
-                  >
-                    < Share2 className="w-5 h-5" />
-                    Share
-                  </button>
-                  :
                   <Link
                     href="/chat"
-                    className="rounded-lg bg-[#F3F4F6] px-4 py-2 flex items-center gap-2"
+                    className="rounded-lg bg-[#90ade8] px-4 py-2 flex items-center gap-2"
                   >
                     < MessageCircle className="w-5 h-5" />
                     message
                   </Link>
                 }
+
+                {/* Share */}
+                <button
+                  type="button"
+                  className="rounded-lg bg-[#F3F4F6] px-4 py-2 flex items-center gap-2"
+                >
+                  < Share2 className="w-5 h-5" />
+                  Share
+                </button>
+                  
               </div>
             </div>
 
             <div className="h-12" />
+
             {/* FAN */}
             {profile?.role === "FAN" ?
               <div className="border-t border-[#E5E7EB] p-6">
-
+                {/* Posts */}
                 <div className="flex gap-6">
                   <button
                     type="button"
-                    onClick={() => setActiveTab("posts")}
-                    className={`  flex items-center gap-3 ${activeTab === "posts" ? "font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3" : "text-[#6B7280] pb-3"}`}
+                    className={"flex items-center gap-3 font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3"}
                   >
                     <Grid3X3 className="w-4 h-4" />
                     Posts
                   </button>
 
-                  {/* <button
-                    type="button"
-                    onClick={() => setActiveTab("saved posts")}
-                    className={`text-[#6B7280] pb-3 flex items-center gap-3 ${activeTab === "saved posts" ? "font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3" : "text-[#6B7280] pb-3"}`}
-                  >
-                    <Bookmark className="" />
-                    Saved Posts
-                  </button> */}
-
+                  {/* Upload Photo */}
                   <button
                     type="button"
                     onClick={() => UploadPhotoRef.current?.click()}
@@ -258,8 +224,24 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="border-t border-[#E5E7EB]" />
-                {/* saved posts and posts image */}
-                {activeTab === "posts" ?
+
+                {/* posts image */}
+                {profilePhotos.length === 0 ?
+                
+                  <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-40 text-center">
+
+                      <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
+
+                      <h2 className="text-xl font-semibold text-[#111111]">
+                          {t("noPostsTitle")}
+                      </h2>
+
+                      <p className="text-sm text-[#6B7280] mt-2">
+                          {t("noPostsDescription")}
+                      </p>
+
+                  </div>
+                :
                   <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
                     {profilePhotos.map((photo) => (
                       <ImagePhoto
@@ -275,31 +257,16 @@ export default function ProfilePage() {
                       />
                     ))}
                   </div>
-
-                  :
-                  
-                  <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
-                    {ProfileSavePosts.map((post) => (
-                      <p>post.content</p>
-                      //   <ImagePhoto
-                      //     key={post.id}
-                      //     setSelectedPhoto={setSelectedPhoto}
-                      //     src={`http://localhost:3002/images/photos/${post.media}`}
-                      //     alt={`Profile photo ${post.id}`}
-                      //   />
-                    ))}
-                  </div>
-
-
                 }
+
               </div>
 
               :
 
               <>
-                <FillField />
+                <FillField userId={profile?.userId}/>
                 {postsFeed.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-10 text-center">
+                    <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-30 text-center">
 
                         <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
 

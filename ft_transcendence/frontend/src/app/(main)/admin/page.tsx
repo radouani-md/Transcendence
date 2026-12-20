@@ -12,21 +12,19 @@ import {
 import { createUserAD, deleteUser, getAdminUsers, updateUsername } from "@/lib/api/admin";
 import { CreateUser, User, UserAdResponse } from "@/types/admin";
 import { Users, Shield, UserRound, Sheet, X, Search, Plus, Pencil, Trash2, Router } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AdminUser } from "@/types/admin";
 import type { SubmitEvent } from "react";
 import { toast } from "react-toastify";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 
 
 
 export default function AdminPage() {
 
-    // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTczNTQ2NDAsImV4cCI6MTc5NzQ0MTA0MH0.ReENANnY7V_7PTKfK3s8iNxHdsvDNJE9OW6VyuSNZyI";
-    const token = 
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
-    const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
+    const { accessToken, isLoading, user } = useAuth();
     const [search, setSearch] = useState("");
     const [editUsername, setEditUsername] = useState("");
     const [showAddUser, setShowAddUser] = useState(false);
@@ -34,7 +32,13 @@ export default function AdminPage() {
     const [userToEdit, setUserToEdit] = useState<User | null>(null);
     const [userToDelete, setUserToDelete] = useState<User | null>(null);
     const t = useTranslations();
-    const router = useRouter()
+    const router = useRouter();
+    const [nextCursor, setNextCursor] = useState<string | null>(null);
+    const [hasMoreUsers, setHasMoreUsers] = useState(false);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [isFetching, setIsFetching] = useState(true);
+    const loadingRef = useRef(false);
+    const observerRef = useRef<HTMLDivElement | null>(null);
 
     const roleLabels = {
         CLUB: t("roleClub"),
@@ -51,10 +55,129 @@ export default function AdminPage() {
 
 
 
+
+    async function loadMoreUsers() {
+        if (
+            !accessToken ||
+            isLoading ||
+            isFetching ||
+            !hasMoreUsers ||
+            !nextCursor ||
+            loadingRef.current
+        ) return;
+
+        loadingRef.current = true;
+        setIsLoadingMore(true);
+
+        try {
+            const data = await getAdminUsers(accessToken, nextCursor);
+            setUsers((prev) => {
+                const newUsers = data.users.filter(
+                    (user) => !prev.some((p) => p.id === user.id)
+                );
+
+                return [...prev, ...newUsers];
+            });
+
+            setNextCursor(data.nextCursor);
+            setHasMoreUsers(data.hasMoreUsers);
+
+        } catch (error) {
+            console.error("Failed to fetch users:", error);
+            setHasMoreUsers(false);
+        } finally {
+            loadingRef.current = false;
+            setIsLoadingMore(false);
+        }
+    }
+
+
+
+    useEffect(() => {
+        if (!accessToken || isLoading) return;
+
+        let cancelled = false;
+
+        async function fetchUsers() {
+            loadingRef.current = true;
+
+            try {
+                const data: UserAdResponse = await getAdminUsers(accessToken);
+                if (cancelled) return;
+
+                setUsers(data.users);
+                setNextCursor(data.nextCursor);
+                setHasMoreUsers(data.hasMoreUsers)
+            } catch (error) {
+                console.error("Failed to fetch users:", error);
+            }
+            finally {
+                loadingRef.current = false;
+                if (!cancelled) {
+                    setIsFetching(false);
+                }
+            }
+        }
+
+        if (accessToken) {
+            fetchUsers();
+        }
+    }, [accessToken]);
+
+    useEffect(() => {
+        const element = observerRef.current;
+
+        if (
+            !element ||
+            !accessToken ||
+            isLoading ||
+            isFetching ||
+            isLoadingMore ||
+            !hasMoreUsers ||
+            !nextCursor
+        ) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting && !loadingRef.current) {
+                    loadMoreUsers();
+                }
+            },
+            {
+                threshold: 0.1,
+            }
+        );
+
+        observer.observe(element);
+
+        return () => observer.disconnect();
+
+    }, [
+        accessToken,
+        isLoading,
+        isFetching,
+        isLoadingMore,
+        hasMoreUsers,
+        nextCursor,
+    ]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     const handleUpdateUsername = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!userToEdit || !token) return;
+        if (!userToEdit || !accessToken || isLoading) return;
 
         const username = editUsername.trim();
 
@@ -64,7 +187,7 @@ export default function AdminPage() {
         }
 
         try {
-            await updateUsername(token, userToEdit.id, username);
+            await updateUsername(accessToken, userToEdit.id, username);
 
             setUsers(prev =>
                 prev.map(user =>
@@ -85,23 +208,6 @@ export default function AdminPage() {
         setUserToEdit(user);
         setEditUsername(user.username);
     };
-    useEffect(() => {
-        async function fetchUsers() {
-            try {
-                const data = await getAdminUsers(token);
-                console.log("API response:", data);
-                console.log("Users:", data.users);
-
-                setUsers(data.users);
-            } catch (error) {
-                console.error("Failed to fetch users:", error);
-            }
-        }
-
-        if (token) {
-            fetchUsers();
-        }
-    }, [token]);
 
     const filteredUsers = users.filter((user) =>
         (user.username ?? "").toLowerCase().includes(search.toLowerCase()) ||
@@ -111,7 +217,7 @@ export default function AdminPage() {
     const handelCreateUser = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         try {
-            const result = await createUserAD(token, newUser);
+            const result = await createUserAD(accessToken, newUser);
             toast.success(t("userCreatedToast"));
             setShowAddUser(false);
             setNewUser({
@@ -162,11 +268,11 @@ export default function AdminPage() {
         );
     };
     const handleDeleteUser = async (
-        userId: number,
+        userId: string,
         closeToast: () => void
     ) => {
         try {
-            await deleteUser(token, userId);
+            await deleteUser(accessToken, userId);
 
             setUsers(prev => prev.filter(user => user.id !== userId));
 
@@ -324,6 +430,8 @@ export default function AdminPage() {
                             ))}
                         </tbody>
                     </table>
+                    <div ref={observerRef} className="h-1 w-full" />
+
                 </div>
             </div>
 
@@ -342,26 +450,6 @@ export default function AdminPage() {
                         <form onSubmit={handelCreateUser}>
                             <div className="mt-6">
                                 <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
-                                    {t("username")}
-                                </label>
-
-                                <input
-                                    type="text"
-                                    required
-                                    value={newUser.username}
-                                    onChange={(e) =>
-                                        setNewUser({
-                                            ...newUser,
-                                            username: e.target.value,
-                                        })
-                                    }
-                                    id="user-username"
-                                    placeholder={t("usernamePlaceholder")}
-                                    className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
-                                />
-                            </div>
-                            <div className="mt-6">
-                                <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
                                     {t("fullName")}
                                 </label>
 
@@ -377,6 +465,26 @@ export default function AdminPage() {
                                     }
                                     id="user-fullName"
                                     placeholder={t("fullNamePlaceholder")}
+                                    className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
+                                />
+                            </div>
+                            <div className="mt-6">
+                                <label className="block text-sm font-medium text-[#111111] mb-2" htmlFor="user-username">
+                                    {t("username")}
+                                </label>
+
+                                <input
+                                    type="text"
+                                    required
+                                    value={newUser.username}
+                                    onChange={(e) =>
+                                        setNewUser({
+                                            ...newUser,
+                                            username: e.target.value,
+                                        })
+                                    }
+                                    id="user-username"
+                                    placeholder={t("usernamePlaceholder")}
                                     className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
                                 />
                             </div>

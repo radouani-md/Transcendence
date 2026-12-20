@@ -135,6 +135,8 @@ export const translations = {
     updateUsernameFailedToast: "Couldn’t update the username.",
     userCreatedToast: "User added successfully.",
     createUserFailedToast: "Couldn’t add the user.",
+    fullName: "Full name",
+    fullNamePlaceholder: "Enter your full name",
     userDeletedToast: "User deleted.",
     deleteUserFailedToast: "Couldn’t delete the user.",
     logout: "Log out",
@@ -431,6 +433,8 @@ export const translations = {
     password: "كلمة المرور",
     usernamePlaceholder: "أدخل اسم المستخدم",
     emailPlaceholder: "أدخل عنوان البريد الإلكتروني",
+    fullNamePlaceholder: "أدخل اسمك الكامل",
+
     passwordPlaceholder: "أدخل كلمة المرور",
 
     editUserLabel: "تعديل حساب",
@@ -659,6 +663,7 @@ export const translations = {
       "Proposez vos articles de football à la communauté.",
     uploadProduct: "Ajouter une image",
     productName: "Nom du produit",
+    fullNamePlaceholder: "Saisissez votre nom complet",
     productNamePlaceholder: "Saisissez le nom du produit...",
     productPrice: "Prix du produit (MAD)",
     productPricePlaceholder: "Saisissez le prix du produit...",

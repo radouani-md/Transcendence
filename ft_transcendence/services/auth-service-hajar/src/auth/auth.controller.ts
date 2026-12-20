@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Res, Req, UnauthorizedException, } from "@nestjs/common";
+import { Controller, Post, Body, Res, Req, UnauthorizedException, Query, } from "@nestjs/common";
 import type { Response, Request } from "express";
 import { AuthService } from "./auth.service";
 import { RegisterDto } from "./dto/register.dto";
@@ -102,6 +102,15 @@ export class AuthController {
       return this.authService.getCurentUser(payload.sub);
   }
 
+  @Get("users/search")
+  public getSearchUser(@Query("q") query: string){
+    return this.authService.searchUser(query ?? "");
+  }
+
+  @Get("users/:userId")
+  async getPublicUser( @Param("userId", ParseUUIDPipe) userId: string) {
+      return this.authService.getPublicUsers(userId);
+  }
 
   @Patch('username')
   @UseGuards(JwtAuthGuard)

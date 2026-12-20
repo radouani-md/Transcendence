@@ -217,7 +217,6 @@ export type ProfileWhereInput = {
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   ProfilePhotos?: Prisma.ProfilePhotoListRelationFilter
-  SavedPosts?: Prisma.SavedPostListRelationFilter
 }
 
 export type ProfileOrderByWithRelationInput = {
@@ -227,7 +226,6 @@ export type ProfileOrderByWithRelationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   ProfilePhotos?: Prisma.ProfilePhotoOrderByRelationAggregateInput
-  SavedPosts?: Prisma.SavedPostOrderByRelationAggregateInput
 }
 
 export type ProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -240,7 +238,6 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   ProfilePhotos?: Prisma.ProfilePhotoListRelationFilter
-  SavedPosts?: Prisma.SavedPostListRelationFilter
 }, "id" | "userId">
 
 export type ProfileOrderByWithAggregationInput = {
@@ -273,7 +270,6 @@ export type ProfileCreateInput = {
   avatarUrl?: string | null
   coverUrl?: string | null
   ProfilePhotos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
-  SavedPosts?: Prisma.SavedPostCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUncheckedCreateInput = {
@@ -283,7 +279,6 @@ export type ProfileUncheckedCreateInput = {
   avatarUrl?: string | null
   coverUrl?: string | null
   ProfilePhotos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
-  SavedPosts?: Prisma.SavedPostUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUpdateInput = {
@@ -292,7 +287,6 @@ export type ProfileUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ProfilePhotos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
-  SavedPosts?: Prisma.SavedPostUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileUncheckedUpdateInput = {
@@ -302,7 +296,6 @@ export type ProfileUncheckedUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ProfilePhotos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
-  SavedPosts?: Prisma.SavedPostUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileCreateManyInput = {
@@ -395,26 +388,11 @@ export type ProfileUpdateOneRequiredWithoutProfilePhotosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutProfilePhotosInput, Prisma.ProfileUpdateWithoutProfilePhotosInput>, Prisma.ProfileUncheckedUpdateWithoutProfilePhotosInput>
 }
 
-export type ProfileCreateNestedOneWithoutSavedPostsInput = {
-  create?: Prisma.XOR<Prisma.ProfileCreateWithoutSavedPostsInput, Prisma.ProfileUncheckedCreateWithoutSavedPostsInput>
-  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutSavedPostsInput
-  connect?: Prisma.ProfileWhereUniqueInput
-}
-
-export type ProfileUpdateOneRequiredWithoutSavedPostsNestedInput = {
-  create?: Prisma.XOR<Prisma.ProfileCreateWithoutSavedPostsInput, Prisma.ProfileUncheckedCreateWithoutSavedPostsInput>
-  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutSavedPostsInput
-  upsert?: Prisma.ProfileUpsertWithoutSavedPostsInput
-  connect?: Prisma.ProfileWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutSavedPostsInput, Prisma.ProfileUpdateWithoutSavedPostsInput>, Prisma.ProfileUncheckedUpdateWithoutSavedPostsInput>
-}
-
 export type ProfileCreateWithoutProfilePhotosInput = {
   userId: string
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
-  SavedPosts?: Prisma.SavedPostCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUncheckedCreateWithoutProfilePhotosInput = {
@@ -423,7 +401,6 @@ export type ProfileUncheckedCreateWithoutProfilePhotosInput = {
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
-  SavedPosts?: Prisma.SavedPostUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileCreateOrConnectWithoutProfilePhotosInput = {
@@ -447,7 +424,6 @@ export type ProfileUpdateWithoutProfilePhotosInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  SavedPosts?: Prisma.SavedPostUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileUncheckedUpdateWithoutProfilePhotosInput = {
@@ -456,57 +432,6 @@ export type ProfileUncheckedUpdateWithoutProfilePhotosInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  SavedPosts?: Prisma.SavedPostUncheckedUpdateManyWithoutProfileNestedInput
-}
-
-export type ProfileCreateWithoutSavedPostsInput = {
-  userId: string
-  bio?: string | null
-  avatarUrl?: string | null
-  coverUrl?: string | null
-  ProfilePhotos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
-}
-
-export type ProfileUncheckedCreateWithoutSavedPostsInput = {
-  id?: number
-  userId: string
-  bio?: string | null
-  avatarUrl?: string | null
-  coverUrl?: string | null
-  ProfilePhotos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
-}
-
-export type ProfileCreateOrConnectWithoutSavedPostsInput = {
-  where: Prisma.ProfileWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProfileCreateWithoutSavedPostsInput, Prisma.ProfileUncheckedCreateWithoutSavedPostsInput>
-}
-
-export type ProfileUpsertWithoutSavedPostsInput = {
-  update: Prisma.XOR<Prisma.ProfileUpdateWithoutSavedPostsInput, Prisma.ProfileUncheckedUpdateWithoutSavedPostsInput>
-  create: Prisma.XOR<Prisma.ProfileCreateWithoutSavedPostsInput, Prisma.ProfileUncheckedCreateWithoutSavedPostsInput>
-  where?: Prisma.ProfileWhereInput
-}
-
-export type ProfileUpdateToOneWithWhereWithoutSavedPostsInput = {
-  where?: Prisma.ProfileWhereInput
-  data: Prisma.XOR<Prisma.ProfileUpdateWithoutSavedPostsInput, Prisma.ProfileUncheckedUpdateWithoutSavedPostsInput>
-}
-
-export type ProfileUpdateWithoutSavedPostsInput = {
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  ProfilePhotos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
-}
-
-export type ProfileUncheckedUpdateWithoutSavedPostsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  ProfilePhotos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 
@@ -516,12 +441,10 @@ export type ProfileUncheckedUpdateWithoutSavedPostsInput = {
 
 export type ProfileCountOutputType = {
   ProfilePhotos: number
-  SavedPosts: number
 }
 
 export type ProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ProfilePhotos?: boolean | ProfileCountOutputTypeCountProfilePhotosArgs
-  SavedPosts?: boolean | ProfileCountOutputTypeCountSavedPostsArgs
 }
 
 /**
@@ -541,13 +464,6 @@ export type ProfileCountOutputTypeCountProfilePhotosArgs<ExtArgs extends runtime
   where?: Prisma.ProfilePhotoWhereInput
 }
 
-/**
- * ProfileCountOutputType without action
- */
-export type ProfileCountOutputTypeCountSavedPostsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SavedPostWhereInput
-}
-
 
 export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -556,7 +472,6 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   avatarUrl?: boolean
   coverUrl?: boolean
   ProfilePhotos?: boolean | Prisma.Profile$ProfilePhotosArgs<ExtArgs>
-  SavedPosts?: boolean | Prisma.Profile$SavedPostsArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profile"]>
 
@@ -587,7 +502,6 @@ export type ProfileSelectScalar = {
 export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "bio" | "avatarUrl" | "coverUrl", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ProfilePhotos?: boolean | Prisma.Profile$ProfilePhotosArgs<ExtArgs>
-  SavedPosts?: boolean | Prisma.Profile$SavedPostsArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -597,7 +511,6 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Profile"
   objects: {
     ProfilePhotos: Prisma.$ProfilePhotoPayload<ExtArgs>[]
-    SavedPosts: Prisma.$SavedPostPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1000,7 +913,6 @@ readonly fields: ProfileFieldRefs;
 export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   ProfilePhotos<T extends Prisma.Profile$ProfilePhotosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$ProfilePhotosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfilePhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  SavedPosts<T extends Prisma.Profile$SavedPostsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$SavedPostsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedPostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1449,30 +1361,6 @@ export type Profile$ProfilePhotosArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.ProfilePhotoScalarFieldEnum | Prisma.ProfilePhotoScalarFieldEnum[]
-}
-
-/**
- * Profile.SavedPosts
- */
-export type Profile$SavedPostsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the SavedPost
-   */
-  select?: Prisma.SavedPostSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the SavedPost
-   */
-  omit?: Prisma.SavedPostOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.SavedPostInclude<ExtArgs> | null
-  where?: Prisma.SavedPostWhereInput
-  orderBy?: Prisma.SavedPostOrderByWithRelationInput | Prisma.SavedPostOrderByWithRelationInput[]
-  cursor?: Prisma.SavedPostWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.SavedPostScalarFieldEnum | Prisma.SavedPostScalarFieldEnum[]
 }
 
 /**

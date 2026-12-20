@@ -16,7 +16,6 @@ model Profile {
   coverUrl  String? @default("default-cover.jpeg")
 
   ProfilePhotos ProfilePhoto[]
-  SavedPosts    SavedPost[]
 
   @@schema("profile")
 }
@@ -29,17 +28,5 @@ model ProfilePhoto {
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
-  @@schema("profile")
-}
-
-model SavedPost {
-  id        Int      @id @default(autoincrement())
-  profileId Int
-  postId    Int
-  createdAt DateTime @default(now())
-
-  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-
-  @@unique([profileId, postId])
   @@schema("profile")
 }

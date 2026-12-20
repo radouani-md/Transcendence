@@ -52,8 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Profile: 'Profile',
-  ProfilePhoto: 'ProfilePhoto',
-  SavedPost: 'SavedPost'
+  ProfilePhoto: 'ProfilePhoto'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -91,16 +90,6 @@ export const ProfilePhotoScalarFieldEnum = {
 } as const
 
 export type ProfilePhotoScalarFieldEnum = (typeof ProfilePhotoScalarFieldEnum)[keyof typeof ProfilePhotoScalarFieldEnum]
-
-
-export const SavedPostScalarFieldEnum = {
-  id: 'id',
-  profileId: 'profileId',
-  postId: 'postId',
-  createdAt: 'createdAt'
-} as const
-
-export type SavedPostScalarFieldEnum = (typeof SavedPostScalarFieldEnum)[keyof typeof SavedPostScalarFieldEnum]
 
 
 export const SortOrder = {

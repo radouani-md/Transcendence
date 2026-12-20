@@ -9,13 +9,13 @@ export type CreateUser = {
 };
 
 export type User = {
-    id: number;
+    id: string;
     username: string;
     email: string;
     role: "FAN" | "CLUB" | "ADMIN";
 };
 export type AdminUser = {
-    id: number;
+    id: string;
     username: string;
     email: string;
     role: "FAN" | "CLUB" | "ADMIN";
@@ -23,4 +23,6 @@ export type AdminUser = {
 
 export type UserAdResponse = {
     users: AdminUser[];
+    hasMoreUsers: boolean;
+    nextCursor: string | null;
 };
