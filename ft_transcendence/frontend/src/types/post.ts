@@ -67,4 +67,6 @@ export type PostsResponseProfile = {
 
 export type CommentsResponse = {
     comments: CommentP[];
+    hasMoreComments: boolean;
+    nextCursor: number | null;
 };
