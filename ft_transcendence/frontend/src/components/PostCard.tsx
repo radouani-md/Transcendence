@@ -173,6 +173,12 @@ export default function PostCard({ post }: PostCardProps) {
     async function postCommentHandler() {
 
         if (!accessToken || isLoading || !text.trim()) return;
+        if (text.length > 250){
+            toast.info(t("fieldTooLongToast"));
+            return;
+        }
+        
+
         try {
             await postComment(accessToken, post.id, text);
             setText('');
@@ -453,7 +459,7 @@ export default function PostCard({ post }: PostCardProps) {
                                         value={text}
                                         maxLength={250}
                                         onChange={(e) => setText(e.target.value)}
-                                        className="flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
+                                        className={`flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none ${text.length > 250 ? "border border-[#EF4444]" : "focus:ring-1 focus:ring-[#0055FF]"}`}
                                     />
                                     <button
                                         onClick={postCommentHandler}
