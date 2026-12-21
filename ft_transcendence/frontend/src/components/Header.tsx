@@ -38,10 +38,6 @@ const Header = () => {
     const [profile, setProfile] = useState<Profile | null>(null);
 
     useEffect(() => {
-        // const token = sessionStorage.getItem("access_token"); // add youssef
-        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkNMVUIiLCJpYXQiOjE3OTc1MjAwMjUsImV4cCI6MTc5NzYwNjQyNX0.ZvK5WQz4SfdcirUS93EapREBYYR3Wr-TFLX9qZXTRiU";
-
-
         if (!accessToken || isLoading || user?.role === "ADMIN") return;
 
         getMyProfile(accessToken)
@@ -62,8 +58,7 @@ const Header = () => {
 
                 {/* CENTER: Search */}
                 <SearchBar />
-        
-
+    
                 {/* RIGHT: Marketplace, Notification, Profile */}
                 <div className="flex items-center gap-3 xl:gap-4 shrink-0 ml-auto">
 

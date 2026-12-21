@@ -23,4 +23,6 @@ export type AdminUser = {
 
 export type UserAdResponse = {
     users: AdminUser[];
+    hasMoreUsers: boolean;
+    nextCursor: string | null;
 };

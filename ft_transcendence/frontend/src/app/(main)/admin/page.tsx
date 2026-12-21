@@ -12,7 +12,7 @@ import {
 import { createUserAD, deleteUser, getAdminUsers, updateUsername } from "@/lib/api/admin";
 import { CreateUser, User, UserAdResponse } from "@/types/admin";
 import { Users, Shield, UserRound, Sheet, X, Search, Plus, Pencil, Trash2, Router } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AdminUser } from "@/types/admin";
 import type { SubmitEvent } from "react";
 import { toast } from "react-toastify";
@@ -32,7 +32,13 @@ export default function AdminPage() {
     const [userToEdit, setUserToEdit] = useState<User | null>(null);
     const [userToDelete, setUserToDelete] = useState<User | null>(null);
     const t = useTranslations();
-    const router = useRouter()
+    const router = useRouter();
+    const [nextCursor, setNextCursor] = useState<string | null>(null);
+    const [hasMoreUsers, setHasMoreUsers] = useState(false);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [isFetching, setIsFetching] = useState(true);
+    const loadingRef = useRef(false);
+    const observerRef = useRef<HTMLDivElement | null>(null);
 
     const roleLabels = {
         CLUB: t("roleClub"),
@@ -47,6 +53,113 @@ export default function AdminPage() {
         role: "FAN"
     });
 
+
+
+
+    async function loadMoreUsers() {
+        if (
+            !accessToken ||
+            isLoading ||
+            isFetching ||
+            !hasMoreUsers ||
+            !nextCursor ||
+            loadingRef.current
+        ) return;
+
+        loadingRef.current = true;
+        setIsLoadingMore(true);
+
+        try {
+            const data = await getAdminUsers(accessToken, nextCursor);
+            setUsers((prev) => {
+                const newUsers = data.users.filter(
+                    (user) => !prev.some((p) => p.id === user.id)
+                );
+
+                return [...prev, ...newUsers];
+            });
+
+            setNextCursor(data.nextCursor);
+            setHasMoreUsers(data.hasMoreUsers);
+
+        } catch (error) {
+            console.error("Failed to fetch users:", error);
+            setHasMoreUsers(false);
+        } finally {
+            loadingRef.current = false;
+            setIsLoadingMore(false);
+        }
+    }
+
+
+
+    useEffect(() => {
+        if (!accessToken || isLoading) return;
+
+        let cancelled = false;
+
+        async function fetchUsers() {
+            loadingRef.current = true;
+
+            try {
+                const data: UserAdResponse = await getAdminUsers(accessToken);
+                if (cancelled) return;
+
+                setUsers(data.users);
+                setNextCursor(data.nextCursor);
+                setHasMoreUsers(data.hasMoreUsers)
+            } catch (error) {
+                console.error("Failed to fetch users:", error);
+            }
+            finally {
+                loadingRef.current = false;
+                if (!cancelled) {
+                    setIsFetching(false);
+                }
+            }
+        }
+
+        if (accessToken) {
+            fetchUsers();
+        }
+    }, [accessToken]);
+
+    useEffect(() => {
+        const element = observerRef.current;
+
+        if (
+            !element ||
+            !accessToken ||
+            isLoading ||
+            isFetching ||
+            isLoadingMore ||
+            !hasMoreUsers ||
+            !nextCursor
+        ) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting && !loadingRef.current) {
+                    loadMoreUsers();
+                }
+            },
+            {
+                threshold: 0.1,
+            }
+        );
+
+        observer.observe(element);
+
+        return () => observer.disconnect();
+
+    }, [
+        accessToken,
+        isLoading,
+        isFetching,
+        isLoadingMore,
+        hasMoreUsers,
+        nextCursor,
+    ]);
 
 
     const handleUpdateUsername = async (e: SubmitEvent<HTMLFormElement>) => {
@@ -83,23 +196,6 @@ export default function AdminPage() {
         setUserToEdit(user);
         setEditUsername(user.username);
     };
-    useEffect(() => {
-        async function fetchUsers() {
-            try {
-                const data = await getAdminUsers(accessToken);
-                console.log("API response:", data);
-                console.log("Users:", data.users);
-
-                setUsers(data.users);
-            } catch (error) {
-                console.error("Failed to fetch users:", error);
-            }
-        }
-
-        if (accessToken) {
-            fetchUsers();
-        }
-    }, [accessToken]);
 
     const filteredUsers = users.filter((user) =>
         (user.username ?? "").toLowerCase().includes(search.toLowerCase()) ||
@@ -322,6 +418,8 @@ export default function AdminPage() {
                             ))}
                         </tbody>
                     </table>
+                    <div ref={observerRef} className="h-1 w-full" />
+
                 </div>
             </div>
 

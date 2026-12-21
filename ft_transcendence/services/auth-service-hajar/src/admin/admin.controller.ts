@@ -11,6 +11,8 @@ import {
     ForbiddenException,
     UnauthorizedException,
     ParseUUIDPipe,
+    ParseIntPipe,
+    Query,
 } from '@nestjs/common';
 
 import { AdminService } from './admin.service.js';
@@ -41,10 +43,10 @@ export class AdminController {
     }
 
     @Get('users')
-    public getAllUsers(@Req() request: AuthRequest) {
+    public getAllUsers(@Req() request: AuthRequest, @Query('cursor', new ParseUUIDPipe({ optional: true })) cursor: string | undefined) {
         this.checkAdmin(request);
 
-        return this.adminService.getAllUsers();
+        return this.adminService.getAllUsers(cursor);
     }
 
     @Post('users')

@@ -205,6 +205,8 @@ export const translations = {
       verificationSuccess:
         "Code submitted! Backend verification is not connected yet.",
       changeLanguage: "Change language",
+      signingIn: "Signing in...",
+      loginFailed: "Login failed. Please try again.",
     },
 
     navbar: {
@@ -216,6 +218,8 @@ export const translations = {
       menu: "Menu",
       openMenu: "Open menu",
       closeMenu: "Close menu",
+      changeLanguage: "Change language",
+
     },
 
     footer: {
@@ -451,6 +455,7 @@ export const translations = {
     logout: "تسجيل الخروج",
     confirmLogoutTitle: "تسجيل الخروج؟",
     confirmLogoutDescription: "هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟",
+     standings: "الترتيب",
 
     // =================================
     // AUTHENTICATION
@@ -511,6 +516,8 @@ export const translations = {
       invalidVerificationCode: "يرجى إدخال رمز تحقق صحيح مكون من 6 أرقام.",
       verificationSuccess: "تم إرسال الرمز! لم يتم ربط التحقق بالخادم بعد.",
       changeLanguage: "تغيير اللغة",
+      signingIn: "جارٍ تسجيل الدخول...",
+      loginFailed: "فشل تسجيل الدخول. يُرجى المحاولة مرة أخرى.",
     },
 
     navbar: {
@@ -522,6 +529,7 @@ export const translations = {
       menu: "القائمة",
       openMenu: "فتح القائمة",
       closeMenu: "إغلاق القائمة",
+      changeLanguage: "تغيير اللغة",
     },
 
     footer: {
@@ -635,7 +643,8 @@ export const translations = {
     cancel: "Annuler",
     delete: "Supprimer",
     noCommentsTitle: "Aucun commentaire pour le moment",
-    noCommentsDescription: "Soyez le premier à donner votre avis sur cette publication !",
+    noCommentsDescription:
+      "Soyez le premier à donner votre avis sur cette publication !",
     commentAddedToast: "Commentaire ajouté avec succès !",
     addCommentFailedToast: "Impossible d’ajouter le commentaire.",
     postDeletedToast: "Publication supprimée avec succès !",
@@ -763,6 +772,183 @@ export const translations = {
     confirmLogoutTitle: "Se déconnecter ?",
     confirmLogoutDescription:
       "Voulez-vous vraiment vous déconnecter de votre compte ?",
+      standings: "Classement",
+
+    //auth
+
+    auth: {
+      loginSubtitle:
+        "Le meilleur espace pour les passionnés de football du monde entier",
+
+      emailAddress: "Adresse e-mail",
+      enterEmail: "Saisissez votre adresse e-mail",
+
+      password: "Mot de passe",
+      enterPassword: "Saisissez votre mot de passe",
+      showPassword: "Afficher le mot de passe",
+      hidePassword: "Masquer le mot de passe",
+
+      loginButton: "Se connecter à FanZone",
+      loginSuccessMessage: "Connexion réussie ! Redirection en cours...",
+
+      orContinueWith: "OU CONTINUER AVEC",
+
+      newToFanZone: "Nouveau sur FanZone ?",
+      createAccount: "Créer un compte",
+
+      signupTitle: "Rejoignez la communauté FanZone",
+      signupSubtitle:
+        "Créez votre compte et échangez avec des supporters du monde entier.",
+      profilePictureOptional: "Photo de profil (facultative)",
+      fullName: "Nom complet",
+      enterfullName: "Saisissez votre nom complet",
+      enterUsername: "Saisissez votre nom d'utilisateur",
+      confirmPassword: "Confirmer le mot de passe",
+      confirmYourPassword: "Confirmez votre mot de passe",
+      hideConfirmPassword: "Masquer le mot de passe de confirmation",
+      showConfirmPassword: "Afficher le mot de passe de confirmation",
+      chooseRole: "Choisissez votre rôle",
+      fanRole: "Supporter",
+      clubRole: "Club",
+      agreeTo: "J'accepte les",
+      termsOfService: "Conditions d'utilisation",
+      and: "et",
+      privacyPolicy: "Politique de confidentialité",
+      createFanZoneAccount: "Créer un compte FanZone",
+      creatingAccount: "Création du compte...",
+      alreadyHaveProfile: "Vous avez déjà un compte ?",
+      logIn: "Se connecter",
+      signupAgreeError:
+        "Veuillez accepter les conditions d'utilisation et la politique de confidentialité.",
+      passwordsDoNotMatch: "Les mots de passe ne correspondent pas !",
+      signupFanSuccess:
+        "Votre compte supporter a été créé avec succès ! Redirection vers la connexion...",
+      signupClubSuccess:
+        "Votre compte club a été créé avec succès ! Redirection vers la connexion...",
+      username: "Nom d'utilisateur",
+
+      registrationFailed: "Échec de l'inscription. Veuillez réessayer.",
+      connectionError:
+        "Impossible de se connecter au serveur. Veuillez réessayer.",
+
+      twoFactorTitle: "Authentification à deux facteurs",
+      twoFactorSubtitle: "Saisissez le code de vérification à 6 chiffres",
+      verificationCode: "Code de vérification",
+      enterVerificationCode: "Saisissez votre code à 6 chiffres",
+      verifyButton: "Vérifier",
+      backToLogin: "Retour à la connexion",
+      invalidVerificationCode:
+        "Veuillez saisir un code de vérification valide à 6 chiffres.",
+      verificationSuccess:
+        "Code envoyé ! La vérification par le serveur n'est pas encore connectée.",
+      changeLanguage: "Changer de langue",
+      signingIn: "Connexion en cours...",
+      loginFailed: "Échec de la connexion. Veuillez réessayer.",
+    },
+    navbar: {
+      home: "Accueil",
+      matches: "Matchs",
+      standings: "Classement",
+      login: "Connexion",
+      signup: "S'inscrire",
+      menu: "Menu",
+      openMenu: "Ouvrir le menu",
+      closeMenu: "Fermer le menu",
+      changeLanguage: "Changer de langue",
+    },
+
+    footer: {
+      description:
+        "Votre destination incontournable pour les actualités du football, les matchs, les classements et tout ce qui se passe dans le monde du football.",
+      explore: "Explorer",
+      home: "Accueil",
+      matches: "Matchs",
+      standings: "Classement",
+      login: "Connexion",
+      signup: "S'inscrire",
+      legal: "Informations légales",
+      terms: "Conditions d'utilisation",
+      privacy: "Politique de confidentialité",
+      copyright: "Tous droits réservés.",
+    },
+
+    hero: {
+      badge: "BIENVENUE SUR FANZONE",
+      title: "VIVEZ LE",
+      subtitle: "FOOTBALL.",
+      description:
+        "Votre destination football incontournable. Découvrez les matchs, suivez vos équipes préférées, consultez les classements et échangez avec les passionnés de football.",
+      join: "Rejoindre FanZone",
+      explore: "Explorer les matchs",
+      discover: "Découvrez",
+      football: "LE FOOTBALL",
+      follow: "Suivez",
+      matches: "LES MATCHS",
+      connect: "Connectez-vous",
+      community: "À LA COMMUNAUTÉ",
+      scroll: "DÉFILER POUR EXPLORER",
+    },
+
+    standingsPreview: {
+      badge: "CLASSEMENT DU CHAMPIONNAT",
+      title: "Les meilleures équipes",
+      description:
+        "Consultez le classement du championnat et les équipes les plus performantes.",
+      team: "Équipe",
+      played: "Joués",
+      won: "Gagnés",
+      points: "Points",
+      viewFull: "Voir le classement complet",
+    },
+
+    featuredMatches: {
+      badge: "PROCHAINS MATCHS",
+      title: "Matchs à la une",
+      description:
+        "Restez informé des prochains matchs de football les plus passionnants.",
+      upcoming: "À venir",
+      vs: "CONTRE",
+      upcomingMatch: "Match à venir",
+      timeTBA: "Date et heure à confirmer",
+    },
+
+    standingsPage: {
+      badge: "CLASSEMENT DES CHAMPIONNATS",
+      title: "Classements",
+      description:
+        "Suivez vos équipes préférées et découvrez les derniers classements et statistiques des championnats.",
+      chooseCompetition: "Choisir un championnat",
+      chooseDescription:
+        "Sélectionnez un championnat pour consulter son classement.",
+      premierLeague: "Premier League",
+      laLiga: "La Liga",
+      championsLeague: "Ligue des champions",
+      premierDescription: "Le championnat de première division anglaise",
+      laLigaDescription: "Le championnat de première division espagnole",
+      championsDescription: "La principale compétition européenne de clubs",
+      season: "Saison 2026/27",
+      currentStage: "Phase actuelle",
+      matchweek: "Journée",
+      teamsDisplayed: "Équipes affichées",
+      currentLeader: "Équipe en tête",
+      leaderPoints: "Points du leader",
+      leagueTable: "Tableau du classement",
+      performance: "Performances et statistiques des équipes",
+      clubs: "Clubs",
+      team: "Équipe",
+      played: "Joués",
+      won: "Gagnés",
+      drawn: "Nuls",
+      lost: "Perdus",
+      goalsFor: "BP",
+      goalsAgainst: "BC",
+      goalDifference: "Diff.",
+      points: "Points",
+      firstPlace: "1re place",
+      positions24: "Places 2 à 4",
+      positions56: "Places 5 à 6",
+      otherPositions: "Autres places",
+    },
   },
 };
 
