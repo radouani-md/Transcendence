@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 type Team = {
   position: number;
@@ -17,228 +17,34 @@ type Team = {
 };
 
 const premierLeagueTeams: Team[] = [
-  {
-    position: 1,
-    name: "Arsenal",
-    played: 12,
-    won: 9,
-    drawn: 2,
-    lost: 1,
-    goalsFor: 24,
-    goalsAgainst: 8,
-    goalDifference: 16,
-    points: 29,
-  },
-  {
-    position: 2,
-    name: "Manchester City",
-    played: 12,
-    won: 8,
-    drawn: 2,
-    lost: 2,
-    goalsFor: 28,
-    goalsAgainst: 12,
-    goalDifference: 16,
-    points: 26,
-  },
-  {
-    position: 3,
-    name: "Liverpool",
-    played: 12,
-    won: 7,
-    drawn: 3,
-    lost: 2,
-    goalsFor: 25,
-    goalsAgainst: 14,
-    goalDifference: 11,
-    points: 24,
-  },
-  {
-    position: 4,
-    name: "Chelsea",
-    played: 12,
-    won: 7,
-    drawn: 2,
-    lost: 3,
-    goalsFor: 23,
-    goalsAgainst: 15,
-    goalDifference: 8,
-    points: 23,
-  },
-  {
-    position: 5,
-    name: "Tottenham",
-    played: 12,
-    won: 6,
-    drawn: 3,
-    lost: 3,
-    goalsFor: 21,
-    goalsAgainst: 16,
-    goalDifference: 5,
-    points: 21,
-  },
-  {
-    position: 6,
-    name: "Manchester United",
-    played: 12,
-    won: 6,
-    drawn: 2,
-    lost: 4,
-    goalsFor: 20,
-    goalsAgainst: 18,
-    goalDifference: 2,
-    points: 20,
-  },
-  {
-    position: 7,
-    name: "Newcastle United",
-    played: 12,
-    won: 5,
-    drawn: 4,
-    lost: 3,
-    goalsFor: 19,
-    goalsAgainst: 17,
-    goalDifference: 2,
-    points: 19,
-  },
-  {
-    position: 8,
-    name: "Aston Villa",
-    played: 12,
-    won: 5,
-    drawn: 4,
-    lost: 3,
-    goalsFor: 18,
-    goalsAgainst: 16,
-    goalDifference: 2,
-    points: 19,
-  },
+  { position: 1, name: "Arsenal", played: 12, won: 9, drawn: 2, lost: 1, goalsFor: 24, goalsAgainst: 8, goalDifference: 16, points: 29 },
+  { position: 2, name: "Manchester City", played: 12, won: 8, drawn: 2, lost: 2, goalsFor: 28, goalsAgainst: 12, goalDifference: 16, points: 26 },
+  { position: 3, name: "Liverpool", played: 12, won: 7, drawn: 3, lost: 2, goalsFor: 25, goalsAgainst: 14, goalDifference: 11, points: 24 },
+  { position: 4, name: "Chelsea", played: 12, won: 7, drawn: 2, lost: 3, goalsFor: 23, goalsAgainst: 15, goalDifference: 8, points: 23 },
+  { position: 5, name: "Tottenham", played: 12, won: 6, drawn: 3, lost: 3, goalsFor: 21, goalsAgainst: 16, goalDifference: 5, points: 21 },
+  { position: 6, name: "Manchester United", played: 12, won: 6, drawn: 2, lost: 4, goalsFor: 20, goalsAgainst: 18, goalDifference: 2, points: 20 },
+  { position: 7, name: "Newcastle United", played: 12, won: 5, drawn: 4, lost: 3, goalsFor: 19, goalsAgainst: 17, goalDifference: 2, points: 19 },
+  { position: 8, name: "Aston Villa", played: 12, won: 5, drawn: 4, lost: 3, goalsFor: 18, goalsAgainst: 16, goalDifference: 2, points: 19 },
 ];
 
 const laLigaTeams: Team[] = [
-  {
-    position: 1,
-    name: "Real Madrid",
-    played: 12,
-    won: 9,
-    drawn: 2,
-    lost: 1,
-    goalsFor: 27,
-    goalsAgainst: 10,
-    goalDifference: 17,
-    points: 29,
-  },
-  {
-    position: 2,
-    name: "Barcelona",
-    played: 12,
-    won: 8,
-    drawn: 3,
-    lost: 1,
-    goalsFor: 26,
-    goalsAgainst: 11,
-    goalDifference: 15,
-    points: 27,
-  },
-  {
-    position: 3,
-    name: "Atletico Madrid",
-    played: 12,
-    won: 7,
-    drawn: 3,
-    lost: 2,
-    goalsFor: 20,
-    goalsAgainst: 10,
-    goalDifference: 10,
-    points: 24,
-  },
-  {
-    position: 4,
-    name: "Girona",
-    played: 12,
-    won: 7,
-    drawn: 2,
-    lost: 3,
-    goalsFor: 22,
-    goalsAgainst: 14,
-    goalDifference: 8,
-    points: 23,
-  },
+  { position: 1, name: "Real Madrid", played: 12, won: 9, drawn: 2, lost: 1, goalsFor: 27, goalsAgainst: 10, goalDifference: 17, points: 29 },
+  { position: 2, name: "Barcelona", played: 12, won: 8, drawn: 3, lost: 1, goalsFor: 26, goalsAgainst: 11, goalDifference: 15, points: 27 },
+  { position: 3, name: "Atletico Madrid", played: 12, won: 7, drawn: 3, lost: 2, goalsFor: 20, goalsAgainst: 10, goalDifference: 10, points: 24 },
+  { position: 4, name: "Girona", played: 12, won: 7, drawn: 2, lost: 3, goalsFor: 22, goalsAgainst: 14, goalDifference: 8, points: 23 },
 ];
 
 const championsLeagueTeams: Team[] = [
-  {
-    position: 1,
-    name: "Liverpool",
-    played: 5,
-    won: 5,
-    drawn: 0,
-    lost: 0,
-    goalsFor: 12,
-    goalsAgainst: 3,
-    goalDifference: 9,
-    points: 15,
-  },
-  {
-    position: 2,
-    name: "Inter Milan",
-    played: 5,
-    won: 4,
-    drawn: 1,
-    lost: 0,
-    goalsFor: 10,
-    goalsAgainst: 4,
-    goalDifference: 6,
-    points: 13,
-  },
-  {
-    position: 3,
-    name: "Bayern Munich",
-    played: 5,
-    won: 4,
-    drawn: 0,
-    lost: 1,
-    goalsFor: 11,
-    goalsAgainst: 5,
-    goalDifference: 6,
-    points: 12,
-  },
-  {
-    position: 4,
-    name: "Real Madrid",
-    played: 5,
-    won: 3,
-    drawn: 1,
-    lost: 1,
-    goalsFor: 9,
-    goalsAgainst: 5,
-    goalDifference: 4,
-    points: 10,
-  },
+  { position: 1, name: "Liverpool", played: 5, won: 5, drawn: 0, lost: 0, goalsFor: 12, goalsAgainst: 3, goalDifference: 9, points: 15 },
+  { position: 2, name: "Inter Milan", played: 5, won: 4, drawn: 1, lost: 0, goalsFor: 10, goalsAgainst: 4, goalDifference: 6, points: 13 },
+  { position: 3, name: "Bayern Munich", played: 5, won: 4, drawn: 0, lost: 1, goalsFor: 11, goalsAgainst: 5, goalDifference: 6, points: 12 },
+  { position: 4, name: "Real Madrid", played: 5, won: 3, drawn: 1, lost: 1, goalsFor: 9, goalsAgainst: 5, goalDifference: 4, points: 10 },
 ];
 
 const competitions = [
-  {
-    name: "Premier League",
-    shortName: "Premier League",
-    matchweek: 12,
-    teams: premierLeagueTeams,
-    description: "England's top-flight football competition",
-  },
-  {
-    name: "La Liga",
-    shortName: "La Liga",
-    matchweek: 12,
-    teams: laLigaTeams,
-    description: "Spain's top-flight football competition",
-  },
-  {
-    name: "Champions League",
-    shortName: "Champions League",
-    matchweek: 5,
-    teams: championsLeagueTeams,
-    description: "Europe's premier club football competition",
-  },
+  { name: "Premier League", matchweek: 12, teams: premierLeagueTeams },
+  { name: "La Liga", matchweek: 12, teams: laLigaTeams },
+  { name: "Champions League", matchweek: 5, teams: championsLeagueTeams },
 ];
 
 export default function StandingsPage() {
@@ -246,6 +52,8 @@ export default function StandingsPage() {
     useState("Premier League");
 
   const t = useTranslations("standingsPage");
+  const locale = useLocale();
+  const isArabic = locale === "ar";
 
   const currentCompetition = competitions.find(
     (competition) => competition.name === selectedCompetition,
@@ -267,7 +75,10 @@ export default function StandingsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6 lg:py-14">
+    <main
+      dir={isArabic ? "rtl" : "ltr"}
+      className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6 lg:py-14"
+    >
       <div className="mx-auto max-w-7xl">
         {/* Page heading */}
         <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-blue-700 via-blue-600 to-blue-500 px-6 py-10 shadow-lg sm:px-10 sm:py-12">
@@ -345,7 +156,6 @@ export default function StandingsPage() {
 
               <div>
                 <p className="text-xs text-gray-500">{t("currentStage")}</p>
-
                 <p className="font-bold text-gray-900">
                   {t("matchweek")} {currentCompetition.matchweek}
                 </p>
@@ -357,7 +167,6 @@ export default function StandingsPage() {
           <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
               <p className="text-sm text-gray-500">{t("teamsDisplayed")}</p>
-
               <p className="mt-2 text-2xl font-extrabold text-gray-900">
                 {teams.length}
               </p>
@@ -365,7 +174,6 @@ export default function StandingsPage() {
 
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
               <p className="text-sm text-gray-500">{t("currentLeader")}</p>
-
               <p className="mt-2 truncate text-xl font-extrabold text-gray-900">
                 {leader.name}
               </p>
@@ -373,7 +181,6 @@ export default function StandingsPage() {
 
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
               <p className="text-sm text-gray-500">{t("leaderPoints")}</p>
-
               <p className="mt-2 text-2xl font-extrabold text-blue-600">
                 {leader.points}
               </p>
@@ -388,7 +195,6 @@ export default function StandingsPage() {
               <h2 className="text-xl font-bold text-gray-900">
                 {t("leagueTable")}
               </h2>
-
               <p className="mt-1 text-sm text-gray-500">{t("performance")}</p>
             </div>
 
@@ -398,7 +204,7 @@ export default function StandingsPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-187.5 text-left">
+            <table className="w-full min-w-187.5 text-start">
               <thead>
                 <tr className="border-b border-gray-200 bg-gray-50 text-xs font-bold uppercase tracking-wide text-gray-500">
                   <th className="px-5 py-4">#</th>
@@ -450,29 +256,12 @@ export default function StandingsPage() {
                       </div>
                     </td>
 
-                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                      {team.played}
-                    </td>
-
-                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                      {team.won}
-                    </td>
-
-                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                      {team.drawn}
-                    </td>
-
-                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                      {team.lost}
-                    </td>
-
-                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                      {team.goalsFor}
-                    </td>
-
-                    <td className="px-4 py-4 text-center text-sm text-gray-600">
-                      {team.goalsAgainst}
-                    </td>
+                    <td className="px-4 py-4 text-center text-sm text-gray-600">{team.played}</td>
+                    <td className="px-4 py-4 text-center text-sm text-gray-600">{team.won}</td>
+                    <td className="px-4 py-4 text-center text-sm text-gray-600">{team.drawn}</td>
+                    <td className="px-4 py-4 text-center text-sm text-gray-600">{team.lost}</td>
+                    <td className="px-4 py-4 text-center text-sm text-gray-600">{team.goalsFor}</td>
+                    <td className="px-4 py-4 text-center text-sm text-gray-600">{team.goalsAgainst}</td>
 
                     <td className="px-4 py-4 text-center text-sm font-semibold text-gray-700">
                       {team.goalDifference > 0 ? "+" : ""}

@@ -3,13 +3,18 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 export default function HeroSection() {
   const t = useTranslations("hero");
+  const language = useLocale();
+  const isArabic = language === "ar";
 
   return (
-    <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-32">
+    <section
+      dir={isArabic ? "rtl" : "ltr"}
+      className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-32"
+    >
       {/* Background Image */}
       <Image
         src="/images/hero-stadium.png"
