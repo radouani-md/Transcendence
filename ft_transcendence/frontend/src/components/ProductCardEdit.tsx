@@ -35,7 +35,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
         if (!accessToken || isLoading)
             return;
         if (!media && price === "" && !titleTxt.trim()) {
-            toast.error(t("productEditRequiredToast"), {
+            toast.info(t("productEditRequiredToast"), {
                 containerId: toastId,
                 autoClose: 3000,
             });
@@ -187,13 +187,13 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
                                             if (file && file?.size > 50 * 1024 * 1024)
-                                                toast.error(t("productImageTooLargeToast"), {
+                                                toast.info(t("productImageTooLargeToast"), {
                                                     containerId: toastId
                                                 });
                                             else if (file) setMedia(file);
 
                                             if (!file?.type.startsWith('image'))
-                                                toast.error(t("productImageRequiredToast"), {
+                                                toast.info(t("productImageRequiredToast"), {
                                                     containerId: toastId
                                                 });
                                         }}
@@ -238,7 +238,8 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                             type="text"
                                             onChange={(e) => setTitleTxt(e.target.value)}
                                             placeholder={t("productNamePlaceholder")}
-                                            className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
+                                            className={`w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none ${titleTxt.length > 30 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
+                                            maxLength={33}
                                         />
                                     </div>
                                     <div className="flex flex-col gap-2">
@@ -257,8 +258,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                             placeholder={t("productPricePlaceholder")}
                                             value={price}
                                             onChange={(e) => setPrice(e.target.value)}
-
-                                            className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
+                                            className={`w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none ${price.length > 7 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
                                         />
                                     </div>
                                     <div className="flex justify-end">

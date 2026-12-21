@@ -46,7 +46,10 @@ const Sidbar = () => {
             </button>
 
             <button
-              onClick={handleLogout}
+              onClick={() => {
+                handleLogout();
+                closeToast()
+              }}
               className="bg-red-500 text-white px-3 py-2 rounded-lg cursor-pointer hover:bg-[#fb2c36d2]"
             >
               {t("logout")}
