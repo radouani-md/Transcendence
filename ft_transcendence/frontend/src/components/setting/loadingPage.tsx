@@ -4,7 +4,7 @@ type skeleton =  {
     loading: string;
 }
 
-export default function Skeleton(props:skeleton) {
+export default function SettingLoadingPage() {
     return (
         <div className="relative flex-1 rounded-2xl bg-white">
         <div
@@ -15,7 +15,7 @@ export default function Skeleton(props:skeleton) {
             <LoaderCircle className="h-10 w-10 animate-spin text-[#0055FF]" />
 
             <h2 className="text-lg font-semibold text-[#111111]">
-                {props.loading === "setting" ? "loading setting..." : "loading profile..."}
+                "loading setting..."
             </h2>
 
             <p className="text-sm text-gray-500">

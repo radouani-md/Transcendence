@@ -1,37 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { UserRoundX,Settings, RefreshCw } from "lucide-react";
+import { CalendarX, RefreshCw } from "lucide-react";
 
-type error ={
-    er: string | null;
-}
 
-export default function ProfileError(props:error) {
+export default function ErrorPageMatche() {
     return (
         <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
 
             <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-[#EFF6FF]">
-                {props.er === "setting" ? 
-                    <Settings className="h-12 w-12 text-[#0055FF]" />
-                : 
-                    <UserRoundX className="h-12 w-12 text-[#0055FF]" />
-                }
                 
+                <CalendarX className="h-12 w-12 text-[#0055FF]" />
             </div>
 
             <h2 className="text-2xl font-bold text-[#111111]">
-                {props.er === "setting"? "Failed to load setting": "Failed to load profile"}
-                
+                "Failed to load matches"  
             </h2>
 
             <p className="mt-2 max-w-sm text-sm text-[#6B7280]">
-                {props.er === "setting"? 
-                    "Something went wrong while loading this setting.Please try again."
-                : 
-                    "Something went wrong while loading this profile.Please try again."
-                }
-                
+                "Something went wrong while loading this matches.Please try again."
             </p>
 
             <button
@@ -45,14 +32,10 @@ export default function ProfileError(props:error) {
 
             <Link
             
-                href={props.er === "setting"? "/profile": "/home"}
+                href={"/home"}
                 className="mt-4 text-sm text-[#6B7280] hover:text-[#0055FF]"
             >
-                {props.er === "setting"? 
-                    "Back to profile"
-                : 
                     "Back to home"
-                }
             </Link>
 
         </div>
