@@ -270,30 +270,6 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
                 },
             };
         }
-        if (record.type === 'typing:start' || record.type === 'typing:stop') {
-            const allowedKeys = new Set(['type', 'conversationId']);
-            if (keys.some((key) => !allowedKeys.has(key))) {
-                return {
-                    ok: false,
-                    code: 'INVALID_PAYLOAD',
-                    message: `Unexpected fields in ${record.type} payload`,
-                };
-            }
-            if (!isValidUuid(record.conversationId)) {
-                return {
-                    ok: false,
-                    code: 'INVALID_UUID',
-                    message: 'conversationId must be a valid UUID',
-                };
-            }
-            return {
-                ok: true,
-                event: {
-                    type: record.type,
-                    conversationId: record.conversationId,
-                },
-            };
-        }
         return {
             ok: false,
             code: 'UNKNOWN_EVENT',
@@ -317,15 +293,6 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
                 this.broadcastNewMessage(participantIds, message);
                 return;
             }
-            const conversation = await this.chatService.assertParticipant(client.userId, event.conversationId);
-            const otherUserId = conversation.userAId.toLowerCase() === client.userId
-                ? conversation.userBId
-                : conversation.userAId;
-            this.sendToUsers([otherUserId], {
-                type: event.type,
-                conversationId: conversation.id,
-                userId: client.userId,
-            });
         }
         catch (error) {
             if (error instanceof HttpException) {

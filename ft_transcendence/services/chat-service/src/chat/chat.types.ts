@@ -40,14 +40,6 @@ export type ClientWsEvent =
       conversationId: string;
       content: string;
     }
-  | {
-      type: 'typing:start';
-      conversationId: string;
-    }
-  | {
-      type: 'typing:stop';
-      conversationId: string;
-    };
 
 export type ServerWsEvent =
   | {
@@ -57,16 +49,6 @@ export type ServerWsEvent =
   | {
       type: 'message:new';
       message: MessageDto;
-    }
-  | {
-      type: 'typing:start';
-      conversationId: string;
-      userId: string;
-    }
-  | {
-      type: 'typing:stop';
-      conversationId: string;
-      userId: string;
     }
   | {
       type: 'conversation:read';

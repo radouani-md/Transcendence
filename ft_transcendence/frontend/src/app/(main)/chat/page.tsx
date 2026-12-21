@@ -5,6 +5,8 @@ import {
   MoreVertical,
   MessagesSquare,
   Trash2,
+  ArrowLeft,
+  CheckCheck,
 } from "lucide-react";
 
 import {
@@ -18,13 +20,13 @@ import { ScrollArea } from "@/components/components-chat/scroll-area";
 import { Separator } from "@/components/components-chat/separator";
 import { useAuth } from "@/context/AuthContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 const CHAT_API_URL =
   process.env.NEXT_PUBLIC_CHAT_API_URL ?? "http://localhost:3006/api/chat";
 const CHAT_WS_URL =
   process.env.NEXT_PUBLIC_CHAT_WS_URL ?? "ws://localhost:3006/ws/chat";
 const MAX_MESSAGE_LENGTH = 4000;
-const TYPING_IDLE_MS = 2000;
 
 interface ApiMessage {
   id: string;
@@ -61,13 +63,11 @@ interface UserSummary {
 type ServerWsEvent =
   | { type: "connected"; userId: string }
   | { type: "message:new"; message: ApiMessage }
-  | { type: "typing:start"; conversationId: string; userId: string }
-  | { type: "typing:stop"; conversationId: string; userId: string }
   | {
       type: "conversation:read";
       conversationId: string;
       userId: string;
-      readAt: string;
+      readAt: string | null;
     }
   | { type: "conversation:deleted"; conversationId: string }
   | { type: "error"; code: string; message: string };
@@ -119,17 +119,15 @@ const Chat = () => {
   const [isSending, setIsSending] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [typingConversationIds, setTypingConversationIds] = useState<string[]>(
-    [],
-  );
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const selectedIdRef = useRef<string | null>(null);
   const currentUserIdRef = useRef<string | null>(null);
-  const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isTypingRef = useRef<string | null>(null);
   const shouldAutoScrollRef = useRef(true);
+  const searchParams = useSearchParams();
+  const targetUserId = searchParams.get("userId") ?? searchParams.get("participantId");
+  const handledUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     selectedIdRef.current = selectedConversationId;
@@ -181,28 +179,6 @@ const Chat = () => {
     },
     [accessToken],
   );
-
-  const emitTyping = useCallback(
-    (type: "typing:start" | "typing:stop", conversationId: string) => {
-      const ws = wsRef.current;
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type, conversationId }));
-      }
-    },
-    [],
-  );
-
-  const stopTyping = useCallback(() => {
-    if (typingTimerRef.current) {
-      clearTimeout(typingTimerRef.current);
-      typingTimerRef.current = null;
-    }
-
-    if (isTypingRef.current) {
-      emitTyping("typing:stop", isTypingRef.current);
-      isTypingRef.current = null;
-    }
-  }, [emitTyping]);
 
   // Fetch conversations and resolve participant display names from Auth Service.
   useEffect(() => {
@@ -339,7 +315,7 @@ const Chat = () => {
     };
   }, [accessToken, selectedConversationId]);
 
-  // Connect WebSocket for real-time messages, typing indicators, and updates.
+  // Connect WebSocket for real-time messages and updates.
   useEffect(() => {
     if (!isAuthenticated || !accessToken) {
       return;
@@ -402,36 +378,20 @@ const Chat = () => {
             b.updatedAt.localeCompare(a.updatedAt),
           );
         });
-
-        setTypingConversationIds((prev) =>
-          prev.filter((id) => id !== incoming.conversationId),
-        );
-        return;
-      }
-
-      if (data.type === "typing:start") {
-        setTypingConversationIds((prev) =>
-          prev.includes(data.conversationId)
-            ? prev
-            : [...prev, data.conversationId],
-        );
-        return;
-      }
-
-      if (data.type === "typing:stop") {
-        setTypingConversationIds((prev) =>
-          prev.filter((id) => id !== data.conversationId),
-        );
         return;
       }
 
       if (data.type === "conversation:read") {
+        if (data.userId.toLowerCase() === currentUserIdRef.current) {
+          return;
+        }
+        const resolvedReadAt = data.readAt ?? new Date().toISOString();
         setMessages((prev) =>
           prev.map((msg) =>
             msg.conversationId === data.conversationId &&
             msg.senderId.toLowerCase() === currentUserIdRef.current &&
             msg.readAt === null
-              ? { ...msg, readAt: data.readAt }
+              ? { ...msg, readAt: resolvedReadAt }
               : msg,
           ),
         );
@@ -441,9 +401,6 @@ const Chat = () => {
       if (data.type === "conversation:deleted") {
         setConversations((prev) =>
           prev.filter((item) => item.id !== data.conversationId),
-        );
-        setTypingConversationIds((prev) =>
-          prev.filter((id) => id !== data.conversationId),
         );
         if (selectedIdRef.current === data.conversationId) {
           setSelectedConversationId(null);
@@ -463,13 +420,12 @@ const Chat = () => {
     };
 
     return () => {
-      stopTyping();
       ws.close();
       if (wsRef.current === ws) {
         wsRef.current = null;
       }
     };
-  }, [accessToken, isAuthenticated, markConversationRead, stopTyping]);
+  }, [accessToken, isAuthenticated, markConversationRead]);
 
   const filteredConversations = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -491,9 +447,6 @@ const Chat = () => {
   }, [conversations, searchQuery, usersById]);
 
   const handleSelectConversation = (conversation: ApiConversation) => {
-    if (selectedConversationId && selectedConversationId !== conversation.id) {
-      stopTyping();
-    }
     setSelectedConversationId(conversation.id);
     setIsMenuOpen(false);
     setError(null);
@@ -502,29 +455,9 @@ const Chat = () => {
     }
   };
 
-  const handleInputChange = (value: string) => {
-    setMessageInput(value);
-
-    if (!selectedConversationId) return;
-
-    if (!value.trim()) {
-      stopTyping();
-      return;
-    }
-
-    if (isTypingRef.current !== selectedConversationId) {
-      stopTyping();
-      emitTyping("typing:start", selectedConversationId);
-      isTypingRef.current = selectedConversationId;
-    }
-
-    if (typingTimerRef.current) {
-      clearTimeout(typingTimerRef.current);
-    }
-
-    typingTimerRef.current = setTimeout(() => {
-      stopTyping();
-    }, TYPING_IDLE_MS);
+  const handleBackToUsers = () => {
+    setSelectedConversationId(null);
+    setIsMenuOpen(false);
   };
 
   const handleLoadOlderMessages = async () => {
@@ -575,7 +508,6 @@ const Chat = () => {
     }
 
     setError(null);
-    stopTyping();
     const conversationId = selectedConversation.id;
 
     const ws = wsRef.current;
@@ -657,7 +589,6 @@ const Chat = () => {
         throw new Error(await readErrorMessage(response));
       }
 
-      stopTyping();
       setConversations((prev) =>
         prev.filter((conversation) => conversation.id !== conversationId),
       );
@@ -676,9 +607,6 @@ const Chat = () => {
   const selectedDisplayName = selectedConversation
     ? getDisplayName(selectedConversation.participantId, usersById)
     : null;
-  const isOtherTyping = selectedConversation
-    ? typingConversationIds.includes(selectedConversation.id)
-    : false;
 
   if (authLoading) {
     return (
@@ -784,27 +712,39 @@ const Chat = () => {
       >
         {/* Chat header */}
         <header className="flex items-center justify-between border-b border-gray-200 p-4">
-          <div className="flex items-center gap-3">
-            {selectedConversation && selectedDisplayName && (
-              <Avatar>
-                <AvatarFallback>
-                  {selectedDisplayName.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+          <div className="flex items-center gap-2">
+            {selectedConversation && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+                onClick={handleBackToUsers}
+                aria-label="Back to conversations"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
             )}
 
-            <div>
-              <h2 className="font-semibold">
-                {selectedDisplayName ?? "Select a conversation"}
-              </h2>
+            <div className="flex items-center gap-3">
+              {selectedConversation && selectedDisplayName && (
+                <Avatar>
+                  <AvatarFallback>
+                    {selectedDisplayName.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              )}
 
-              <p className="text-xs text-gray-500">
-                {selectedConversation
-                  ? isOtherTyping
-                    ? "Typing..."
-                    : ""
-                  : "your message will appear here"}
-              </p>
+              <div>
+                <h2 className="font-semibold">
+                  {selectedDisplayName ?? "Select a conversation"}
+                </h2>
+
+                {!selectedConversation && (
+                  <p className="text-xs text-gray-500">
+                    your message will appear here
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
@@ -877,7 +817,7 @@ const Chat = () => {
                   return (
                     <div
                       key={msg.id}
-                      className={`flex ${
+                      className={`flex items-end gap-1.5 ${
                         isMine ? "justify-end" : "justify-start"
                       }`}
                     >
@@ -890,6 +830,16 @@ const Chat = () => {
                       >
                         <p className="break-words">{msg.content}</p>
                       </div>
+
+                      {isMine && (
+                        <CheckCheck
+                          size={15}
+                          aria-label={msg.readAt ? "Seen" : "Sent"}
+                          className={`shrink-0 ${
+                            msg.readAt ? "text-orange-500" : "text-gray-400"
+                          }`}
+                        />
+                      )}
                     </div>
                   );
                 })
@@ -918,8 +868,7 @@ const Chat = () => {
               placeholder="write a message..."
               value={messageInput}
               maxLength={MAX_MESSAGE_LENGTH}
-              onChange={(event) => handleInputChange(event.target.value)}
-              onBlur={stopTyping}
+              onChange={(event) => setMessageInput(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
                   event.preventDefault();
