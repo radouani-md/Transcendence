@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {Ellipsis, Trash2} from "lucide-react";
 import { useState } from "react"
+import { useTranslations } from "next-intl";
 
 type ImagePhotoProps = {
   src: string;
@@ -19,6 +20,7 @@ export default function ImagePhoto({
   }: ImagePhotoProps) {
 
   const [isopen, setOpen] = useState(false);
+  const t = useTranslations("Profile")
 
   return (
     <div className="relative aspect-square">
@@ -41,7 +43,7 @@ export default function ImagePhoto({
 
           <button
             type="button"
-            aria-label="Photo options"
+            aria-label={t("photoOptions")}
             aria-expanded={isopen}
             onClick={(event) => {
               event.stopPropagation();
@@ -65,7 +67,7 @@ export default function ImagePhoto({
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
               >
                 <Trash2 className="h-4 w-4" />
-                Delete Photo
+                {t("deletePhoto")}
               </button>
 
             </div>

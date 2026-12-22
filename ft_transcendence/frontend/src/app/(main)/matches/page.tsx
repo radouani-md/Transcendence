@@ -13,6 +13,7 @@ import { TbAvocado } from "react-icons/tb";
 import { Radio } from "lucide-react";
 import Skeleton  from "@/components/matches/loadingPage";
 import ErrorPageMatche  from "@/components/matches/ErrorPage";
+import { useTranslations } from "next-intl";
 
 const Matches = () => {
 
@@ -20,6 +21,7 @@ const Matches = () => {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState("ALL");
+  const t = useTranslations("Matches");
   
   useEffect(() => {
     const controller = new AbortController();
@@ -91,16 +93,16 @@ const Matches = () => {
             <TabsContent value={activeTab}>
               <TabsList className="h-9 gap-1">
                 <TabsTrigger value="ALL">
-                  All Matches
+                  {t("allMatches")}
                 </TabsTrigger>
                 <TabsTrigger value="LIVE">
-                  Live
+                  {t("live")}
                 </TabsTrigger>
                 <TabsTrigger value="UPCOMING">
-                  Upcoming
+                  {t("upcoming")}
                 </TabsTrigger>
                 <TabsTrigger value="FINISHED">
-                  Finished
+                  {t("finished")}
                 </TabsTrigger>
               </TabsList>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -110,13 +112,13 @@ const Matches = () => {
                     <Radio className="size-20 text-[#0055FF] mb-4" />
                     <h2 className="text-xl font-semibold">
                         {activeTab === "LIVE"
-                            ? "No live matches"
-                            : "No matches available"}
+                            ? t("noLiveMatches")
+                            : t("noMatches")}
                     </h2>
                     <p className="text-sm text-[#6B7280] mt-2">
                         {activeTab === "LIVE"
-                            ? "There are no live matches at the moment."
-                            : "No matches found in this category."}
+                            ? t("noLiveMatchesDescription")
+                            : t("noMatchesDescription")}
                     </p>
 
                   </div>

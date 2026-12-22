@@ -30,6 +30,16 @@ import { UpdatefullNameDto } from "./dto/update-fullname.dto.js";
 import { UpdateUsernameDto } from "./dto/update-username.dto.js";
 import { ChangePasswordDto } from "./dto/change-password.dto.js";
 import { UpdateEmailDto } from "./dto/update-email.dto.js";
+
+interface AuthenticateReqoust {
+  user?: {
+    id: string;
+    username: string;
+    fullName: string;
+    email: string;
+    role: string;
+  };
+}
 //
 
 @Controller("auth")
@@ -190,9 +200,15 @@ export class AuthController {
     );
   }
 
-  @Delete("delete:userId")
+  // @Delete("delete:userId")
+  // @UseGuards(JwtAuthGuard)
+  // deleteUser(@Param("userId", ParseUUIDPipe) userId: string) {
+  //   return this.authService.deleteUser(userId);
+  // }
+  @Delete("delete")
   @UseGuards(JwtAuthGuard)
-  deleteUser(@Param("userId", ParseUUIDPipe) userId: string) {
+  deleteUser(@Req() request: AuthenticateReqoust) {
+    const userId = request?.user?.id;
     return this.authService.deleteUser(userId);
   }
   //

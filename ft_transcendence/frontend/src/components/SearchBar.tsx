@@ -48,7 +48,7 @@ export default function SearchBar() {
             } catch (error) {
 
                 if (!controller.signal.aborted)
-                    setError("Failed to search users");
+                    setError(t("searchError"));
 
             } finally {
 
@@ -95,7 +95,7 @@ export default function SearchBar() {
                     {isLoading ? (
 
                         <p className="p-4 text-sm">
-                            Searching...
+                            {t("searching")}
                         </p>
 
                     ) : error ? (
@@ -107,7 +107,7 @@ export default function SearchBar() {
                     ) : users.length === 0 ? (
 
                         <p className="p-4 text-sm text-[#6B7280]">
-                            No users found
+                            {t("noUsersFound")}
                         </p>
 
                     ) : (

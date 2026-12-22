@@ -228,33 +228,9 @@ export class ProfileService {
             throw new NotFoundException("Profile not found");
         }
 
-        const authUrl = process.env.AUTH_SERVICE_URL;
-        const internalKey = process.env.INTERNAL_API_KEY;
-
-        if (!authUrl || !internalKey) {
-            throw new Error("Internal service configuration missing");
-        }
-
         await this.prisma.profile.delete({
             where: { id: profile.id },
         });
-
-        const response = await fetch(
-            `${authUrl}/auth/delete/${userId}`,
-            {
-                method: "DELETE",
-                headers: {
-                    "x-internal-key": internalKey,
-                },
-            },
-        );
-
-        if (!response.ok) {
-            throw new Error(
-                `Auth Service delete failed: ${response.status}`
-            );
-        }
-
         return {
             message: "Account deleted successfully",
         };
