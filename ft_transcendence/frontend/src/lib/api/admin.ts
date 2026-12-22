@@ -21,7 +21,7 @@ export async function createUserAD(token: string | null, data: CreateUser) {
 }
 
 export async function getAdminUsers(
-    token: string,
+    token: string | null,
     cursor?: string | null
 ): Promise<UserAdResponse> {
 

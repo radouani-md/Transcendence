@@ -105,8 +105,8 @@ const FillField = ({userId}:userId) => {
                     value={text}
                     placeholder={t("postPlaceholder")}
                     maxLength={255} //add this
-                    onChange={(e) => setText(e.target.value)}
                     className={`flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none ${text.length > 250 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
+                    onChange={(e) => setText(e.target.value)}
                 />
             </div>
 

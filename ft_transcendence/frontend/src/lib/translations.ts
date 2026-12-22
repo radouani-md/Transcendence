@@ -26,6 +26,9 @@ export const translations = {
     searching: "Searching...",
     searchError: "Failed to search users",
     noUsersFound: "No users found",
+    fieldsTooLongToast: "One or more fields exceed the maximum length.",
+    fieldTooLongToast: "field exceed the maximum length.",
+
 
     commentAddedToast: "Comment added successfully!",
     addCommentFailedToast: "Failed to add the comment.",
@@ -446,6 +449,9 @@ export const translations = {
     postFileTooLargeToast: "حجم الملف كبير جدًا. اختر ملفًا أصغر.",
     postImageRequiredToast: "يرجى اختيار صورة.",
     postVideoRequiredToast: "يرجى اختيار مقطع فيديو.",
+    fieldsTooLongToast: "حقل واحد أو أكثر يتجاوز الحد الأقصى المسموح به.",
+    fieldTooLongToast: "الحقل يتجاوز الحد الأقصى المسموح به.",
+
 
     commentAddedToast: "تمت إضافة التعليق بنجاح!",
     addCommentFailedToast: "تعذّرت إضافة التعليق.",
@@ -545,6 +551,7 @@ export const translations = {
     usernamePlaceholder: "أدخل اسم المستخدم",
     emailPlaceholder: "أدخل عنوان البريد الإلكتروني",
     fullNamePlaceholder: "أدخل اسمك الكامل",
+    fullName: "الاسم الكامل",
 
     passwordPlaceholder: "أدخل كلمة المرور",
 
@@ -856,6 +863,8 @@ export const translations = {
     addCommentFailedToast: "Impossible d’ajouter le commentaire.",
     postDeletedToast: "Publication supprimée avec succès !",
     deletePostFailedToast: "Impossible de supprimer la publication.",
+    fieldsTooLongToast: "Un ou plusieurs champs dépassent la longueur maximale autorisée.",
+    fieldTooLongToast: "champ dépassent la longueur maximale autorisée.",
 
     searchPlaceholder: "Rechercher des utilisateurs...",
     searching: "Recherche en cours...",
@@ -967,6 +976,8 @@ export const translations = {
     usernamePlaceholder: "Saisissez un nom d’utilisateur",
     emailPlaceholder: "Saisissez une adresse e-mail",
     passwordPlaceholder: "Saisissez un mot de passe",
+    enterfullName: "Saisissez votre nom complet",
+    fullName: "Nom complet",
 
     editUserLabel: "Modifier",
     deleteUserLabel: "Supprimer",
@@ -984,7 +995,7 @@ export const translations = {
     confirmLogoutTitle: "Se déconnecter ?",
     confirmLogoutDescription:
       "Voulez-vous vraiment vous déconnecter de votre compte ?",
-      standings: "Classement",
+    standings: "Classement",
 
     //auth
 
