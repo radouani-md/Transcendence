@@ -4,7 +4,7 @@
 "use client";
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Profile } from "@/types/profile";
 import { getMyProfile } from "@/lib/api/profile";
-import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changefullName, changePassword, DeleteAccont, RemoveCover, RemoveAvatar } from "@/lib/api/setting";
+import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changefullName, changePassword, DeleteAccontProfile, DeleteAccontAuth, RemoveCover, RemoveAvatar, DeleteAccontPost } from "@/lib/api/setting";
 import ChangeAvatar from "@/components/setting/changeAvatar";
 import ChangeCover from "@/components/setting/changeCover";
 import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, AlertDialogFooter } from "@/components/ui/alert-dialog";
@@ -26,7 +26,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import SettingErrorPage from "@/components/setting/ErrorPage";
 import {useAuth} from "@/context/AuthContext";
 import SettingLoadingPage from "@/components/setting/loadingPage";
-
+import {useTranslations} from "next-intl";
 const Settings = () => {
 
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -49,6 +49,7 @@ const Settings = () => {
   const { accessToken, isLoading: isAuthLoading } = useAuth();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useTranslations("Settings");
 
 
   useEffect(() => {
@@ -140,7 +141,9 @@ const Settings = () => {
     if (!confirmed) return;
 
     try {
-      await DeleteAccont(accessToken);
+      await DeleteAccontProfile(accessToken);
+      await DeleteAccontPost(accessToken);
+      await DeleteAccontAuth(accessToken);
 
       window.location.replace("/login");
     } catch (error) {
@@ -183,14 +186,14 @@ const Settings = () => {
             <div className="h-12" />
 
           {/* Full Name */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">     
             <div className="space-y-2 ">
-              <Label htmlFor="fullName" className="font-bold">Full Name</Label>
+              <Label htmlFor="fullName" className="font-bold">{t("fullName")}</Label>
 
                 <Input
                   id="fullName"
                   type="text"
-                  placeholder="Enter fullName"
+                  placeholder={t("fullNamePlaceholder")}
                   value={fullName}
                   onChange={(event) => setfullName(event.target.value)}
                   className="py-6 bg-[#F3F5F9] border-[#DAE0E8]"
@@ -200,12 +203,12 @@ const Settings = () => {
               {/* Username */}
               <div className="space-y-2">
 
-                <Label htmlFor="username" className="font-bold">Username</Label>
+                <Label htmlFor="username" className="font-bold">{t("username")}</Label>
 
                 <Input
                   id="username"
                   type="text"
-                  placeholder="Enter username"
+                  placeholder={t("usernamePlaceholder")}
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   className="py-6 bg-[#F3F5F9] border-[#DAE0E8]"
@@ -216,11 +219,11 @@ const Settings = () => {
 
             {/* Email */}
             <div className="space-y-2 mt-6">
-              <Label htmlFor="email" className="font-bold">Email</Label>
+              <Label htmlFor="email" className="font-bold">{t("email")}</Label>
               <Input
                 id="email"
                 type="text"
-                placeholder="Enter email"
+                placeholder={t("emailPlaceholder")}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="py-6 bg-[#F3F5F9] border-[#DAE0E8]"
@@ -229,10 +232,10 @@ const Settings = () => {
 
             {/* Bio */}
             <div className="space-y-2 mt-6">
-              <Label htmlFor="bio" className="font-bold">Bio</Label>
+              <Label htmlFor="bio" className="font-bold">{t("bio")}</Label>
               <Textarea
                 id="bio"
-                placeholder="Enter Bio..."
+                placeholder={t("bioPlaceholder")}
                 value={bio}
                 maxLength={160}
                 onChange={(event) => setBio(event.target.value)}
@@ -245,12 +248,12 @@ const Settings = () => {
 
             {/* Current Password */}
             <div className="space-y-2 mt-6">
-              <Label htmlFor="CurrentPassword" className="font-bold">Current Password</Label>
+              <Label htmlFor="CurrentPassword" className="font-bold">{t("currentPassword")}</Label>
               <div className="flex">
                 <Input
                   id="CurrentPassword"
                   type={showCurrentPassword ? "text" : "password"}
-                  placeholder="Enter Current Password"
+                  placeholder={t("currentPasswordPlaceholder")}
                   value={currentPassword}
                   onChange={(event) => setCurrentPassword(event.target.value)}
                   className="py-5 bg-[#F3F5F9] border-[#DAE0E8]"
@@ -269,12 +272,12 @@ const Settings = () => {
 
             {/* New Password */}
             <div className="space-y-2 mt-6">
-              <Label htmlFor="NewPassword" className="font-bold">New Password</Label>
+              <Label htmlFor="NewPassword" className="font-bold">{t("newPassword")}</Label>
               <div className="flex">
                 <Input
                   id="NewPassword"
                   type={showNewPassword ? "text" : "password"}
-                  placeholder="Enter New Password"
+                  placeholder={t("newPasswordPlaceholder")}
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
                   className="py-5 bg-[#F3F5F9] border-[#DAE0E8]"
@@ -293,12 +296,12 @@ const Settings = () => {
 
             {/* Confirm Password */}
             <div className="space-y-2 mt-6">
-              <Label htmlFor="ConfirmPassword" className="font-bold">Confirm Password</Label>
+              <Label htmlFor="ConfirmPassword" className="font-bold">{t("confirmPassword")}</Label>
               <div className="flex">
                 <Input
                   id="ConfirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Enter Confirm Password"
+                  placeholder={t("confirmPasswordPlaceholder")}
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
                   className="py-5 bg-[#F3F5F9] border-[#DAE0E8]"
@@ -329,29 +332,28 @@ const Settings = () => {
                   type="button"
                   className="text-[#f2f2f2] bg-[#f5102b] hover:bg-[#e40f0f]"
                 >
-                  Delete Accont
+                  {t("deleteAccount")}
                 </Button>
               } />
 
               <AlertDialogContent className="bg-[#F3F5F9]">
                 <AlertDialogHeader>
                   <AlertDialogTitle>
-                    Are you sure?
+                    {t("deleteAccountTitle")}
                   </AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone.
-                    Your account will be permanently deleted.
+                    {t("deleteAccountDescription")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>
-                    Cancel
+                    {t("cancel")}
                   </AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleDeleteAccount}
                     className="bg-red-600 text-white hover:bg-red-700"
                   >
-                    Delete
+                    {t("delete")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -372,23 +374,23 @@ const Settings = () => {
                   type="button"
                   className="text-[#f2f2f2] bg-[#0055FF] hover:bg-[#0044CC]"
                 >
-                  Save Changes
+                  {t("saveChanges")}
                 </Button>
               } />
 
               <DialogContent className="bg-[#F3F5F9]">
                 <DialogHeader>
                   <DialogTitle>
-                    Save Profile Changes?
+                    {t("saveChangesTitle")}
                   </DialogTitle>
                   <DialogDescription>
-                    Are you sure you want to save your profile changes?
+                    {t("saveChangesDescription")}
                   </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                   <DialogClose render={
                     <Button variant="outline" disabled={isSaving}>
-                      Cancel
+                      {t("cancel")}
                     </Button>
                   } />
 
@@ -403,7 +405,7 @@ const Settings = () => {
                     }}
                     className="bg-blue-600 text-white hover:bg-blue-700"
                   >
-                    {isSaving ? "Saving..." : "Confirm Save"}
+                    {isSaving ? t("saving") : t("confirmSave")}
                   </Button>
                 </DialogFooter>
               </DialogContent>

@@ -1,6 +1,9 @@
 import { LoaderCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function ProfileLoadingPage() {
+    const t = useTranslations("Profile");
+
     return (
         <div className="relative flex-1 rounded-2xl bg-white">
         <div
@@ -11,11 +14,11 @@ export default function ProfileLoadingPage() {
             <LoaderCircle className="h-10 w-10 animate-spin text-[#0055FF]" />
 
             <h2 className="text-lg font-semibold text-[#111111]">
-                "loading profile..."
+                {t("loading")}
             </h2>
 
             <p className="text-sm text-gray-500">
-                Please wait a moment.
+                {t("pleaseWait")}
             </p>
 
         </div>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 
@@ -13,13 +14,14 @@ export default function ImageAvatar({ avatarUrl }: ImageAvatarProps) {
     setHasError(false);
   }, [avatarUrl]);
 
+  const t = useTranslations("Profile");
   const imageUrl = !hasError ? `${IMAGE_BASE_URL}/${avatarUrl}` : `${IMAGE_BASE_URL}/default-avatar.jpeg`;
 
   return (
-    <div className="absolute left-6 top-[172px] w-24 h-24">
+    <div className="absolute start-6 top-[172px] w-24 h-24">
       <Image
         src = {imageUrl}
-        alt = "Profile avatar"
+        alt = {t("profileAvatar")}
         fill
         unoptimized
         onError={() => setHasError(true)}

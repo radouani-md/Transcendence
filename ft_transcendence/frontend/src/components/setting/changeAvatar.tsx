@@ -11,6 +11,7 @@ import {
 }  from "../ui/dropdown-menu"
 import type {Profile} from "../../types/profile";
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import { useTranslations } from "next-intl";
 
 
 type ProfilePage = {
@@ -58,6 +59,8 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
         if (avatarInputRef.current)
             avatarInputRef.current.value = "";
     }
+
+    const t = useTranslations("Settings");
    
 
 
@@ -71,7 +74,7 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
                     <DialogContent className="bg-[#F3F5F9] sm:max-w-lg">
                         <DialogHeader>
                             <DialogTitle>
-                                Profile Photo Preview
+                                {t("avatarPreview")}
                             </DialogTitle>
                         </DialogHeader>
                         <img
@@ -102,7 +105,7 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
                             "/images/users/default-avatar.jpeg"
                             :
                             avatarPreview || `http://localhost:3003/images/users/${profile?.avatarUrl}`}
-                        alt="profile avatar"
+                        alt={t("profileAvatar")}
                         className="w-24 h-24 rounded-full object-cover border-4 border-white"
                     />
                     <DropdownMenu>
@@ -126,21 +129,21 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
                             onClick={() => avatarInputRef.current?.click()}
                         >
                             <Upload className="w-2 h-2 "/>
-                            Change Photo
+                            {t("changePhoto")}
                         </DropdownMenuItem>
                         
                         <DropdownMenuItem
                             onClick={() => setAvatarView(true)}
                         >
                             <Eye className="w-2 h-2 "/>
-                            View Photo
+                            {t("viewPhoto")}
                         </DropdownMenuItem>
 
                         <DropdownMenuItem
                             onClick={handleRestoreOriginalAvatar}
                         >
                             <RotateCcw className="w-2 h-2 "/>
-                            Restore Original
+                            {t("restoreOriginal")}
                         </DropdownMenuItem>
 
                         <DropdownMenuItem
@@ -148,7 +151,7 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
                             className="text-red-500"
                         >
                             <Trash2 className="w-2 h-2 text-red-500"/>
-                            Remove Photo
+                            {t("removePhoto")}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                     </DropdownMenu>

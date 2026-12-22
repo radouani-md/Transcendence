@@ -10,3 +10,5 @@ ft_transcendence/youssef/
 # Uploaded files
 **/marketplace-upload/
 **/social-service/upload/
+.env
+.enc.example

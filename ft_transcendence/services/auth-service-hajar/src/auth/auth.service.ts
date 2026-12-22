@@ -411,7 +411,7 @@ export class AuthService {
     };
   }
 
-  async deleteUser(id: string) {
+  async deleteUser(id: string| undefined) {
     if (!id) throw new UnauthorizedException();
 
     const user = await this.prisma.user.findUnique({ where: { id } });

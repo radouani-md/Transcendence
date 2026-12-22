@@ -10,6 +10,7 @@ import {
 }  from "../ui/dropdown-menu"
 import type {Profile} from "../../types/profile";
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import { useTranslations } from "next-intl";
 
 type ProfilePage = {
   profile:Profile | null;
@@ -24,6 +25,7 @@ export default function ChangeCover({profile, setConverFile, coverRemover, setCo
     const [coverPreview, setCoverPreview] = useState<string | null>(null);
     const coverInputRef = useRef<HTMLInputElement>(null);
     const [IsViewCover, setViewCover] = useState<boolean>(false);
+    const t = useTranslations("Settings");
 
     function handleCoverChange(
         event: React.ChangeEvent<HTMLInputElement>) {
@@ -92,7 +94,7 @@ export default function ChangeCover({profile, setConverFile, coverRemover, setCo
                   :
                     coverPreview || `http://localhost:3003/images/cover/${profile?.coverUrl}`
                 }
-                alt="Profile cover"
+                alt={t("profileCover")}
                 className="w-full h-48 object-cover rounded-xl"
               />
               <DropdownMenu>
@@ -114,26 +116,26 @@ export default function ChangeCover({profile, setConverFile, coverRemover, setCo
                     onClick={()=> coverInputRef.current?.click()}
                     className="">
                     <Upload className="w-2 h-2 "/>
-                    Change Photo
+                    {t("changePhoto")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => setViewCover(true)}
                   >
                     <Eye className="w-2 h-2 "/>
-                    View Photo
+                    {t("viewPhoto")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={handleRestoreOriginalCover}
                   >
                     <RotateCcw className="w-2 h-2 "/>
-                    Restore Original
+                    {t("restoreOriginal")}
                   </DropdownMenuItem>
                   <DropdownMenuItem 
                     onClick={handelRemoveCover}
                     className="text-red-500"
                   >
                     <Trash2 className="w-2 h-2 text-red-500"/>
-                    Remove Photo
+                    {t("removePhoto")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

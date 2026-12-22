@@ -6,6 +6,7 @@ import {
     AvatarImage,
     AvatarFallback
 } from "@/components/ui/avatar";
+import { useTranslations } from "next-intl";
 
 type MatchCardProps = {
     match: Match;
@@ -27,6 +28,9 @@ export function MatchCard({match}:MatchCardProps){
         hour:"2-digit",
         minute:"2-digit",
     });
+
+    const t = useTranslations("Matches");
+
     return(
         <Card className="">
             
@@ -34,9 +38,9 @@ export function MatchCard({match}:MatchCardProps){
                 <p>{match.competition.name}</p>
                 
                 <Badge variant={isLive ? "destructive" : "secondary"}>
-                    {isLive ? "LIVE" :
-                        isUpcoming ? "UPCOMING" :
-                        isFinished ? "FINISHED" : match.status
+                    {isLive ? t("live") :
+                        isUpcoming ? t("upcoming") :
+                        isFinished ? t("finished") : match.status
                     }
                 </Badge>
             </CardHeader>
@@ -61,7 +65,7 @@ export function MatchCard({match}:MatchCardProps){
                 <div className="text-center text-2xl font-bold">
                     {isUpcoming ? (
                         <span>
-                            {match.status === "TIMED" ? matchTime : "TBD" }
+                            {match.status === "TIMED" ? matchTime : t("tbd") }
                         </span>
                     ) : (
                         <span>
