@@ -22,6 +22,9 @@ export const translations = {
     deletePostWarning: "This action cannot be undone.",
     cancel: "Cancel",
     delete: "Delete",
+    fieldsTooLongToast: "One or more fields exceed the maximum length.",
+    fieldTooLongToast: "field exceed the maximum length.",
+
 
     commentAddedToast: "Comment added successfully!",
     addCommentFailedToast: "Failed to add the comment.",
@@ -148,6 +151,40 @@ export const translations = {
     // AUTHENTICATION
     // =================================
     auth: {
+      // FE-01: shown while the session is checked.
+      checkingSession: "Checking your session...",
+      // FEAT-01: link on the login page.
+      forgotPassword: "Forgot password?",
+      // Title of the forgot password page.
+      forgotPasswordTitle: "Forgot your password?",
+      // Text under this title.
+      forgotPasswordSubtitle: "Enter your email and we will send you a link to choose a new one.",
+      // Button that asks for the link.
+      sendResetLink: "Send reset link",
+      // Same button while waiting.
+      sending: "Sending...",
+      // Confirmation, the same for every email.
+      resetLinkSent: "If this email has an account, a reset link has been sent. It expires in 30 minutes.",
+      // Title of the reset page.
+      resetPasswordTitle: "Choose a new password",
+      // Text under this title.
+      resetPasswordSubtitle: "Use at least 8 characters.",
+      // Label of the field.
+      newPassword: "New password",
+      // Button that saves the password.
+      resetPasswordButton: "Save new password",
+      // Same button while waiting.
+      saving: "Saving...",
+      // Success message.
+      passwordResetSuccess: "Your password has been changed. You can now log in.",
+      // Wrong, expired or used link.
+      invalidResetLink: "This link is invalid or has expired.",
+      // Link to ask again.
+      requestNewLink: "Request a new link",
+      // SEC-06: shown after a 429 answer.
+      tooManyAttempts: "Too many attempts. Please try again later.",
+      // Any other error.
+      requestFailed: "Something went wrong. Please try again.",
       loginSubtitle: "The Ultimate Fan Hub for a Global Community",
 
       emailAddress: "Email Address",
@@ -205,6 +242,10 @@ export const translations = {
       verificationSuccess:
         "Code submitted! Backend verification is not connected yet.",
       changeLanguage: "Change language",
+      signingIn: "Signing in...",
+      loginFailed: "Login failed. Please try again.",
+      creatingAccount: "Creating account...",
+      registrationFailed: "Registration failed. Please try again.",
     },
 
     navbar: {
@@ -216,6 +257,8 @@ export const translations = {
       menu: "Menu",
       openMenu: "Open menu",
       closeMenu: "Close menu",
+      changeLanguage: "Change language",
+
     },
 
     footer: {
@@ -335,6 +378,9 @@ export const translations = {
     postFileTooLargeToast: "حجم الملف كبير جدًا. اختر ملفًا أصغر.",
     postImageRequiredToast: "يرجى اختيار صورة.",
     postVideoRequiredToast: "يرجى اختيار مقطع فيديو.",
+    fieldsTooLongToast: "حقل واحد أو أكثر يتجاوز الحد الأقصى المسموح به.",
+    fieldTooLongToast: "الحقل يتجاوز الحد الأقصى المسموح به.",
+
 
     commentAddedToast: "تمت إضافة التعليق بنجاح!",
     addCommentFailedToast: "تعذّرت إضافة التعليق.",
@@ -434,6 +480,7 @@ export const translations = {
     usernamePlaceholder: "أدخل اسم المستخدم",
     emailPlaceholder: "أدخل عنوان البريد الإلكتروني",
     fullNamePlaceholder: "أدخل اسمك الكامل",
+    fullName: "الاسم الكامل",
 
     passwordPlaceholder: "أدخل كلمة المرور",
 
@@ -451,11 +498,46 @@ export const translations = {
     logout: "تسجيل الخروج",
     confirmLogoutTitle: "تسجيل الخروج؟",
     confirmLogoutDescription: "هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟",
+    
 
     // =================================
     // AUTHENTICATION
     // =================================
     auth: {
+      // FE-01: shown while the session is checked.
+      checkingSession: "جارٍ التحقق من جلستك...",
+      // FEAT-01: link on the login page.
+      forgotPassword: "هل نسيت كلمة المرور؟",
+      // Title of the forgot password page.
+      forgotPasswordTitle: "هل نسيت كلمة المرور؟",
+      // Text under this title.
+      forgotPasswordSubtitle: "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.",
+      // Button that asks for the link.
+      sendResetLink: "إرسال الرابط",
+      // Same button while waiting.
+      sending: "جارٍ الإرسال...",
+      // Confirmation, the same for every email.
+      resetLinkSent: "إذا كان لهذا البريد حساب، فقد تم إرسال الرابط. تنتهي صلاحيته خلال 30 دقيقة.",
+      // Title of the reset page.
+      resetPasswordTitle: "اختر كلمة مرور جديدة",
+      // Text under this title.
+      resetPasswordSubtitle: "استخدم 8 أحرف على الأقل.",
+      // Label of the field.
+      newPassword: "كلمة المرور الجديدة",
+      // Button that saves the password.
+      resetPasswordButton: "حفظ كلمة المرور",
+      // Same button while waiting.
+      saving: "جارٍ الحفظ...",
+      // Success message.
+      passwordResetSuccess: "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
+      // Wrong, expired or used link.
+      invalidResetLink: "هذا الرابط غير صالح أو انتهت صلاحيته.",
+      // Link to ask again.
+      requestNewLink: "طلب رابط جديد",
+      // SEC-06: shown after a 429 answer.
+      tooManyAttempts: "محاولات كثيرة جدًا. يرجى المحاولة لاحقًا.",
+      // Any other error.
+      requestFailed: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
       loginSubtitle: "وجهتك المثالية لعشاق كرة القدم حول العالم",
 
       emailAddress: "البريد الإلكتروني",
@@ -511,6 +593,10 @@ export const translations = {
       invalidVerificationCode: "يرجى إدخال رمز تحقق صحيح مكون من 6 أرقام.",
       verificationSuccess: "تم إرسال الرمز! لم يتم ربط التحقق بالخادم بعد.",
       changeLanguage: "تغيير اللغة",
+      signingIn: "جارٍ تسجيل الدخول...",
+      loginFailed: "فشل تسجيل الدخول. يُرجى المحاولة مرة أخرى.",
+      creatingAccount: "جارٍ إنشاء الحساب...",
+      registrationFailed: "فشل إنشاء الحساب. يرجى المحاولة مرة أخرى.",
     },
 
     navbar: {
@@ -522,6 +608,7 @@ export const translations = {
       menu: "القائمة",
       openMenu: "فتح القائمة",
       closeMenu: "إغلاق القائمة",
+      changeLanguage: "تغيير اللغة",
     },
 
     footer: {
@@ -635,11 +722,14 @@ export const translations = {
     cancel: "Annuler",
     delete: "Supprimer",
     noCommentsTitle: "Aucun commentaire pour le moment",
-    noCommentsDescription: "Soyez le premier à donner votre avis sur cette publication !",
+    noCommentsDescription:
+      "Soyez le premier à donner votre avis sur cette publication !",
     commentAddedToast: "Commentaire ajouté avec succès !",
     addCommentFailedToast: "Impossible d’ajouter le commentaire.",
     postDeletedToast: "Publication supprimée avec succès !",
     deletePostFailedToast: "Impossible de supprimer la publication.",
+    fieldsTooLongToast: "Un ou plusieurs champs dépassent la longueur maximale autorisée.",
+    fieldTooLongToast: "champ dépassent la longueur maximale autorisée.",
 
     exploreTouchline: "Découvrir Touchline",
     footballMatches: "Matchs de football",
@@ -746,6 +836,8 @@ export const translations = {
     usernamePlaceholder: "Saisissez un nom d’utilisateur",
     emailPlaceholder: "Saisissez une adresse e-mail",
     passwordPlaceholder: "Saisissez un mot de passe",
+    enterfullName: "Saisissez votre nom complet",
+    fullName: "Nom complet",
 
     editUserLabel: "Modifier",
     deleteUserLabel: "Supprimer",
@@ -763,6 +855,217 @@ export const translations = {
     confirmLogoutTitle: "Se déconnecter ?",
     confirmLogoutDescription:
       "Voulez-vous vraiment vous déconnecter de votre compte ?",
+    standings: "Classement",
+
+    //auth
+
+    auth: {
+      // FE-01: shown while the session is checked.
+      checkingSession: "Vérification de votre session...",
+      // FEAT-01: link on the login page.
+      forgotPassword: "Mot de passe oublié ?",
+      // Title of the forgot password page.
+      forgotPasswordTitle: "Mot de passe oublié ?",
+      // Text under this title.
+      forgotPasswordSubtitle: "Saisissez votre e-mail et nous vous enverrons un lien pour en choisir un nouveau.",
+      // Button that asks for the link.
+      sendResetLink: "Envoyer le lien",
+      // Same button while waiting.
+      sending: "Envoi en cours...",
+      // Confirmation, the same for every email.
+      resetLinkSent: "Si un compte existe pour cet e-mail, un lien a été envoyé. Il expire dans 30 minutes.",
+      // Title of the reset page.
+      resetPasswordTitle: "Choisissez un nouveau mot de passe",
+      // Text under this title.
+      resetPasswordSubtitle: "Utilisez au moins 8 caractères.",
+      // Label of the field.
+      newPassword: "Nouveau mot de passe",
+      // Button that saves the password.
+      resetPasswordButton: "Enregistrer le mot de passe",
+      // Same button while waiting.
+      saving: "Enregistrement...",
+      // Success message.
+      passwordResetSuccess: "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
+      // Wrong, expired or used link.
+      invalidResetLink: "Ce lien est invalide ou a expiré.",
+      // Link to ask again.
+      requestNewLink: "Demander un nouveau lien",
+      // SEC-06: shown after a 429 answer.
+      tooManyAttempts: "Trop de tentatives. Veuillez réessayer plus tard.",
+      // Any other error.
+      requestFailed: "Une erreur est survenue. Veuillez réessayer.",
+      loginSubtitle:
+        "Le meilleur espace pour les passionnés de football du monde entier",
+
+      emailAddress: "Adresse e-mail",
+      enterEmail: "Saisissez votre adresse e-mail",
+
+      password: "Mot de passe",
+      enterPassword: "Saisissez votre mot de passe",
+      showPassword: "Afficher le mot de passe",
+      hidePassword: "Masquer le mot de passe",
+
+      loginButton: "Se connecter à FanZone",
+      loginSuccessMessage: "Connexion réussie ! Redirection en cours...",
+
+      orContinueWith: "OU CONTINUER AVEC",
+
+      newToFanZone: "Nouveau sur FanZone ?",
+      createAccount: "Créer un compte",
+
+      signupTitle: "Rejoignez la communauté FanZone",
+      signupSubtitle:
+        "Créez votre compte et échangez avec des supporters du monde entier.",
+      profilePictureOptional: "Photo de profil (facultative)",
+      fullName: "Nom complet",
+      enterfullName: "Saisissez votre nom complet",
+      enterUsername: "Saisissez votre nom d'utilisateur",
+      confirmPassword: "Confirmer le mot de passe",
+      confirmYourPassword: "Confirmez votre mot de passe",
+      hideConfirmPassword: "Masquer le mot de passe de confirmation",
+      showConfirmPassword: "Afficher le mot de passe de confirmation",
+      chooseRole: "Choisissez votre rôle",
+      fanRole: "Supporter",
+      clubRole: "Club",
+      agreeTo: "J'accepte les",
+      termsOfService: "Conditions d'utilisation",
+      and: "et",
+      privacyPolicy: "Politique de confidentialité",
+      createFanZoneAccount: "Créer un compte FanZone",
+      creatingAccount: "Création du compte...",
+      alreadyHaveProfile: "Vous avez déjà un compte ?",
+      logIn: "Se connecter",
+      signupAgreeError:
+        "Veuillez accepter les conditions d'utilisation et la politique de confidentialité.",
+      passwordsDoNotMatch: "Les mots de passe ne correspondent pas !",
+      signupFanSuccess:
+        "Votre compte supporter a été créé avec succès ! Redirection vers la connexion...",
+      signupClubSuccess:
+        "Votre compte club a été créé avec succès ! Redirection vers la connexion...",
+      username: "Nom d'utilisateur",
+
+      registrationFailed: "Échec de l'inscription. Veuillez réessayer.",
+      connectionError:
+        "Impossible de se connecter au serveur. Veuillez réessayer.",
+
+      twoFactorTitle: "Authentification à deux facteurs",
+      twoFactorSubtitle: "Saisissez le code de vérification à 6 chiffres",
+      verificationCode: "Code de vérification",
+      enterVerificationCode: "Saisissez votre code à 6 chiffres",
+      verifyButton: "Vérifier",
+      backToLogin: "Retour à la connexion",
+      invalidVerificationCode:
+        "Veuillez saisir un code de vérification valide à 6 chiffres.",
+      verificationSuccess:
+        "Code envoyé ! La vérification par le serveur n'est pas encore connectée.",
+      changeLanguage: "Changer de langue",
+      signingIn: "Connexion en cours...",
+      loginFailed: "Échec de la connexion. Veuillez réessayer.",
+    },
+    navbar: {
+      home: "Accueil",
+      matches: "Matchs",
+      standings: "Classement",
+      login: "Connexion",
+      signup: "S'inscrire",
+      menu: "Menu",
+      openMenu: "Ouvrir le menu",
+      closeMenu: "Fermer le menu",
+      changeLanguage: "Changer de langue",
+    },
+
+    footer: {
+      description:
+        "Votre destination incontournable pour les actualités du football, les matchs, les classements et tout ce qui se passe dans le monde du football.",
+      explore: "Explorer",
+      home: "Accueil",
+      matches: "Matchs",
+      standings: "Classement",
+      login: "Connexion",
+      signup: "S'inscrire",
+      legal: "Informations légales",
+      terms: "Conditions d'utilisation",
+      privacy: "Politique de confidentialité",
+      copyright: "Tous droits réservés.",
+    },
+
+    hero: {
+      badge: "BIENVENUE SUR FANZONE",
+      title: "VIVEZ LE",
+      subtitle: "FOOTBALL.",
+      description:
+        "Votre destination football incontournable. Découvrez les matchs, suivez vos équipes préférées, consultez les classements et échangez avec les passionnés de football.",
+      join: "Rejoindre FanZone",
+      explore: "Explorer les matchs",
+      discover: "Découvrez",
+      football: "LE FOOTBALL",
+      follow: "Suivez",
+      matches: "LES MATCHS",
+      connect: "Connectez-vous",
+      community: "À LA COMMUNAUTÉ",
+      scroll: "DÉFILER POUR EXPLORER",
+    },
+
+    standingsPreview: {
+      badge: "CLASSEMENT DU CHAMPIONNAT",
+      title: "Les meilleures équipes",
+      description:
+        "Consultez le classement du championnat et les équipes les plus performantes.",
+      team: "Équipe",
+      played: "Joués",
+      won: "Gagnés",
+      points: "Points",
+      viewFull: "Voir le classement complet",
+    },
+
+    featuredMatches: {
+      badge: "PROCHAINS MATCHS",
+      title: "Matchs à la une",
+      description:
+        "Restez informé des prochains matchs de football les plus passionnants.",
+      upcoming: "À venir",
+      vs: "CONTRE",
+      upcomingMatch: "Match à venir",
+      timeTBA: "Date et heure à confirmer",
+    },
+
+    standingsPage: {
+      badge: "CLASSEMENT DES CHAMPIONNATS",
+      title: "Classements",
+      description:
+        "Suivez vos équipes préférées et découvrez les derniers classements et statistiques des championnats.",
+      chooseCompetition: "Choisir un championnat",
+      chooseDescription:
+        "Sélectionnez un championnat pour consulter son classement.",
+      premierLeague: "Premier League",
+      laLiga: "La Liga",
+      championsLeague: "Ligue des champions",
+      premierDescription: "Le championnat de première division anglaise",
+      laLigaDescription: "Le championnat de première division espagnole",
+      championsDescription: "La principale compétition européenne de clubs",
+      season: "Saison 2026/27",
+      currentStage: "Phase actuelle",
+      matchweek: "Journée",
+      teamsDisplayed: "Équipes affichées",
+      currentLeader: "Équipe en tête",
+      leaderPoints: "Points du leader",
+      leagueTable: "Tableau du classement",
+      performance: "Performances et statistiques des équipes",
+      clubs: "Clubs",
+      team: "Équipe",
+      played: "Joués",
+      won: "Gagnés",
+      drawn: "Nuls",
+      lost: "Perdus",
+      goalsFor: "BP",
+      goalsAgainst: "BC",
+      goalDifference: "Diff.",
+      points: "Points",
+      firstPlace: "1re place",
+      positions24: "Places 2 à 4",
+      positions56: "Places 5 à 6",
+      otherPositions: "Autres places",
+    },
   },
 };
 

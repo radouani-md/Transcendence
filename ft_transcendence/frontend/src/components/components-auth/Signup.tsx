@@ -7,14 +7,15 @@ import { useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
 
 type UserRole = "FAN" | "CLUB";
+type SupportedLanguage = "en" | "fr" | "ar";
 
 export default function Signup() {
   const t = useTranslations("auth");
-  const language = useLocale();
+  const language = useLocale() as SupportedLanguage;
   const router = useRouter();
   const isArabic = language === "ar";
 
-  const [fullName, setfullName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,57 +24,41 @@ export default function Signup() {
   const [agreed, setAgreed] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"error" | "success">("error");
-  // NEW: Tracks whether the registration request is being processed
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  function changeLanguage() {
-    const newLanguage = language === "en" ? "ar" : "en";
-
+  // Change the language using the same cookie system as the other pages.
+  function changeLanguage(newLanguage: string) {
     document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
     router.refresh();
   }
 
-  // UPDATED: Register the user through the backend API
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    // Prevent the browser from refreshing the page when the form is submitted
     event.preventDefault();
 
-    // Keep your existing terms validation
     if (!agreed) {
       setMessageType("error");
       setMessage(t("signupAgreeError"));
       return;
     }
 
-    // Keep your existing password confirmation validation
     if (password !== confirmPassword) {
       setMessageType("error");
       setMessage(t("passwordsDoNotMatch"));
       return;
     }
 
-    // NEW: Clear the previous message and indicate that registration is starting
     setMessage("");
     setIsSubmitting(true);
 
     try {
-      // NEW: Send the user's information to the NestJS registration endpoint
-      // const response = await fetch("http://localhost:3009/auth/register", {
       const response = await fetch("/auth/register", {
-
         method: "POST",
-
-        // NEW: Allow the browser to receive the HttpOnly refresh-token cookie
         credentials: "include",
-
-        // Tell the backend that we are sending JSON data
         headers: {
           "Content-Type": "application/json",
         },
-
-        // Send only the fields expected by RegisterDto
         body: JSON.stringify({
           fullName,
           username,
@@ -83,10 +68,8 @@ export default function Signup() {
         }),
       });
 
-      // NEW: Read the backend's response
       const data = await response.json().catch(() => null);
 
-      // NEW: Handle unsuccessful responses from the backend
       if (!response.ok) {
         const backendMessage = data?.message;
 
@@ -97,31 +80,28 @@ export default function Signup() {
         throw new Error(
           typeof errorMessage === "string"
             ? errorMessage
-            : "Registration failed. Please try again.",
+            : t("registrationFailed"),
         );
       }
 
-      // UPDATED: Registration succeeded — display a success message
-setMessageType("success");
-setMessage(
-  role === "FAN" ? t("signupFanSuccess") : t("signupClubSuccess"),
-);
+      setMessageType("success");
+      setMessage(
+        role === "FAN" ? t("signupFanSuccess") : t("signupClubSuccess"),
+      );
 
-// NEW: Redirect the user to Login after showing the success message
-setTimeout(() => {
-  router.push("/login");
-}, 1500);
+      // Redirect to Login after displaying the success message.
+      setTimeout(() => {
+        router.push("/login");
+      }, 1500);
     } catch (error) {
-      // NEW: Display errors returned by the backend or connection failures
       setMessageType("error");
 
       setMessage(
         error instanceof Error
           ? error.message
-          : "Could not connect to the server. Please try again.",
+          : t("connectionError"),
       );
     } finally {
-      // NEW: Stop the loading state whether registration succeeds or fails
       setIsSubmitting(false);
     }
   }
@@ -134,17 +114,25 @@ setTimeout(() => {
           "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/background-stadium.png')",
       }}
     >
-      {/* Language Switcher */}
-      <button
-        type="button"
-        onClick={changeLanguage}
+      {/* Language selector: EN / FR / AR */}
+      <div
         className={`absolute top-6 ${
-          language === "en" ? "left-6" : "right-6"
-        } flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-md transition hover:bg-gray-100`}
+          isArabic ? "right-6" : "left-6"
+        } flex h-10 items-center gap-2 rounded-lg bg-[#F3F4F6] px-3 py-1 transition hover:bg-[#E5E7EB]`}
       >
-        <Languages className="h-4 w-4" />
-        {language === "en" ? "EN" : "AR"}
-      </button>
+        <Languages className="h-4 w-4 text-gray-700" />
+
+        <select
+          value={language}
+          onChange={(event) => changeLanguage(event.target.value)}
+          aria-label={t("changeLanguage")}
+          className="cursor-pointer bg-transparent text-sm font-medium text-gray-800 outline-none"
+        >
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="ar">AR</option>
+        </select>
+      </div>
 
       {/* Signup Card */}
       <div
@@ -158,32 +146,6 @@ setTimeout(() => {
         <p className="mt-2 mb-6 text-center text-sm text-gray-500">
           {t("signupSubtitle")}
         </p>
-
-        {/* Avatar placeholder */}
-        <div className="mb-6 flex flex-col items-center">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-dashed border-gray-300 bg-gray-50">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="38"
-              height="38"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="text-gray-400"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M5 21a7 7 0 0 1 14 0" />
-            </svg>
-          </div>
-
-          <p className="mt-2 text-xs text-gray-500">
-            {t("profilePictureOptional")}
-          </p>
-        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Full Name */}
@@ -199,10 +161,12 @@ setTimeout(() => {
               id="fullName"
               type="text"
               value={fullName}
-              onChange={(event) => setfullName(event.target.value)}
+              onChange={(event) => setFullName(event.target.value)}
               placeholder={t("enterfullName")}
               autoComplete="name"
               required
+              minLength={2}
+              maxLength={100}
               className="auth-input"
             />
           </div>
@@ -224,6 +188,10 @@ setTimeout(() => {
               placeholder={t("enterUsername")}
               autoComplete="username"
               required
+              minLength={3}
+              maxLength={20}
+              pattern="[a-zA-Z0-9_]+"
+              title="Username must contain only letters, numbers, and underscores."
               className="auth-input"
             />
           </div>
@@ -245,6 +213,7 @@ setTimeout(() => {
               placeholder={t("enterEmail")}
               autoComplete="email"
               required
+              maxLength={20}
               className="auth-input"
             />
           </div>
@@ -268,6 +237,7 @@ setTimeout(() => {
                 autoComplete="new-password"
                 required
                 minLength={8}
+                maxLength={15}
                 className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
               />
 
@@ -340,6 +310,7 @@ setTimeout(() => {
                 autoComplete="new-password"
                 required
                 minLength={8}
+                maxLength={15}
                 className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
               />
 
@@ -402,7 +373,6 @@ setTimeout(() => {
             </legend>
 
             <div className="grid grid-cols-2 gap-3">
-              {/* Fan */}
               <label
                 className={`flex cursor-pointer flex-col items-center rounded-xl border-2 p-3 text-center transition ${
                   role === "FAN"
@@ -418,17 +388,14 @@ setTimeout(() => {
                   onChange={() => setRole("FAN")}
                   className="sr-only"
                 />
-
                 <span className="text-2xl" aria-hidden="true">
                   ⚽
                 </span>
-
                 <span className="mt-2 text-sm font-semibold">
                   {t("fanRole")}
                 </span>
               </label>
 
-              {/* Club */}
               <label
                 className={`flex cursor-pointer flex-col items-center rounded-xl border-2 p-3 text-center transition ${
                   role === "CLUB"
@@ -444,11 +411,9 @@ setTimeout(() => {
                   onChange={() => setRole("CLUB")}
                   className="sr-only"
                 />
-
                 <span className="text-2xl" aria-hidden="true">
                   🏟️
                 </span>
-
                 <span className="mt-2 text-sm font-semibold">
                   {t("clubRole")}
                 </span>
@@ -463,7 +428,6 @@ setTimeout(() => {
               type="checkbox"
               checked={agreed}
               onChange={(event) => setAgreed(event.target.checked)}
-              required
               className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#155DFB]"
             />
 
@@ -492,17 +456,16 @@ setTimeout(() => {
           </div>
 
           {/* Submit */}
-          {/* UPDATED: Disable the button while the backend processes registration */}
           <button
             type="submit"
             disabled={isSubmitting}
             className="w-full rounded-lg bg-orange-500 py-3 font-bold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSubmitting ? "Creating account..." : t("createFanZoneAccount")}
+            {isSubmitting ? t("creatingAccount") : t("createFanZoneAccount")}
           </button>
         </form>
 
-        {/* Message */}
+        {/* Success or error message */}
         {message && (
           <p
             role="status"

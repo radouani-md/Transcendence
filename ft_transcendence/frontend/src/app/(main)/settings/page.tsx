@@ -1,3 +1,6 @@
+
+
+
 "use client";
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react";
@@ -11,28 +14,24 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
-
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Profile } from "@/types/profile";
 import { getMyProfile } from "@/lib/api/profile";
 import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changefullName, changePassword, DeleteAccont, RemoveCover, RemoveAvatar } from "@/lib/api/setting";
-import ChangeAvatar from "@/components/components-profile/changeAvatar";
-import ChangeCover from "@/components/components-profile/changeCover";
+import ChangeAvatar from "@/components/setting/changeAvatar";
+import ChangeCover from "@/components/setting/changeCover";
 import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
-
-//add
+import SettingErrorPage from "@/components/setting/ErrorPage";
 import {useAuth} from "@/context/AuthContext";
-
-
-import Skeleton from "@/components/components-profile/Skeleton";
+import SettingLoadingPage from "@/components/setting/loadingPage";
 
 const Settings = () => {
-  // const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjMsInJvbGUiOiJDTFVCIiwiaWF0IjoxNzk3NDQ2NDUyLCJleHAiOjE3OTc1MzI4NTJ9.ZCa8sD_HdGsHNLMW6LjB7tCcm7VKvCJW3yNT8x_GrYA";
+
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [username, setUsername] = useState("");
   const [fullName, setfullName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [bio, setBio] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -45,23 +44,23 @@ const Settings = () => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
-
   const [coverRemover, setCoverRemover] = useState<boolean>(false);
   const [avatarRemove, setAvatarRemove] = useState<boolean>(false);
-  const { accessToken, isLoading: isAuthLoading } = useAuth();
-
+  // updateAccessToken replaces the token after a password change.
+  const { accessToken, updateAccessToken, isLoading: isAuthLoading } = useAuth();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
 
   useEffect(() => {
     // let cancelled = false; chick
+    setIsLoading(true);
+    setError(null);
     async function LoadingData() {
 
-    if (isAuthLoading) return;
-    if (!accessToken) return;
-      setIsLoading(true);
-      setError(null);
+      if (isAuthLoading) return;
+      if (!accessToken) return;
+      
       try {
         if (!accessToken) 
           return;
@@ -98,6 +97,8 @@ const Settings = () => {
   async function handleSaveChanges() {
 
     setIsSaving(true);
+    // Token used below, it changes if the password changes.
+    let currentToken = accessToken;
     try {
       if (avatarRemove)
         await RemoveAvatar(accessToken);
@@ -116,9 +117,23 @@ const Settings = () => {
       if (email && email !== profile?.email)
         await changeEmail(accessToken, email)
       if (newPassword && currentPassword && newPassword === confirmPassword)
-        await changePassword(accessToken, currentPassword, newPassword, confirmPassword);
+      {
+        // SEC-07: the server closes all sessions and gives us a new one.
+        const session = await changePassword(accessToken, currentPassword, newPassword, confirmPassword);
+        // Use the new token for the next request.
+        currentToken = session.accessToken;
+        // Give the new token to the whole app.
+        updateAccessToken(session.accessToken);
+        // Empty the password fields.
+        setCurrentPassword("");
+        // Empty the new password.
+        setNewPassword("");
+        // Empty the confirmation.
+        setConfirmPassword("");
+      }
 
-      const updatedProfile = await getMyProfile(accessToken)
+      // The old token does not work any more after a password change.
+      const updatedProfile = await getMyProfile(currentToken)
       setProfile(updatedProfile);
       setAvatarFile(null);
       setCoverFile(null);
@@ -155,9 +170,9 @@ const Settings = () => {
   return (
     <>
       {isLoading ? (
-        <Skeleton loading={"setting"}/>
-      ) : error ?(
-        <></>
+        <SettingLoadingPage />
+      ) : error ? (
+        <SettingErrorPage />
       )
       : (
       <div className="space-y-4 bg-[#ffffff]">
@@ -169,10 +184,7 @@ const Settings = () => {
         </Link>
         <Card className="mr-4 ml-4 bg-[#ffffff]">
           <CardHeader className="mr-8 ml-8 font-bold">
-            <CardTitle> Edit Customer Profile</CardTitle>
-            {/* <CardDescription>
-                Manage your personal infromation
-              </CardDescription> */}
+         
           </CardHeader>
           <CardContent className="mr-8 ml-8">
 

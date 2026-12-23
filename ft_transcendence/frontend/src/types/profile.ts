@@ -3,7 +3,7 @@
 
 export type Profile = {
     id: number;
-    userId: number;
+    userId: string;//aaaa
     fullName: string | null;
     username: string;
     email: string;
@@ -16,17 +16,12 @@ export type Profile = {
 
 export type ProfilePhoto = {
   id: number;
-  profileId: number;
+  profileId: string; // aaa
   imageUrl: string;
   createdAt: string;
 };
 
-export type ProfileSavePost = {
-  id: number;
-  profileId: number;
-  postId: number;
-  createdAt: string;
-}
+
 
 export type Post = {
   id: number;

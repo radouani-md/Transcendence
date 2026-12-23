@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -16,11 +15,11 @@ export default function TwoFactor() {
   const language = useLocale();
   const t = useTranslations("auth");
   const router = useRouter();
+
   const isArabic = language === "ar";
 
-  function changeLanguage() {
-    const newLanguage = language === "en" ? "ar" : "en";
-
+  // Change the language and refresh the page using the selected locale.
+  function changeLanguage(newLanguage: string) {
     document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
     router.refresh();
   }
@@ -46,18 +45,25 @@ export default function TwoFactor() {
           "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/images/background-stadium.png')",
       }}
     >
-      {/* Language button */}
-      <button
-        type="button"
-        onClick={changeLanguage}
-        aria-label={t("changeLanguage")}
+      {/* Language selector: EN / FR / AR */}
+      <div
         className={`fixed top-6 z-20 ${
-          language === "en" ? "left-6" : "right-6"
-        } flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50`}
+          isArabic ? "right-6" : "left-6"
+        } flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 shadow-sm`}
       >
-        <Languages className="h-4 w-4" />
-        {language === "en" ? "EN" : "AR"}
-      </button>
+        <Languages className="h-4 w-4 shrink-0" />
+
+        <select
+          value={language}
+          onChange={(event) => changeLanguage(event.target.value)}
+          aria-label={t("changeLanguage")}
+          className="cursor-pointer bg-transparent text-sm font-semibold outline-none"
+        >
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="ar">AR</option>
+        </select>
+      </div>
 
       {/* Authentication card */}
       <div

@@ -24,7 +24,11 @@ model User {
   role      UserRole @default(FAN)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  // SEC-07: goes up by 1 at each password change, which makes the old access tokens invalid.
+  sessionVersion Int @default(0)
   refreshTokens RefreshToken[]
+  // Reset links asked by this user.
+  passwordResetTokens PasswordResetToken[]
     @@schema("auth-hajar")
 }
 
@@ -33,9 +37,33 @@ model RefreshToken {
   tokenHash String   @unique
   userId    String   @db.Uuid
   expiresAt DateTime
+  // ACC-06: date when this token was replaced, empty while it is the current one.
+  rotatedAt DateTime?
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
     @@schema("auth-hajar")
 
+}
+
+// FEAT-01: one row per reset link.
+model PasswordResetToken {
+  // Unique id.
+  id        String   @id @default(uuid()) @db.Uuid
+  // Only the hash is saved, so a database leak does not give usable links.
+  tokenHash String   @unique
+  // Owner of the link.
+  userId    String   @db.Uuid
+  // The link stops working after this date.
+  expiresAt DateTime
+  // Creation date.
+  createdAt DateTime @default(now())
+
+  // Deleting the user also deletes the links.
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Faster search by user.
+  @@index([userId])
+  // Same schema as the other auth tables.
+  @@schema("auth-hajar")
 }

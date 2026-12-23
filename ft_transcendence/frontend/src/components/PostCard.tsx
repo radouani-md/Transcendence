@@ -17,7 +17,7 @@ import { deletePost } from "@/lib/api/social";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Profile } from "@/types/profile";
-import { getMyProfile } from "@/lib/api/profile";
+import { getPublicProfile } from "@/lib/api/profile";
 import VideoPlayer from "./VideoPlayer";
 import { useAuth } from "@/context/AuthContext";
 
@@ -46,10 +46,12 @@ export default function PostCard({ post }: PostCardProps) {
     const observerRef = useRef<HTMLDivElement | null>(null);
     const loadingRef = useRef(false);
     const menuRef = useRef<HTMLDivElement>(null);
+    const [isFetching, setIsFetching] = useState(true);
+
 
     const [isLiked, setLike] = useState(
         post.isLiked ?? (post._count.reactions ?? 0) > 0
-    ); 
+    );
     const [likesCount, setLikesCount] = useState(post._count.reactions);
     const [isCommented, setComment] = useState(false);
     const [commentsCount, setCommentsCount] = useState(post._count.comments);
@@ -57,44 +59,97 @@ export default function PostCard({ post }: PostCardProps) {
     const t = useTranslations();
 
 
-    const [profile, setProfile] = useState<Profile | null>(null);
 
+    const [profile, setProfile] = useState<Profile | null>(null);
+    const [profileT, setProfileT] = useState<Profile | null>(null);
 
     useEffect(() => {
 
-        if (!accessToken || isLoading) return;
-
-        getMyProfile(accessToken)
+        getPublicProfile(post.userId)
             .then(setProfile)
             .catch(console.error);
-    }, []);
+    }, [post.userId]);
 
+    useEffect(() => {
+
+        if (!accessToken || isLoading || user?.role === "ADMIN") return;
+
+        getPublicProfile(user?.id)
+            .then(setProfileT)
+            .catch(console.error);
+    }, [accessToken]);
+
+
+    async function loadMoreComments() {
+        if (
+            !accessToken ||
+            isLoading ||
+            isFetching ||
+            !hasMoreComments ||
+            nextCursor === null ||
+            loadingRef.current
+        ) return;
+
+        loadingRef.current = true;
+        setIsLoadingMore(true);
+
+        try {
+            const data: CommentsResponse = await getComments(accessToken, post.id, nextCursor);
+            setComments((prev) => {
+                const newComments = data.comments.filter(
+                    (comment) => !prev.some((p) => p.id === comment.id)
+                );
+
+                return [...prev, ...newComments];
+            });
+
+            setNextCursor(data.nextCursor);
+            setHasMoreComments(data.hasMoreComments);
+
+        } catch (error) {
+            console.error("Failed to fetch users:", error);
+            setHasMoreComments(false);
+        } finally {
+            loadingRef.current = false;
+            setIsLoadingMore(false);
+        }
+    }
 
     useEffect(() => {
         if (!accessToken || isLoading) return;
+        let cancelled = false;
+
         async function fetchComments() {
+            loadingRef.current = true;
+            setIsFetching(true);
+
 
             try {
                 const data: CommentsResponse = await getComments(accessToken, post.id);
+                if (cancelled) return;
+
                 setComments(data.comments);
-
-                // setPosts((prev) => { console.log(prev); return prev })
-
+                setNextCursor(data.nextCursor);
+                setHasMoreComments(data.hasMoreComments);
             }
             catch (error) {
                 console.error("Failed to fetch comments:", error);
             }
             finally {
-                loadingRef.current = false;
+                if (!cancelled) {
+                    setIsFetching(false);
+                    loadingRef.current = false;
+
+                }
             }
         }
-
         fetchComments();
-    }, [accessToken]);
-    // useEffect(() => {
-    //     setLike(post.isLiked);
-    //     setLikesCount(post._count.reactions);
-    // }, [post.isLiked, post._count.reactions]);
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, [accessToken, isLoading, post.id]);
 
     async function increaseDecreaseLikes() {
         try {
@@ -118,6 +173,12 @@ export default function PostCard({ post }: PostCardProps) {
     async function postCommentHandler() {
 
         if (!accessToken || isLoading || !text.trim()) return;
+        if (text.length > 250){
+            toast.info(t("fieldTooLongToast"));
+            return;
+        }
+        
+
         try {
             await postComment(accessToken, post.id, text);
             setText('');
@@ -174,6 +235,46 @@ export default function PostCard({ post }: PostCardProps) {
 
     }
 
+
+    useEffect(() => {
+        const element = observerRef.current;
+
+        if (
+            !element ||
+            !accessToken ||
+            isLoading ||
+            isFetching ||
+            isLoadingMore ||
+            !hasMoreComments ||
+            nextCursor === null
+        ) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting && !loadingRef.current) {
+                    loadMoreComments();
+                }
+            },
+            {
+                threshold: 0.1,
+            }
+        );
+
+        observer.observe(element);
+
+        return () => observer.disconnect();
+
+    }, [
+        accessToken,
+        isLoading,
+        isFetching,
+        isLoadingMore,
+        hasMoreComments,
+        nextCursor,
+    ]);
+
+
+
     const confirmDelete = () => {
         toast(
             ({ closeToast }) => (
@@ -218,14 +319,14 @@ export default function PostCard({ post }: PostCardProps) {
                 <div className="flex justify-between">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-4">
-                            <Link href={`/profile?userId=${post.id}`}>
+                            <Link href={`/profile?userId=${post.userId}`}>
 
                                 <ProfilePicture path={`/images/users/${profile?.avatarUrl}`} size="size-12" />
 
                             </Link>
                             <div>
-                                <p className="text-sm font-semibold"> {post.fullName} </p>
-                                <p className="text-xs text-[#6B7280]">@{post.username} </p>
+                                <p className="text-sm font-semibold"> {profile?.fullName} </p>
+                                <p className="text-xs text-[#6B7280]">@{profile?.username} </p>
                             </div>
                         </div>
 
@@ -345,28 +446,31 @@ export default function PostCard({ post }: PostCardProps) {
                                         />
                                     ))
                                 )}
+                                <div ref={observerRef} className="h-1 w-full shrink-0" />
+
 
                             </div>
-                            <div ref={observerRef} />
+                            {user?.role !== "ADMIN" && (
+                                <div className="flex items-center gap-3 p-4 border-t border-[#E5E7EB] shrink-0">
+                                    <ProfilePicture size="size-12" path={`/images/users/${profileT?.avatarUrl ?? "/images/users/default-avatar.jpeg"}`} />
+                                    <input
+                                        type="text"
+                                        placeholder={t('writeComment')}
+                                        value={text}
+                                        maxLength={250}
+                                        onChange={(e) => setText(e.target.value)}
+                                        className={`flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none ${text.length > 250 ? "border border-[#EF4444]" : "focus:ring-1 focus:ring-[#0055FF]"}`}
+                                    />
+                                    <button
+                                        onClick={postCommentHandler}
+                                        className="cursor-pointer hover:text-[#0055FF]"
+                                    >
+                                        <SendHorizontal className="size-7" />
+                                    </button>
 
-                            <div className="flex items-center gap-3 p-4 border-t border-[#E5E7EB] shrink-0">
-                                <ProfilePicture path="" size="size-12" />
-                                <input
-                                    type="text"
-                                    placeholder={t('writeComment')}
-                                    value={text}
-                                    maxLength={250}
-                                    onChange={(e) => setText(e.target.value)}
-                                    className="flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
-                                />
-                                <button
-                                    onClick={postCommentHandler}
-                                    className="cursor-pointer hover:text-[#0055FF]"
-                                >
-                                    <SendHorizontal className="size-7" />
-                                </button>
+                                </div>
 
-                            </div>
+                            )}
 
                         </div>
                     </dialog>

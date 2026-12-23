@@ -5,17 +5,19 @@ import { useTranslations } from "next-intl";
 import { ProfilePicture } from "./ProfilePicture";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getMyProfile } from "@/lib/api/profile";
+import { getPublicProfile } from "@/lib/api/profile";
 import { Profile } from "@/types/profile";
 import { toast } from "react-toastify";
 import { postPostMedia } from "@/lib/api/social";
 import { useAuth } from "@/context/AuthContext";
 
+type userId ={
+    userId: string | undefined;
+}
 
 
-
-const FillField = () => {
-    const { accessToken, isLoading } = useAuth();
+const FillField = ({userId}:userId) => {
+    const { accessToken, isLoading, user } = useAuth();
 
 
     const [text, setText] = useState('');
@@ -27,12 +29,12 @@ const FillField = () => {
 
     useEffect(() => {
 
-        if (!accessToken || isLoading) return;
+        if (!accessToken || isLoading || user?.role !== "CLUB" || !userId) return;
 
-        getMyProfile(accessToken)
+        getPublicProfile(userId)
             .then(setProfile)
             .catch(console.error);
-    }, []);
+    }, [accessToken, isLoading, user?.role, userId]);
 
     async function postPostsHandler() {
         if (!accessToken || isLoading) return;
@@ -103,8 +105,8 @@ const FillField = () => {
                     value={text}
                     placeholder={t("postPlaceholder")}
                     maxLength={255} //add this
-                    onChange={(e) => setText(e.target.value)}
                     className={`flex-1 min-w-0 px-4 py-3 bg-[#F3F4F6] rounded-full focus:outline-none ${text.length > 250 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
+                    onChange={(e) => setText(e.target.value)}
                 />
             </div>
 

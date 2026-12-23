@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Param, ParseIntPipe, Patch, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
 import type { AuthRequest } from "../guards/auth.guard.js";
 import { JwtAuthGuard } from "../guards/auth.guard.js";
 import { PostDto, UpdatePostDto } from "./dtos/post.dto.js";
@@ -102,9 +102,9 @@ export class PostController {
         return (this.postService.deletePost(postId, payload.id))
     }
 
-    @Get('api/post/profile')
+    @Get('/api/post/profile')
     @UseGuards(JwtAuthGuard)
-    public GetUniquePosts(@Query('clubId', new ParseIntPipe({ optional: true })) clubId: string | undefined,
+    public GetUniquePosts(@Query('clubId', new ParseUUIDPipe({ optional: true })) clubId: string | undefined,
         @Req() request: AuthRequest) {
         const payload = request.user;
 
@@ -128,7 +128,13 @@ export class PostController {
         console.log(payload);
         return (this.postService.getAllPosts(cursor, payload.id));
     }
-
-
+    @UseGuards(JwtAuthGuard)
+    @Delete("/api/post/user")
+    async deletePostsByUser(
+        @Req() req: AuthRequest,
+    ) {
+        const payload = req.user;
+        return this.postService.deletePostsByUser(payload.id);
+    }
 
 }

@@ -9,6 +9,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
+// Asks the auth service if the session is still valid.
+import { requireActiveSession } from './active-session.js';
 
 type UserRole = 'FAN' | 'CLUB' | 'ADMIN';
 
@@ -67,6 +69,9 @@ export class JwtAuthGuard implements CanActivate {
     ) {
       throw new UnauthorizedException('Invalid token payload');
     }
+
+    // SEC-08: refuse deleted users even if their token is not expired.
+    await requireActiveSession(token);
 
     // Convert sub to id for Social Service
     request.user = {

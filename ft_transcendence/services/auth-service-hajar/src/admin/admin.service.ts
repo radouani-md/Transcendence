@@ -2,15 +2,33 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUserDto, UpdateUserDto } from './dto/admin.dto.js';
 import * as bcrypt from 'bcryptjs'
+// Turns duplicate errors into 409.
+import { rethrowDuplicate } from '../prisma/duplicate-error.js';
+// Service that creates the profile.
+import { ProfileClientService } from '../auth/services/profile-client.service.js';
 
 
 @Injectable()
 export class AdminService {
 
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(
+        // Database access.
+        private readonly prisma: PrismaService,
+        // Creates the profile or undoes the user.
+        private readonly profileClient: ProfileClientService,
+    ) { }
 
-    public async getAllUsers() {
+    public async getAllUsers(cursor: string | undefined) {
+        const limit = 10;
+
         const users = await this.prisma.user.findMany({
+            where: {
+                ...(cursor !== undefined && {
+                    id: {lt: cursor }
+                })
+            },
+            take: limit + 1,
+
             select: {
                 id: true,
                 fullName: true,
@@ -23,8 +41,18 @@ export class AdminService {
                 id: 'desc',
             },
         });
+        
+        const hasMoreUsers: boolean = users.length > limit;
 
-        return { users };
+        if (hasMoreUsers)
+            users.pop();
+
+        const nextCursor = hasMoreUsers ?
+            users[limit - 1].id
+            : null
+
+
+        return ({ users, hasMoreUsers, nextCursor });
     }
 
     public async addUser(dto: CreateUserDto) {
@@ -56,30 +84,14 @@ export class AdminService {
                 role: true,
                 createdAt: true,
             },
-        });
-
-        const response = await fetch(
-            `http://profile-service:3000/api/profile/me/internal`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-internal-key": process.env.INTERNAL_API_KEY!,
-                },
-                body: JSON.stringify({
-                    userId: user.id,
-                }),
-            },
+        // ACC-05: a duplicate value answers 409 instead of 500.
+        }).catch((error) =>
+            // Message when the email or username is taken.
+            rethrowDuplicate(error, 'Email or username already exists'),
         );
 
-
-
-        if (!response.ok) {
-            console.error("Profile status:", response.status);
-            console.error("Profile error:", await response.text());
-
-            throw new Error("Failed to create user profile");
-        }
+        // ACC-03: if the profile fails, the user is removed.
+        await this.profileClient.createProfileOrRemoveUser(user.id);
 
         return { user };
     }
@@ -104,7 +116,11 @@ export class AdminService {
                 role: true
             }
 
-        })
+        // ACC-05: a duplicate value answers 409 instead of 500.
+        }).catch((error) =>
+            // Message when the username is taken.
+            rethrowDuplicate(error, 'Username already in use'),
+        );
 
         return { updateUser };
     }
