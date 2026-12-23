@@ -7,6 +7,8 @@ import {
 
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcryptjs';
+// Password strength check.
+import { assertStrongAdminPassword } from '../config/check-secrets';
 
 @Injectable()
 export class AdminSeeder implements OnApplicationBootstrap {
@@ -43,6 +45,9 @@ export class AdminSeeder implements OnApplicationBootstrap {
         'Admin email or username is already used by another account',
       );
     }
+
+    // SEC-05: never create the admin with a weak password.
+    assertStrongAdminPassword(password);
 
     const hashedPassword = await bcrypt.hash(password, 12);
 

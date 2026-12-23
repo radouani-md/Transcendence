@@ -6,12 +6,20 @@ import {
   Req,
   UnauthorizedException,
   Query,
+  // Gives the IP address of the client.
+  Ip,
+  // Lets us choose the success code.
+  HttpCode,
 } from "@nestjs/common";
 import type { Response, Request } from "express";
 import { AuthService } from "./auth.service";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
 import { UsersBatchDto } from "./dto/users-batch.dto";
+// Body of the forgot password route.
+import { ForgotPasswordDto } from "./dto/forgot-password.dto";
+// Body of the reset password route.
+import { ResetPasswordDto } from "./dto/reset-password.dto";
 
 //add youssef
 import { JwtAuthGuard } from "./guards/jwt-auth.guard";
@@ -30,16 +38,6 @@ import { UpdatefullNameDto } from "./dto/update-fullname.dto.js";
 import { UpdateUsernameDto } from "./dto/update-username.dto.js";
 import { ChangePasswordDto } from "./dto/change-password.dto.js";
 import { UpdateEmailDto } from "./dto/update-email.dto.js";
-
-interface AuthenticateReqoust {
-  user?: {
-    id: string;
-    username: string;
-    fullName: string;
-    email: string;
-    role: string;
-  };
-}
 //
 
 @Controller("auth")
@@ -57,7 +55,8 @@ export class AuthController {
 
     response.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // SEC-12: the cookie is only sent over HTTPS.
+      secure: true,
       sameSite: "lax",
       path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -69,21 +68,52 @@ export class AuthController {
   @Post("login")
   async login(
     @Body() loginDto: LoginDto,
+    // SEC-06: needed to count the attempts per IP.
+    @Ip() ip: string,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.authService.login(loginDto);
+    // Give the IP to the attempt counter.
+    const result = await this.authService.login(loginDto, ip);
 
     const { refreshToken, ...responseBody } = result;
 
     response.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // SEC-12: the cookie is only sent over HTTPS.
+      secure: true,
       sameSite: "lax",
       path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     return responseBody;
+  }
+
+  // FEAT-01: ask for a reset link.
+  @Post("forgot-password")
+  // Nothing is created, so answer 200 instead of 201.
+  @HttpCode(200)
+  // SEC-06: needed to count the attempts per IP.
+  forgotPassword(@Body() body: ForgotPasswordDto, @Ip() ip: string) {
+    // The service sends the email.
+    return this.authService.forgotPassword(body.email, ip);
+  }
+
+  // FEAT-01: save the new password.
+  @Post("reset-password")
+  // Nothing is created, so answer 200 instead of 201.
+  @HttpCode(200)
+  // Needs the token and the new password.
+  resetPassword(@Body() body: ResetPasswordDto) {
+    // The service checks the token.
+    return this.authService.resetPassword(
+      // Token of the link.
+      body.token,
+      // New password.
+      body.newPassword,
+      // Confirmation of the new password.
+      body.confirmPassword,
+    );
   }
 
   @Post("refresh")
@@ -103,7 +133,8 @@ export class AuthController {
 
     response.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // SEC-12: the cookie is only sent over HTTPS.
+      secure: true,
       sameSite: "lax",
       path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -127,7 +158,8 @@ export class AuthController {
       // Remove the refresh token cookie from the browser
       response.clearCookie("refreshToken", {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        // SEC-12: the cookie is only sent over HTTPS.
+        secure: true,
         sameSite: "lax",
         path: "/auth",
       });
@@ -188,27 +220,52 @@ export class AuthController {
 
   @Patch("password")
   @UseGuards(JwtAuthGuard)
-  changePassword(
+  // async because we now also set a cookie.
+  async changePassword(
     @CurrentUser() payload: JWTPayloadType,
     @Body() body: ChangePasswordDto,
+    // SEC-06: needed to count the attempts per IP.
+    @Ip() ip: string,
+    // Lets us set the cookie and still return JSON.
+    @Res({ passthrough: true }) response: Response,
   ) {
-    return this.authService.changePassword(
-      payload.sub,
-      body.currentPassword,
-      body.newPassword,
-      body.confirmPassword,
-    );
+    // Separate the refresh token, it must never be in the JSON answer.
+    const { refreshToken, ...responseBody } =
+      // Change the password and open a new session.
+      await this.authService.changePassword(
+        // Id of the logged in user.
+        payload.sub,
+        // Old password, checked first.
+        body.currentPassword,
+        // New password.
+        body.newPassword,
+        // Confirmation of the new password.
+        body.confirmPassword,
+        // IP for the attempt counter.
+        ip,
+      );
+
+    // SEC-07: give a new session to this browser, the other ones are closed.
+    response.cookie("refreshToken", refreshToken, {
+      // JavaScript cannot read the cookie.
+      httpOnly: true,
+      // SEC-12: the cookie is only sent over HTTPS.
+      secure: true,
+      // Other websites cannot send it with their requests.
+      sameSite: "lax",
+      // Only sent to the auth routes.
+      path: "/auth",
+      // Valid for 7 days.
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    // Answer without the refresh token.
+    return responseBody;
   }
 
-  // @Delete("delete:userId")
-  // @UseGuards(JwtAuthGuard)
-  // deleteUser(@Param("userId", ParseUUIDPipe) userId: string) {
-  //   return this.authService.deleteUser(userId);
-  // }
-  @Delete("delete")
+  @Delete("delete:userId")
   @UseGuards(JwtAuthGuard)
-  deleteUser(@Req() request: AuthenticateReqoust) {
-    const userId = request?.user?.id;
+  deleteUser(@Param("userId", ParseUUIDPipe) userId: string) {
     return this.authService.deleteUser(userId);
   }
   //

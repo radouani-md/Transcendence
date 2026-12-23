@@ -125,6 +125,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isAuthenticated,
     isLoading,
     login,
+    // SEC-07: lets the settings page save the new token.
+    updateAccessToken: setAccessToken,
     logout,
   };
 
