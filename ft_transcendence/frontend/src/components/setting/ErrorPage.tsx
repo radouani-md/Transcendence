@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { Settings, RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 
 
 export default function SettingErrorPage() {
+    const t = useTranslations("Settings");
     return (
         <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
 
@@ -14,11 +16,11 @@ export default function SettingErrorPage() {
             </div>
 
             <h2 className="text-2xl font-bold text-[#111111]">
-                "Failed to load setting"
+                {t("error")}
             </h2>
 
             <p className="mt-2 max-w-sm text-sm text-[#6B7280]">
-                "Something went wrong while loading this setting.Please try again."
+                {t("errorDescription")}
             </p>
 
             <button
@@ -27,7 +29,7 @@ export default function SettingErrorPage() {
                 className="mt-6 flex cursor-pointer items-center gap-2 rounded-xl bg-[#0055FF] px-6 py-3 font-medium text-white transition hover:bg-blue-700"
             >
                 <RefreshCw className="h-4 w-4" />
-                Try again
+                {t("tryAgain")}
             </button>
 
             <Link
@@ -35,7 +37,7 @@ export default function SettingErrorPage() {
                 href={"/profile"}
                 className="mt-4 text-sm text-[#6B7280] hover:text-[#0055FF]"
             >
-                "Back to profile"
+               {t("backToProfile")}
             </Link>
 
         </div>

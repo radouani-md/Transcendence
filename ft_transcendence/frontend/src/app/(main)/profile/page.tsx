@@ -8,20 +8,18 @@ import ImagePost from "@/components/profile/ImagePost";
 import ImageAvatar from "@/components/profile/ImageAvatar";
 import ImageCover from "@/components/profile/ImageCover";
 import ImagePhoto from "@/components/profile/ImagePhoto";
-import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, uploadPhoto, getMyPofilePost, DeletePhoto } from "@/lib/api/profile";
+import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, uploadPhoto, getMyPofilePost, DeletePhoto, sendMessage } from "@/lib/api/profile";
 // import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
 import type { Profile, ProfilePhoto } from "@/types/profile";
 import type { Post ,PostsResponseProfile} from "@/types/post";
 import PostCard from "@/components/PostCard";
 import {useAuth} from "@/context/AuthContext";
-
 import { useSearchParams } from "next/navigation";
 import  FillField  from "@/components/FillField";
 import { useTranslations } from "next-intl";
-
-
 import ProfileErrorPage from "@/components/profile/ErrorPage";
 import ProfileLoadingPage from "@/components/profile/LoadingPage";
+
 
 
 export default function ProfilePage() {
@@ -34,15 +32,11 @@ export default function ProfilePage() {
   const [profilePhotos, setPhoto] = useState<ProfilePhoto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-    const t = useTranslations();
-
   const searchParams = useSearchParams();
-
   const friendId = searchParams.get("userId");
   const UploadPhotoRef = useRef<HTMLInputElement>(null);
-
-
   const { accessToken, isLoading: isAuthLoading } = useAuth();
+  const t = useTranslations("Profile");
 
 
   useEffect(() => {
@@ -122,19 +116,20 @@ export default function ProfilePage() {
 
   }
 
-  // const isOwns = profile?.userId ===
-
   function handleDeletePhoto(photoId: number) {
     DeletePhoto(photoId);
   }
+
+  function handeMessage() {
+    sendMessage(accessToken, friendId);
+  }
  
-
-
   const visiblePosts = postsFeed.filter((post) => {
     if (activeTab === "Posts") return true;
     const mediaType = activeTab === "Photos" ? "IMAGE" : "VIDEO";
     return post.media?.some((media) => media.type === mediaType) ?? false;
   });
+
 
   return (
     <main className="min-h-screen bg-[#edf0f4] px-3 py-5 sm:px-6">
@@ -171,26 +166,31 @@ export default function ProfilePage() {
                 {/* User information */}
                 <div className=" h-full w-[350px]">
                   <h1 className="text-2xl font-bold">{profile?.fullName ?? "Unknown user"}</h1>
-                  <p className="text-xl font-medium text-[#6B7280]">@{profile?.username ?? ""}</p>
-                  <p className="mt-2">{profile?.bio ?? "No bio yet."}</p>
+                  <p className="text-xl font-medium text-[#6B7280]">
+                    <bdi dir="ltr">  
+                      @{profile?.username ?? ""}
+                    </bdi>
+                  </p>
+                  <p className="mt-2">{profile?.bio ?? t("noBio")}</p>
                 </div>
 
                 {/* Profile actions */}
-                <div className="ml-auto self-end md:self-start flex items-center gap-2 font-medium">
+                <div className="ms-auto self-end md:self-start flex items-center gap-2 font-medium">
 
                   {userTab === true ?
                     <Link
                       href="/settings"
                       className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
-                    > Edit Profile </Link>
+                    > {t("editProfile")} </Link>
                     :
-                    <Link
-                      href="/chat"
+                    <button
+                      type="button"
+                      onClick={() => handeMessage()}
                       className="rounded-lg bg-[#0055FF] text-white px-4 py-2 flex items-center gap-2"
                     >
                       < MessageCircleMore className="text-white w-5 h-5" />
-                      Message
-                    </Link>
+                      {t("message")}
+                    </button>
                   }
 
                   {/* Share */}
@@ -199,7 +199,7 @@ export default function ProfilePage() {
                     className="rounded-lg bg-[#FF4D00] text-white px-4 py-2 flex items-center gap-2"
                   >
                     < Share2 className="text-white w-5 h-5" />
-                    Share
+                    {t("share")}
                   </button>
                   
                 </div>
@@ -213,7 +213,7 @@ export default function ProfilePage() {
                 className={`flex items-center gap-2 border-b-[3px] px-2 py-3 text-sm font-semibold ${profile?.role === "FAN" || activeTab === "Posts" ? "border-[#0055FF] text-[#0055FF]" : "border-transparent text-[#6B7280]"}`}
               >
                 <Grid3X3 className="h-5 w-5" />
-                Posts
+                {t("posts")}
               </button>
 
               {profile?.role !== "FAN" && (
@@ -224,7 +224,7 @@ export default function ProfilePage() {
                     className={`flex items-center gap-2 border-b-[3px] px-2 py-3 text-sm font-medium ${activeTab === "Photos" ? "border-[#0055FF] text-[#0055FF]" : "border-transparent text-[#6B7280]"}`}
                   >
                     <Images className="h-5 w-5" />
-                    Photos
+                    {t("photos")}
                   </button>
 
                   <button
@@ -233,19 +233,19 @@ export default function ProfilePage() {
                     className={`flex items-center gap-2 border-b-[3px] px-2 py-3 text-sm font-medium ${activeTab === "Videos" ? "border-[#0055FF] text-[#0055FF]" : "border-transparent text-[#6B7280]"}`}
                   >
                     <Video className="h-5 w-5" />
-                    Videos
+                    {t("videos")}
                   </button>
                 </>
               )}
 
-              {profile?.role === "FAN" && (
+              {profile?.role === "FAN" && userTab && (
                 <button
                   type="button"
                   onClick={() => UploadPhotoRef.current?.click()}
                   className="ml-auto flex items-center gap-2 rounded-lg bg-[#0055FF] px-4 py-2 text-sm text-white hover:bg-[#3b3bff]"
                 >
                   <ImageUp className="h-5 w-5" />
-                  Upload Photo
+                  {t("uploadPhoto")}
                 </button>
               )}
             </div>
@@ -263,7 +263,7 @@ export default function ProfilePage() {
                   <div className="flex flex-col items-center justify-center rounded-xl py-24 text-center">
                     <Newspaper className="mb-4 h-12 w-12 text-[#0055FF]" />
                     <h2 className="text-xl font-semibold text-[#111111]">
-                      {t("noPostsTitle")}
+                      {t("noPosts")}
                     </h2>
                     <p className="mt-2 text-sm text-[#6B7280]">
                       {t("noPostsDescription")}
@@ -331,22 +331,22 @@ export default function ProfilePage() {
 
                 <div className="relative z-10 flex min-h-[300px] flex-col items-start p-6">
                   <div className="flex items-center gap-3">
-                    <p className="text-xs font-semibold tracking-[4px]">MATCHDAY</p>
+                    <p className="text-xs font-semibold tracking-[4px]">{t("matchday")}</p>
                     <span className="h-0.5 w-10 bg-[#FF4D00]" />
                   </div>
 
                   <h2 className="mt-3 text-5xl font-black italic leading-[0.95] tracking-tight">
-                    GAME<br />ON.
+                    {t("game")}<br />{t("on")}
                   </h2>
                   <p className="mt-2 max-w-[200px] text-base leading-snug text-gray-100">
-                    Fixtures, live scores and results.
+                    {t("matchDescription")}
                   </p>
 
                   <Link
                     href="/matches"
                     className="mt-4 flex items-center gap-2 rounded-xl bg-[#0055FF] px-4 py-3 text-sm font-semibold hover:bg-blue-700"
                   >
-                    Explore matches
+                    {t("exploreMatches")}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -355,7 +355,7 @@ export default function ProfilePage() {
               {/* Matchday essentials */}
               <div className="rounded-2xl bg-white p-4 shadow-sm">
                 <h2 className="mb-2 text-lg font-bold text-[#111111]">
-                  Matchday essentials
+                  {t("matchdayEssentials")}
                 </h2>
 
                 <Link
@@ -366,8 +366,8 @@ export default function ProfilePage() {
                     <Shirt className="h-6 w-6" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-[#111111]">Marketplace</h3>
-                    <p className="text-xs text-[#6B7280]">Find football gear</p>
+                    <h3 className="text-sm font-bold text-[#111111]">{t("marketplace")}</h3>
+                    <p className="text-xs text-[#6B7280]">{t("marketplaceDescription")}</p>
                   </div>
                   <ChevronRight className="h-5 w-5 shrink-0 text-[#6B7280]" />
                 </Link>
@@ -382,8 +382,8 @@ export default function ProfilePage() {
                     <MessageCircleMore className="h-6 w-6" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-[#111111]">Chat</h3>
-                    <p className="text-xs text-[#6B7280]">Talk with other fans</p>
+                    <h3 className="text-sm font-bold text-[#111111]">{t("chat")}</h3>
+                    <p className="text-xs text-[#6B7280]">{t("chatDescription")}</p>
                   </div>
                   <ChevronRight className="h-5 w-5 shrink-0 text-[#6B7280]" />
                 </Link>
@@ -397,6 +397,38 @@ export default function ProfilePage() {
     </main>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

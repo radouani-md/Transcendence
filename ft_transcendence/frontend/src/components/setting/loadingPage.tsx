@@ -1,10 +1,14 @@
+import { t } from "i18next";
 import { LoaderCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type skeleton =  {
     loading: string;
 }
 
 export default function SettingLoadingPage() {
+    const t = useTranslations("Settings");
+
     return (
         <div className="relative flex-1 rounded-2xl bg-white">
         <div
@@ -15,11 +19,11 @@ export default function SettingLoadingPage() {
             <LoaderCircle className="h-10 w-10 animate-spin text-[#0055FF]" />
 
             <h2 className="text-lg font-semibold text-[#111111]">
-                "loading setting..."
+                {t("loading")}
             </h2>
 
             <p className="text-sm text-gray-500">
-                Please wait a moment.
+                {t("pleaseWait")}
             </p>
 
         </div>
