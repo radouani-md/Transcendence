@@ -23,19 +23,24 @@ import ProfileLoadingPage from "@/components/profile/LoadingPage";
 
 
 export default function ProfilePage() {
-
+  // react
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profilePhotos, setPhoto] = useState<ProfilePhoto[]>([]);
   const [postsFeed, setpostsFeed] = useState<Post[]>([]);
+  // react
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const { accessToken, isLoading: isAuthLoading } = useAuth();
+  const UploadPhotoRef = useRef<HTMLInputElement>(null);
+  // Nextjs
+  const searchParams = useSearchParams();
+  const friendId = searchParams.get("userId");
+
   const [activeTab, setActiveTab] = useState<"Posts" | "Photos" | "Videos">("Posts");
   const [userTab, setuserTab] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [profilePhotos, setPhoto] = useState<ProfilePhoto[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const searchParams = useSearchParams();
-  const friendId = searchParams.get("userId");
-  const UploadPhotoRef = useRef<HTMLInputElement>(null);
-  const { accessToken, isLoading: isAuthLoading } = useAuth();
+
   const t = useTranslations("Profile");
 
 
@@ -48,7 +53,8 @@ export default function ProfilePage() {
       setProfile(null);
       setPhoto([]);
       try {
-        if (isAuthLoading) return;
+        if (isAuthLoading)
+          return;
         if (!accessToken) {
           throw new Error("You are not logged in");
         }
@@ -58,7 +64,6 @@ export default function ProfilePage() {
         let posts: { posts: Post[] };
 
         if (friendId !== null) {
-          const userId = friendId;
 
           [profileData, photosData, posts] = await Promise.all([
             getPublicProfile(friendId),
