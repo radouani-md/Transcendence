@@ -21,14 +21,13 @@ export const translations = {
     deletePostWarning: "This action cannot be undone.",
     cancel: "Cancel",
     delete: "Delete",
-  
+
     searchPlaceholder: "Search users...",
     searching: "Searching...",
     searchError: "Failed to search users",
     noUsersFound: "No users found",
     fieldsTooLongToast: "One or more fields exceed the maximum length.",
     fieldTooLongToast: "field exceed the maximum length.",
-
 
     commentAddedToast: "Comment added successfully!",
     addCommentFailedToast: "Failed to add the comment.",
@@ -155,6 +154,43 @@ export const translations = {
     // AUTHENTICATION
     // =================================
     auth: {
+      // FE-01: shown while the session is checked.
+      checkingSession: "Checking your session...",
+      // FEAT-01: link on the login page.
+      forgotPassword: "Forgot password?",
+      // Title of the forgot password page.
+      forgotPasswordTitle: "Forgot your password?",
+      // Text under this title.
+      forgotPasswordSubtitle:
+        "Enter your email and we will send you a link to choose a new one.",
+      // Button that asks for the link.
+      sendResetLink: "Send reset link",
+      // Same button while waiting.
+      sending: "Sending...",
+      // Confirmation, the same for every email.
+      resetLinkSent:
+        "If this email has an account, a reset link has been sent. It expires in 30 minutes.",
+      // Title of the reset page.
+      resetPasswordTitle: "Choose a new password",
+      // Text under this title.
+      resetPasswordSubtitle: "Use at least 8 characters.",
+      // Label of the field.
+      newPassword: "New password",
+      // Button that saves the password.
+      resetPasswordButton: "Save new password",
+      // Same button while waiting.
+      saving: "Saving...",
+      // Success message.
+      passwordResetSuccess:
+        "Your password has been changed. You can now log in.",
+      // Wrong, expired or used link.
+      invalidResetLink: "This link is invalid or has expired.",
+      // Link to ask again.
+      requestNewLink: "Request a new link",
+      // SEC-06: shown after a 429 answer.
+      tooManyAttempts: "Too many attempts. Please try again later.",
+      // Any other error.
+      requestFailed: "Something went wrong. Please try again.",
       loginSubtitle: "The Ultimate Fan Hub for a Global Community",
 
       emailAddress: "Email Address",
@@ -214,6 +250,8 @@ export const translations = {
       changeLanguage: "Change language",
       signingIn: "Signing in...",
       loginFailed: "Login failed. Please try again.",
+      creatingAccount: "Creating account...",
+      registrationFailed: "Registration failed. Please try again.",
     },
 
     navbar: {
@@ -226,7 +264,6 @@ export const translations = {
       openMenu: "Open menu",
       closeMenu: "Close menu",
       changeLanguage: "Change language",
-
     },
 
     footer: {
@@ -344,10 +381,12 @@ export const translations = {
       photo: "Photo",
       video: "Video",
       sharePost: "Share Post",
-      noPostsDescription: "There are no posts to show right now. Check back later for updates from your favorite clubs!",
+      noPostsDescription:
+        "There are no posts to show right now. Check back later for updates from your favorite clubs!",
       uploadPhoto: "Upload Photo",
       error: "Failed to load profile",
-      errorDescription: "Something went wrong while loading this profile. Please try again.",
+      errorDescription:
+        "Something went wrong while loading this profile. Please try again.",
       tryAgain: "Try again",
       backToHome: "Back to home",
       profileAvatar: "Profile avatar",
@@ -381,11 +420,13 @@ export const translations = {
       deleteAccount: "Delete Account",
       saveChanges: "Save Changes",
       deleteAccountTitle: "Are you sure?",
-      deleteAccountDescription: "This action cannot be undone. Your account will be permanently deleted.",
+      deleteAccountDescription:
+        "This action cannot be undone. Your account will be permanently deleted.",
       delete: "Delete",
       cancel: "Cancel",
       saveChangesTitle: "Save Profile Changes?",
-      saveChangesDescription: "Are you sure you want to save your profile changes?",
+      saveChangesDescription:
+        "Are you sure you want to save your profile changes?",
       confirmSave: "Confirm Save",
       saving: "Saving...",
       avatarPreview: "Profile Photo Preview",
@@ -393,7 +434,8 @@ export const translations = {
       profileAvatar: "Profile avatar",
       profileCover: "Profile cover",
       error: "Failed to load settings",
-      errorDescription: "Something went wrong while loading your settings. Please try again.",
+      errorDescription:
+        "Something went wrong while loading your settings. Please try again.",
       tryAgain: "Try again",
       backToProfile: "Back to profile",
       loading: "Loading settings...",
@@ -412,7 +454,8 @@ export const translations = {
       error: "Failed to load matches",
       tbd: "To be determined",
 
-      errorDescription: "Something went wrong while loading matches. Please try again.",
+      errorDescription:
+        "Something went wrong while loading matches. Please try again.",
       tryAgain: "Try again",
       backToHome: "Back to home",
       pleaseWait: "Please wait a moment.",
@@ -451,7 +494,6 @@ export const translations = {
     postVideoRequiredToast: "يرجى اختيار مقطع فيديو.",
     fieldsTooLongToast: "حقل واحد أو أكثر يتجاوز الحد الأقصى المسموح به.",
     fieldTooLongToast: "الحقل يتجاوز الحد الأقصى المسموح به.",
-
 
     commentAddedToast: "تمت إضافة التعليق بنجاح!",
     addCommentFailedToast: "تعذّرت إضافة التعليق.",
@@ -575,6 +617,42 @@ export const translations = {
     // AUTHENTICATION
     // =================================
     auth: {
+      // FE-01: shown while the session is checked.
+      checkingSession: "جارٍ التحقق من جلستك...",
+      // FEAT-01: link on the login page.
+      forgotPassword: "هل نسيت كلمة المرور؟",
+      // Title of the forgot password page.
+      forgotPasswordTitle: "هل نسيت كلمة المرور؟",
+      // Text under this title.
+      forgotPasswordSubtitle:
+        "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.",
+      // Button that asks for the link.
+      sendResetLink: "إرسال الرابط",
+      // Same button while waiting.
+      sending: "جارٍ الإرسال...",
+      // Confirmation, the same for every email.
+      resetLinkSent:
+        "إذا كان لهذا البريد حساب، فقد تم إرسال الرابط. تنتهي صلاحيته خلال 30 دقيقة.",
+      // Title of the reset page.
+      resetPasswordTitle: "اختر كلمة مرور جديدة",
+      // Text under this title.
+      resetPasswordSubtitle: "استخدم 8 أحرف على الأقل.",
+      // Label of the field.
+      newPassword: "كلمة المرور الجديدة",
+      // Button that saves the password.
+      resetPasswordButton: "حفظ كلمة المرور",
+      // Same button while waiting.
+      saving: "جارٍ الحفظ...",
+      // Success message.
+      passwordResetSuccess: "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
+      // Wrong, expired or used link.
+      invalidResetLink: "هذا الرابط غير صالح أو انتهت صلاحيته.",
+      // Link to ask again.
+      requestNewLink: "طلب رابط جديد",
+      // SEC-06: shown after a 429 answer.
+      tooManyAttempts: "محاولات كثيرة جدًا. يرجى المحاولة لاحقًا.",
+      // Any other error.
+      requestFailed: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
       loginSubtitle: "وجهتك المثالية لعشاق كرة القدم حول العالم",
 
       emailAddress: "البريد الإلكتروني",
@@ -632,6 +710,8 @@ export const translations = {
       changeLanguage: "تغيير اللغة",
       signingIn: "جارٍ تسجيل الدخول...",
       loginFailed: "فشل تسجيل الدخول. يُرجى المحاولة مرة أخرى.",
+      creatingAccount: "جارٍ إنشاء الحساب...",
+      registrationFailed: "فشل إنشاء الحساب. يرجى المحاولة مرة أخرى.",
     },
 
     navbar: {
@@ -762,10 +842,12 @@ export const translations = {
       photo: "صورة",
       video: "فيديو",
       sharePost: "نشر المنشور",
-      noPostsDescription: "لا توجد منشورات لعرضها حالياً. عد لاحقاً للاطلاع على آخر أخبار أنديتك المفضلة!",
+      noPostsDescription:
+        "لا توجد منشورات لعرضها حالياً. عد لاحقاً للاطلاع على آخر أخبار أنديتك المفضلة!",
       uploadPhoto: "رفع صورة",
       error: "فشل تحميل الملف الشخصي",
-      errorDescription: "حدث خطأ أثناء تحميل هذا الملف الشخصي. يرجى المحاولة مرة أخرى.",
+      errorDescription:
+        "حدث خطأ أثناء تحميل هذا الملف الشخصي. يرجى المحاولة مرة أخرى.",
       tryAgain: "حاول مرة أخرى",
       backToHome: "العودة إلى الصفحة الرئيسية",
       profileAvatar: "الصورة الشخصية",
@@ -799,11 +881,13 @@ export const translations = {
       deleteAccount: "حذف الحساب",
       saveChanges: "حفظ التغييرات",
       deleteAccountTitle: "هل أنت متأكد؟",
-      deleteAccountDescription: "لا يمكن التراجع عن هذا الإجراء. سيتم حذف حسابك نهائياً.",
+      deleteAccountDescription:
+        "لا يمكن التراجع عن هذا الإجراء. سيتم حذف حسابك نهائياً.",
       delete: "حذف",
       cancel: "إلغاء",
       saveChangesTitle: "حفظ تغييرات الملف الشخصي؟",
-      saveChangesDescription: "هل أنت متأكد من أنك تريد حفظ تغييرات ملفك الشخصي؟",
+      saveChangesDescription:
+        "هل أنت متأكد من أنك تريد حفظ تغييرات ملفك الشخصي؟",
       confirmSave: "تأكيد الحفظ",
       saving: "جارٍ الحفظ...",
       avatarPreview: "معاينة الصورة الشخصية",
@@ -811,7 +895,8 @@ export const translations = {
       profileAvatar: "الصورة الشخصية",
       profileCover: "صورة الغلاف",
       error: "فشل تحميل الإعدادات",
-      errorDescription: "حدث خطأ أثناء تحميل الإعدادات. يرجى المحاولة مرة أخرى.",
+      errorDescription:
+        "حدث خطأ أثناء تحميل الإعدادات. يرجى المحاولة مرة أخرى.",
       tryAgain: "حاول مرة أخرى",
       backToProfile: "العودة إلى الملف الشخصي",
       loading: "جارٍ تحميل الإعدادات...",
@@ -830,12 +915,12 @@ export const translations = {
       loading: "جارٍ تحميل المباريات...",
       error: "فشل تحميل المباريات",
       tbd: "لم يحدد بعد",
-      errorDescription: "حدث خطأ أثناء تحميل المباريات. يرجى المحاولة مرة أخرى.",
+      errorDescription:
+        "حدث خطأ أثناء تحميل المباريات. يرجى المحاولة مرة أخرى.",
       tryAgain: "حاول مرة أخرى",
       backToHome: "العودة إلى الصفحة الرئيسية",
       pleaseWait: "يرجى الانتظار لحظة.",
     },
-
   },
   fr: {
     home: "Accueil",
@@ -863,7 +948,8 @@ export const translations = {
     addCommentFailedToast: "Impossible d’ajouter le commentaire.",
     postDeletedToast: "Publication supprimée avec succès !",
     deletePostFailedToast: "Impossible de supprimer la publication.",
-    fieldsTooLongToast: "Un ou plusieurs champs dépassent la longueur maximale autorisée.",
+    fieldsTooLongToast:
+      "Un ou plusieurs champs dépassent la longueur maximale autorisée.",
     fieldTooLongToast: "champ dépassent la longueur maximale autorisée.",
 
     searchPlaceholder: "Rechercher des utilisateurs...",
@@ -1000,6 +1086,43 @@ export const translations = {
     //auth
 
     auth: {
+      // FE-01: shown while the session is checked.
+      checkingSession: "Vérification de votre session...",
+      // FEAT-01: link on the login page.
+      forgotPassword: "Mot de passe oublié ?",
+      // Title of the forgot password page.
+      forgotPasswordTitle: "Mot de passe oublié ?",
+      // Text under this title.
+      forgotPasswordSubtitle:
+        "Saisissez votre e-mail et nous vous enverrons un lien pour en choisir un nouveau.",
+      // Button that asks for the link.
+      sendResetLink: "Envoyer le lien",
+      // Same button while waiting.
+      sending: "Envoi en cours...",
+      // Confirmation, the same for every email.
+      resetLinkSent:
+        "Si un compte existe pour cet e-mail, un lien a été envoyé. Il expire dans 30 minutes.",
+      // Title of the reset page.
+      resetPasswordTitle: "Choisissez un nouveau mot de passe",
+      // Text under this title.
+      resetPasswordSubtitle: "Utilisez au moins 8 caractères.",
+      // Label of the field.
+      newPassword: "Nouveau mot de passe",
+      // Button that saves the password.
+      resetPasswordButton: "Enregistrer le mot de passe",
+      // Same button while waiting.
+      saving: "Enregistrement...",
+      // Success message.
+      passwordResetSuccess:
+        "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
+      // Wrong, expired or used link.
+      invalidResetLink: "Ce lien est invalide ou a expiré.",
+      // Link to ask again.
+      requestNewLink: "Demander un nouveau lien",
+      // SEC-06: shown after a 429 answer.
+      tooManyAttempts: "Trop de tentatives. Veuillez réessayer plus tard.",
+      // Any other error.
+      requestFailed: "Une erreur est survenue. Veuillez réessayer.",
       loginSubtitle:
         "Le meilleur espace pour les passionnés de football du monde entier",
 
@@ -1198,10 +1321,12 @@ export const translations = {
       photo: "Photo",
       video: "Vidéo",
       sharePost: "Publier",
-      noPostsDescription: "Aucune publication à afficher pour le moment. Revenez plus tard pour découvrir les actualités de vos clubs préférés !",
+      noPostsDescription:
+        "Aucune publication à afficher pour le moment. Revenez plus tard pour découvrir les actualités de vos clubs préférés !",
       uploadPhoto: "Ajouter une photo",
       error: "Échec du chargement du profil",
-      errorDescription: "Une erreur est survenue lors du chargement de ce profil. Veuillez réessayer.",
+      errorDescription:
+        "Une erreur est survenue lors du chargement de ce profil. Veuillez réessayer.",
       tryAgain: "Réessayer",
       backToHome: "Retour à l'accueil",
       profileAvatar: "Photo de profil",
@@ -1235,11 +1360,13 @@ export const translations = {
       deleteAccount: "Supprimer le compte",
       saveChanges: "Enregistrer les modifications",
       deleteAccountTitle: "Êtes-vous sûr ?",
-      deleteAccountDescription: "Cette action est irréversible. Votre compte sera définitivement supprimé.",
+      deleteAccountDescription:
+        "Cette action est irréversible. Votre compte sera définitivement supprimé.",
       delete: "Supprimer",
       cancel: "Annuler",
       saveChangesTitle: "Enregistrer les modifications du profil ?",
-      saveChangesDescription: "Êtes-vous sûr de vouloir enregistrer les modifications de votre profil ?",
+      saveChangesDescription:
+        "Êtes-vous sûr de vouloir enregistrer les modifications de votre profil ?",
       confirmSave: "Confirmer l'enregistrement",
       saving: "Enregistrement en cours...",
       avatarPreview: "Aperçu de la photo de profil",
@@ -1247,7 +1374,8 @@ export const translations = {
       profileAvatar: "Photo de profil",
       profileCover: "Photo de couverture",
       error: "Échec du chargement des paramètres",
-      errorDescription: "Une erreur est survenue lors du chargement de vos paramètres. Veuillez réessayer.",
+      errorDescription:
+        "Une erreur est survenue lors du chargement de vos paramètres. Veuillez réessayer.",
       tryAgain: "Réessayer",
       backToProfile: "Retour au profil",
       loading: "Chargement des paramètres...",
@@ -1266,7 +1394,8 @@ export const translations = {
       loading: "Chargement des matchs...",
       error: "Échec du chargement des matchs",
       tbd: "À déterminer",
-      errorDescription: "Une erreur est survenue lors du chargement des matchs. Veuillez réessayer.",
+      errorDescription:
+        "Une erreur est survenue lors du chargement des matchs. Veuillez réessayer.",
       tryAgain: "Réessayer",
       backToHome: "Retour à l'accueil",
       pleaseWait: "Veuillez patienter un instant.",

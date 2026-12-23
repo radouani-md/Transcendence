@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type SubmitEvent } from "react";
@@ -166,6 +165,8 @@ export default function Signup() {
               placeholder={t("enterfullName")}
               autoComplete="name"
               required
+              minLength={2}
+              maxLength={100}
               className="auth-input"
             />
           </div>
@@ -187,6 +188,10 @@ export default function Signup() {
               placeholder={t("enterUsername")}
               autoComplete="username"
               required
+              minLength={3}
+              maxLength={20}
+              pattern="[a-zA-Z0-9_]+"
+              title="Username must contain only letters, numbers, and underscores."
               className="auth-input"
             />
           </div>
@@ -208,6 +213,7 @@ export default function Signup() {
               placeholder={t("enterEmail")}
               autoComplete="email"
               required
+              maxLength={20}
               className="auth-input"
             />
           </div>
@@ -231,6 +237,7 @@ export default function Signup() {
                 autoComplete="new-password"
                 required
                 minLength={8}
+                maxLength={15}
                 className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
               />
 
@@ -303,6 +310,7 @@ export default function Signup() {
                 autoComplete="new-password"
                 required
                 minLength={8}
+                maxLength={15}
                 className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
               />
 
