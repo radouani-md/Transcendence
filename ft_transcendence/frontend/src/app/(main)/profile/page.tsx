@@ -14,7 +14,6 @@ import type { Profile, ProfilePhoto } from "@/types/profile";
 import type { Post ,PostsResponseProfile} from "@/types/post";
 import PostCard from "@/components/PostCard";
 import {useAuth} from "@/context/AuthContext";
-import { useSearchParams } from "next/navigation";
 import  FillField  from "@/components/FillField";
 import { useTranslations } from "next-intl";
 import ProfileErrorPage from "@/components/profile/ErrorPage";
@@ -132,7 +131,7 @@ export default function ProfilePage() {
     try {
       const conversation = await sendMessage(accessToken, friendId);
       router.push(
-        `/chat?userId=${encodeURIComponent(friendId)}&conversationId=${encodeURIComponent(conversation.id)}`,
+        `/chat?userId=${encodeURIComponent(friendId)}&conversationId=${encodeURIComponent(conversation.id )}`,
       );
     } catch (err) {
       console.error("Failed to open conversation:", err);
