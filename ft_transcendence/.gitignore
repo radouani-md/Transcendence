@@ -11,4 +11,4 @@ ft_transcendence/youssef/
 **/marketplace-upload/
 **/social-service/upload/
 .env
-.enc.example
+.env.reset.password

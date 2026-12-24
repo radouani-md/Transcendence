@@ -161,15 +161,13 @@ export const translations = {
       // Title of the forgot password page.
       forgotPasswordTitle: "Forgot your password?",
       // Text under this title.
-      forgotPasswordSubtitle:
-        "Enter your email and we will send you a link to choose a new one.",
+      forgotPasswordSubtitle: "Enter your email and we will send you a link to choose a new one.",
       // Button that asks for the link.
       sendResetLink: "Send reset link",
       // Same button while waiting.
       sending: "Sending...",
       // Confirmation, the same for every email.
-      resetLinkSent:
-        "If this email has an account, a reset link has been sent. It expires in 30 minutes.",
+      resetLinkSent: "If this email has an account, a reset link has been sent. It expires in 30 minutes.",
       // Title of the reset page.
       resetPasswordTitle: "Choose a new password",
       // Text under this title.
@@ -181,8 +179,7 @@ export const translations = {
       // Same button while waiting.
       saving: "Saving...",
       // Success message.
-      passwordResetSuccess:
-        "Your password has been changed. You can now log in.",
+      passwordResetSuccess: "Your password has been changed. You can now log in.",
       // Wrong, expired or used link.
       invalidResetLink: "This link is invalid or has expired.",
       // Link to ask again.
@@ -264,6 +261,7 @@ export const translations = {
       openMenu: "Open menu",
       closeMenu: "Close menu",
       changeLanguage: "Change language",
+
     },
 
     footer: {
@@ -613,7 +611,7 @@ export const translations = {
     confirmLogoutDescription: "هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟",
     standings: "الترتيب",
 
-    // =================================
+     // =================================
     // AUTHENTICATION
     // =================================
     auth: {
@@ -624,15 +622,13 @@ export const translations = {
       // Title of the forgot password page.
       forgotPasswordTitle: "هل نسيت كلمة المرور؟",
       // Text under this title.
-      forgotPasswordSubtitle:
-        "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.",
+      forgotPasswordSubtitle: "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.",
       // Button that asks for the link.
       sendResetLink: "إرسال الرابط",
       // Same button while waiting.
       sending: "جارٍ الإرسال...",
       // Confirmation, the same for every email.
-      resetLinkSent:
-        "إذا كان لهذا البريد حساب، فقد تم إرسال الرابط. تنتهي صلاحيته خلال 30 دقيقة.",
+      resetLinkSent: "إذا كان لهذا البريد حساب، فقد تم إرسال الرابط. تنتهي صلاحيته خلال 30 دقيقة.",
       // Title of the reset page.
       resetPasswordTitle: "اختر كلمة مرور جديدة",
       // Text under this title.
@@ -1093,15 +1089,13 @@ export const translations = {
       // Title of the forgot password page.
       forgotPasswordTitle: "Mot de passe oublié ?",
       // Text under this title.
-      forgotPasswordSubtitle:
-        "Saisissez votre e-mail et nous vous enverrons un lien pour en choisir un nouveau.",
+      forgotPasswordSubtitle: "Saisissez votre e-mail et nous vous enverrons un lien pour en choisir un nouveau.",
       // Button that asks for the link.
       sendResetLink: "Envoyer le lien",
       // Same button while waiting.
       sending: "Envoi en cours...",
       // Confirmation, the same for every email.
-      resetLinkSent:
-        "Si un compte existe pour cet e-mail, un lien a été envoyé. Il expire dans 30 minutes.",
+      resetLinkSent: "Si un compte existe pour cet e-mail, un lien a été envoyé. Il expire dans 30 minutes.",
       // Title of the reset page.
       resetPasswordTitle: "Choisissez un nouveau mot de passe",
       // Text under this title.
@@ -1113,8 +1107,7 @@ export const translations = {
       // Same button while waiting.
       saving: "Enregistrement...",
       // Success message.
-      passwordResetSuccess:
-        "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
+      passwordResetSuccess: "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
       // Wrong, expired or used link.
       invalidResetLink: "Ce lien est invalide ou a expiré.",
       // Link to ask again.
@@ -1294,92 +1287,6 @@ export const translations = {
       positions24: "Places 2 à 4",
       positions56: "Places 5 à 6",
       otherPositions: "Autres places",
-    },
-
-    Profile: {
-      message: "Message",
-      share: "Partager",
-      noBio: "Aucune bio pour le moment.",
-      posts: "Publications",
-      photos: "Photos",
-      videos: "Vidéos",
-      matchday: "JOUR DE MATCH",
-      game: "PLACE",
-      on: "AU MATCH.",
-      matchDescription: "Calendrier, scores en direct et résultats.",
-      exploreMatches: "Explorer les matchs",
-      matchdayEssentials: "Les essentiels du jour de match",
-      marketplace: "Boutique",
-      marketplaceDescription: "Trouvez des articles de football",
-      chat: "Discussion",
-      chatDescription: "Discutez avec d'autres supporters",
-      noPosts: "Aucune publication pour le moment.",
-      noPhotos: "Aucune photo pour le moment.",
-      noVideos: "Aucune vidéo pour le moment.",
-      editProfile: "Modifier le profil",
-      whatsOnYourMind: "À quoi pensez-vous ?",
-      photo: "Photo",
-      video: "Vidéo",
-      sharePost: "Publier",
-      noPostsDescription:
-        "Aucune publication à afficher pour le moment. Revenez plus tard pour découvrir les actualités de vos clubs préférés !",
-      uploadPhoto: "Ajouter une photo",
-      error: "Échec du chargement du profil",
-      errorDescription:
-        "Une erreur est survenue lors du chargement de ce profil. Veuillez réessayer.",
-      tryAgain: "Réessayer",
-      backToHome: "Retour à l'accueil",
-      profileAvatar: "Photo de profil",
-      profileCover: "Photo de couverture",
-      photoOptions: "Options de la photo",
-      deletePhoto: "Supprimer la photo",
-      loading: "Chargement du profil...",
-      pleaseWait: "Veuillez patienter un instant.",
-    },
-
-    Settings: {
-      title: "Paramètres",
-      fullName: "Nom complet",
-      fullNamePlaceholder: "Saisissez votre nom complet",
-      username: "Nom d'utilisateur",
-      usernamePlaceholder: "Saisissez votre nom d'utilisateur",
-      email: "Adresse e-mail",
-      emailPlaceholder: "Saisissez votre adresse e-mail",
-      bio: "Biographie",
-      bioPlaceholder: "Écrivez quelques mots sur vous...",
-      currentPassword: "Mot de passe actuel",
-      currentPasswordPlaceholder: "Saisissez le mot de passe actuel",
-      newPassword: "Nouveau mot de passe",
-      newPasswordPlaceholder: "Saisissez le nouveau mot de passe",
-      confirmPassword: "Confirmer le mot de passe",
-      confirmPasswordPlaceholder: "Confirmez votre mot de passe",
-      changePhoto: "Changer la photo",
-      viewPhoto: "Voir la photo",
-      restoreOriginal: "Restaurer la photo d'origine",
-      removePhoto: "Supprimer la photo",
-      deleteAccount: "Supprimer le compte",
-      saveChanges: "Enregistrer les modifications",
-      deleteAccountTitle: "Êtes-vous sûr ?",
-      deleteAccountDescription:
-        "Cette action est irréversible. Votre compte sera définitivement supprimé.",
-      delete: "Supprimer",
-      cancel: "Annuler",
-      saveChangesTitle: "Enregistrer les modifications du profil ?",
-      saveChangesDescription:
-        "Êtes-vous sûr de vouloir enregistrer les modifications de votre profil ?",
-      confirmSave: "Confirmer l'enregistrement",
-      saving: "Enregistrement en cours...",
-      avatarPreview: "Aperçu de la photo de profil",
-      coverPreview: "Aperçu de la photo de couverture",
-      profileAvatar: "Photo de profil",
-      profileCover: "Photo de couverture",
-      error: "Échec du chargement des paramètres",
-      errorDescription:
-        "Une erreur est survenue lors du chargement de vos paramètres. Veuillez réessayer.",
-      tryAgain: "Réessayer",
-      backToProfile: "Retour au profil",
-      loading: "Chargement des paramètres...",
-      pleaseWait: "Veuillez patienter un instant.",
     },
 
     Matches: {

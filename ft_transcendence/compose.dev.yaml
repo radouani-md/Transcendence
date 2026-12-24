@@ -201,6 +201,11 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME:?required}
       ADMIN_fullName: ${ADMIN_fullName:?required}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
+      #used to create the profile at signup.
+      PROFILE_SERVICE_URL: http://profile-service:3000
+      # public address used in the reset link.
+      APP_URL: ${APP_URL:-https://localhost:8443}
+
 
     ports:
       - "127.0.0.1:3009:3000"
@@ -309,6 +314,8 @@ services:
     environment:
       DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
       SOCIAL_DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
+      #used to check that the user still exists.
+      AUTH_SERVICE_URL: http://auth-service-hajar:3000
       JWT_SECRET: ${JWT_SECRET:?required}
       PORT: "3000"
 
@@ -349,6 +356,8 @@ services:
     environment:
       DATABASE_URL: ${MARKETPLACE_DATABASE_URL:?required}
       MARKETPLACE_DATABASE_URL: ${MARKETPLACE_DATABASE_URL:?required}
+      #used to check that the user still exists.
+      AUTH_SERVICE_URL: http://auth-service-hajar:3000
       JWT_SECRET: ${JWT_SECRET:?required}
       PORT: "3000"
 
@@ -383,6 +392,8 @@ services:
     environment:
       DATABASE_URL: ${CHAT_DATABASE_URL:?required}
       CHAT_DATABASE_URL: ${CHAT_DATABASE_URL:?required}
+      #used to check that the user still exists.
+      AUTH_SERVICE_URL: http://auth-service-hajar:3000
       JWT_SECRET: ${JWT_SECRET:?required}
       PORT: "3000"
 
