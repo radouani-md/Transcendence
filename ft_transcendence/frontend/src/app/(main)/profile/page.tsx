@@ -19,6 +19,7 @@ import  FillField  from "@/components/FillField";
 import { useTranslations } from "next-intl";
 import ProfileErrorPage from "@/components/profile/ErrorPage";
 import ProfileLoadingPage from "@/components/profile/LoadingPage";
+import { useRouter, useSearchParams } from "next/navigation";
 
 
 
@@ -42,7 +43,7 @@ export default function ProfilePage() {
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
 
   const t = useTranslations("Profile");
-
+  const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
@@ -125,9 +126,18 @@ export default function ProfilePage() {
     DeletePhoto(photoId);
   }
 
-  function handeMessage() {
-    sendMessage(accessToken, friendId);
-  }
+  async function handeMessage() {
+    if (!friendId) return;
+
+    try {
+      const conversation = await sendMessage(accessToken, friendId);
+      router.push(
+        `/chat?userId=${encodeURIComponent(friendId)}&conversationId=${encodeURIComponent(conversation.id)}`,
+      );
+    } catch (err) {
+      console.error("Failed to open conversation:", err);
+    }
+  } 
  
   const visiblePosts = postsFeed.filter((post) => {
     if (activeTab === "Posts") return true;
