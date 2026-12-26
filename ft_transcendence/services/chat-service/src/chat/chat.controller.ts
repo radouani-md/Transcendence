@@ -130,3 +130,31 @@ export class ChatController {
     return result;
   }
 }
+
+@Controller('api/chat/presence')
+@UseGuards(JwtAuthGuard)
+export class ChatPresenceController {
+  constructor(private readonly chatWsService: ChatWsService) {}
+
+  @Get()
+  getPresence(
+    @Query('userIds') rawUserIds?: string | string[],
+  ): { onlineUserIds: string[] } {
+    const requestedIds = Array.isArray(rawUserIds)
+      ? rawUserIds
+      : (rawUserIds ?? '').split(',');
+
+    const normalized = Array.from(
+      new Set(
+        requestedIds
+          .map((id) => id.trim().toLowerCase())
+          .filter((id) => id.length > 0),
+      ),
+    );
+
+    // Replace `getOnlineUserIds(normalized)` with the exact method name
+    // you expose on ChatWsService (or PresenceService).
+    const onlineUserIds = this.chatWsService.getOnlineUserIds(normalized);
+    return { onlineUserIds };
+  }
+}
