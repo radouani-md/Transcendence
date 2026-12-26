@@ -29,6 +29,9 @@ export interface MarkReadResultDto {
     readAt: string;
     updatedCount: number;
 }
+export interface PresenceResponseDto {
+    onlineUserIds: string[];
+}
 export type ClientWsEvent = {
     type: 'message:send';
     conversationId: string;
@@ -48,6 +51,16 @@ export type ServerWsEvent = {
 } | {
     type: 'conversation:deleted';
     conversationId: string;
+} | {
+    type: 'presence:snapshot';
+    onlineUserIds: string[];
+} | {
+    type: 'presence:online';
+    userId: string;
+} | {
+    type: 'presence:offline';
+    userId: string;
+    lastSeenAt: string;
 } | {
     type: 'error';
     code: string;

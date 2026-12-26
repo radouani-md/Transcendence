@@ -122,4 +122,33 @@ ChatController = __decorate([
         ChatWsService])
 ], ChatController);
 export { ChatController };
+let ChatPresenceController = class ChatPresenceController {
+    chatWsService;
+    constructor(chatWsService) {
+        this.chatWsService = chatWsService;
+    }
+    getPresence(rawUserIds) {
+        const requestedIds = Array.isArray(rawUserIds)
+            ? rawUserIds
+            : (rawUserIds ?? '').split(',');
+        const normalized = Array.from(new Set(requestedIds
+            .map((id) => id.trim().toLowerCase())
+            .filter((id) => id.length > 0)));
+        const onlineUserIds = this.chatWsService.getOnlineUserIds(normalized);
+        return { onlineUserIds };
+    }
+};
+__decorate([
+    Get(),
+    __param(0, Query('userIds')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Object)
+], ChatPresenceController.prototype, "getPresence", null);
+ChatPresenceController = __decorate([
+    Controller('api/chat/presence'),
+    UseGuards(JwtAuthGuard),
+    __metadata("design:paramtypes", [ChatWsService])
+], ChatPresenceController);
+export { ChatPresenceController };
 //# sourceMappingURL=chat.controller.js.map

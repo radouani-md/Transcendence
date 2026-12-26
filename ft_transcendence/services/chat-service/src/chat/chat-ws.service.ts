@@ -117,6 +117,22 @@ export class ChatWsService
     }
   }
 
+  getOnlineUserIds(requestedIds?: readonly string[]): string[] {
+    if (!requestedIds) {
+      return Array.from(this.connections.keys());
+    }
+
+    const result: string[] = [];
+    for (const id of requestedIds) {
+      const normalized = id.trim().toLowerCase();
+      const sockets = this.connections.get(normalized);
+      if (sockets && sockets.size > 0) {
+        result.push(normalized);
+      }
+    }
+    return result;
+  }
+
   broadcastNewMessage(
     participantIds: readonly [string, string],
     message: MessageDto,
@@ -156,6 +172,21 @@ export class ChatWsService
     });
   }
 
+  private broadcastPresenceOnline(userId: string): void {
+    this.broadcastAll({
+      type: 'presence:online',
+      userId,
+    });
+  }
+
+  private broadcastPresenceOffline(userId: string, lastSeenAt: string): void {
+    this.broadcastAll({
+      type: 'presence:offline',
+      userId,
+      lastSeenAt,
+    });
+  }
+
   private async handleUpgrade(
     request: IncomingMessage,
     socket: Duplex,
@@ -185,7 +216,7 @@ export class ChatWsService
     let userId: string;
     try {
       const user = await this.jwtTokenService.verifyAccessToken(token);
-      userId = user.id;
+      userId = user.id.toLowerCase();
     } catch {
       this.rejectUpgrade(socket, 401, 'Unauthorized');
       return;
@@ -214,6 +245,8 @@ export class ChatWsService
 
   private registerConnection(client: AuthenticatedSocket): void {
     let userSockets = this.connections.get(client.userId);
+    const wasOffline = !userSockets || userSockets.size === 0;
+
     if (!userSockets) {
       userSockets = new Set<AuthenticatedSocket>();
       this.connections.set(client.userId, userSockets);
@@ -240,6 +273,15 @@ export class ChatWsService
       type: 'connected',
       userId: client.userId,
     });
+
+    this.sendEvent(client, {
+      type: 'presence:snapshot',
+      onlineUserIds: Array.from(this.connections.keys()),
+    });
+
+    if (wasOffline) {
+      this.broadcastPresenceOnline(client.userId);
+    }
   }
 
   private removeConnection(client: AuthenticatedSocket): void {
@@ -251,6 +293,10 @@ export class ChatWsService
     userSockets.delete(client);
     if (userSockets.size === 0) {
       this.connections.delete(client.userId);
+      this.broadcastPresenceOffline(
+        client.userId,
+        new Date().toISOString(),
+      );
     }
   }
 
@@ -347,33 +393,6 @@ export class ChatWsService
       };
     }
 
-    // if (record.type === 'typing:start' || record.type === 'typing:stop') {
-    //   const allowedKeys = new Set(['type', 'conversationId']);
-    //   if (keys.some((key) => !allowedKeys.has(key))) {
-    //     return {
-    //       ok: false,
-    //       code: 'INVALID_PAYLOAD',
-    //       message: `Unexpected fields in ${record.type} payload`,
-    //     };
-    //   }
-
-    //   if (!isValidUuid(record.conversationId)) {
-    //     return {
-    //       ok: false,
-    //       code: 'INVALID_UUID',
-    //       message: 'conversationId must be a valid UUID',
-    //     };
-    //   }
-
-    //   return {
-    //     ok: true,
-    //     event: {
-    //       type: record.type,
-    //       conversationId: record.conversationId,
-    //     },
-    //   };
-    // }
-
     return {
       ok: false,
       code: 'UNKNOWN_EVENT',
@@ -405,24 +424,7 @@ export class ChatWsService
           event.content,
         );
         this.broadcastNewMessage(participantIds, message);
-        return;
       }
-
-      // const conversation = await this.chatService.assertParticipant(
-      //   client.userId,
-      //   event.conversationId,
-      // );
-
-      // const otherUserId =
-      //   conversation.userAId.toLowerCase() === client.userId
-      //     ? conversation.userBId
-      //     : conversation.userAId;
-
-      // this.sendToUsers([otherUserId], {
-      //   type: event.type,
-      //   conversationId: conversation.id,
-      //   userId: client.userId,
-      // });
     } catch (error) {
       if (error instanceof HttpException) {
         this.sendEvent(client, {
@@ -439,6 +441,20 @@ export class ChatWsService
         code: 'INTERNAL_ERROR',
         message: 'Unable to process WebSocket event',
       });
+    }
+  }
+
+  private broadcastAll(event: ServerWsEvent): void {
+    const delivered = new Set<AuthenticatedSocket>();
+
+    for (const sockets of this.connections.values()) {
+      for (const client of sockets) {
+        if (delivered.has(client)) {
+          continue;
+        }
+        delivered.add(client);
+        this.sendEvent(client, event);
+      }
     }
   }
 

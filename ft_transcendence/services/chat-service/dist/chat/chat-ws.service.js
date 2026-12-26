@@ -91,6 +91,20 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
             this.wss = null;
         }
     }
+    getOnlineUserIds(requestedIds) {
+        if (!requestedIds) {
+            return Array.from(this.connections.keys());
+        }
+        const result = [];
+        for (const id of requestedIds) {
+            const normalized = id.trim().toLowerCase();
+            const sockets = this.connections.get(normalized);
+            if (sockets && sockets.size > 0) {
+                result.push(normalized);
+            }
+        }
+        return result;
+    }
     broadcastNewMessage(participantIds, message) {
         this.sendToUsers(participantIds, {
             type: 'message:new',
@@ -111,6 +125,19 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
         this.sendToUsers(participantIds, {
             type: 'conversation:deleted',
             conversationId,
+        });
+    }
+    broadcastPresenceOnline(userId) {
+        this.broadcastAll({
+            type: 'presence:online',
+            userId,
+        });
+    }
+    broadcastPresenceOffline(userId, lastSeenAt) {
+        this.broadcastAll({
+            type: 'presence:offline',
+            userId,
+            lastSeenAt,
         });
     }
     async handleUpgrade(request, socket, head) {
@@ -134,7 +161,7 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
         let userId;
         try {
             const user = await this.jwtTokenService.verifyAccessToken(token);
-            userId = user.id;
+            userId = user.id.toLowerCase();
         }
         catch {
             this.rejectUpgrade(socket, 401, 'Unauthorized');
@@ -158,6 +185,7 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
     }
     registerConnection(client) {
         let userSockets = this.connections.get(client.userId);
+        const wasOffline = !userSockets || userSockets.size === 0;
         if (!userSockets) {
             userSockets = new Set();
             this.connections.set(client.userId, userSockets);
@@ -179,6 +207,13 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
             type: 'connected',
             userId: client.userId,
         });
+        this.sendEvent(client, {
+            type: 'presence:snapshot',
+            onlineUserIds: Array.from(this.connections.keys()),
+        });
+        if (wasOffline) {
+            this.broadcastPresenceOnline(client.userId);
+        }
     }
     removeConnection(client) {
         const userSockets = this.connections.get(client.userId);
@@ -188,6 +223,7 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
         userSockets.delete(client);
         if (userSockets.size === 0) {
             this.connections.delete(client.userId);
+            this.broadcastPresenceOffline(client.userId, new Date().toISOString());
         }
     }
     decodeRawData(rawData) {
@@ -291,7 +327,6 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
             if (event.type === 'message:send') {
                 const { message, participantIds } = await this.chatService.sendMessage(client.userId, event.conversationId, event.content);
                 this.broadcastNewMessage(participantIds, message);
-                return;
             }
         }
         catch (error) {
@@ -309,6 +344,18 @@ let ChatWsService = ChatWsService_1 = class ChatWsService {
                 code: 'INTERNAL_ERROR',
                 message: 'Unable to process WebSocket event',
             });
+        }
+    }
+    broadcastAll(event) {
+        const delivered = new Set();
+        for (const sockets of this.connections.values()) {
+            for (const client of sockets) {
+                if (delivered.has(client)) {
+                    continue;
+                }
+                delivered.add(client);
+                this.sendEvent(client, event);
+            }
         }
     }
     sendToUsers(userIds, event) {

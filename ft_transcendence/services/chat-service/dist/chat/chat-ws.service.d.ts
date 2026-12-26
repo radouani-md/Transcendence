@@ -18,9 +18,12 @@ export declare class ChatWsService implements OnApplicationBootstrap, OnModuleDe
     onApplicationBootstrap(): void;
     attach(server: Server): void;
     onModuleDestroy(): void;
+    getOnlineUserIds(requestedIds?: readonly string[]): string[];
     broadcastNewMessage(participantIds: readonly [string, string], message: MessageDto): void;
     broadcastConversationRead(participantIds: readonly [string, string], conversationId: string, readerUserId: string, readAt: string): void;
     broadcastConversationDeleted(participantIds: readonly [string, string], conversationId: string): void;
+    private broadcastPresenceOnline;
+    private broadcastPresenceOffline;
     private handleUpgrade;
     private rejectUpgrade;
     private registerConnection;
@@ -28,6 +31,7 @@ export declare class ChatWsService implements OnApplicationBootstrap, OnModuleDe
     private decodeRawData;
     private parseClientEvent;
     private handleClientMessage;
+    private broadcastAll;
     private sendToUsers;
     private sendEvent;
 }

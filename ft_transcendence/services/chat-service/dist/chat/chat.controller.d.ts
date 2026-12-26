@@ -18,3 +18,10 @@ export declare class ChatController {
     sendMessage(user: AuthenticatedUser, conversationId: string, dto: SendMessageDto): Promise<MessageDto>;
     markAsRead(user: AuthenticatedUser, conversationId: string): Promise<MarkReadResultDto>;
 }
+export declare class ChatPresenceController {
+    private readonly chatWsService;
+    constructor(chatWsService: ChatWsService);
+    getPresence(rawUserIds?: string | string[]): {
+        onlineUserIds: string[];
+    };
+}

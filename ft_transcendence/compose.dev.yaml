@@ -430,11 +430,8 @@ services:
     environment:
       DATABASE_URL: ${CHAT_DATABASE_URL:?required}
       CHAT_DATABASE_URL: ${CHAT_DATABASE_URL:?required}
-<<<<<<< HEAD
-=======
       #used to check that the user still exists.
       AUTH_SERVICE_URL: http://auth-service-hajar:3000
->>>>>>> origin/main
       JWT_SECRET: ${JWT_SECRET:?required}
       PORT: "3000"
 
