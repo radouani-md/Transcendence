@@ -217,6 +217,8 @@ export type ProfileWhereInput = {
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   ProfilePhotos?: Prisma.ProfilePhotoListRelationFilter
+  followers?: Prisma.FollowListRelationFilter
+  following?: Prisma.FollowListRelationFilter
 }
 
 export type ProfileOrderByWithRelationInput = {
@@ -226,6 +228,8 @@ export type ProfileOrderByWithRelationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   ProfilePhotos?: Prisma.ProfilePhotoOrderByRelationAggregateInput
+  followers?: Prisma.FollowOrderByRelationAggregateInput
+  following?: Prisma.FollowOrderByRelationAggregateInput
 }
 
 export type ProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -238,6 +242,8 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   coverUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   ProfilePhotos?: Prisma.ProfilePhotoListRelationFilter
+  followers?: Prisma.FollowListRelationFilter
+  following?: Prisma.FollowListRelationFilter
 }, "id" | "userId">
 
 export type ProfileOrderByWithAggregationInput = {
@@ -270,6 +276,8 @@ export type ProfileCreateInput = {
   avatarUrl?: string | null
   coverUrl?: string | null
   ProfilePhotos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
 }
 
 export type ProfileUncheckedCreateInput = {
@@ -279,6 +287,8 @@ export type ProfileUncheckedCreateInput = {
   avatarUrl?: string | null
   coverUrl?: string | null
   ProfilePhotos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
 }
 
 export type ProfileUpdateInput = {
@@ -287,6 +297,8 @@ export type ProfileUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ProfilePhotos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
 }
 
 export type ProfileUncheckedUpdateInput = {
@@ -296,6 +308,8 @@ export type ProfileUncheckedUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ProfilePhotos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
 }
 
 export type ProfileCreateManyInput = {
@@ -388,11 +402,41 @@ export type ProfileUpdateOneRequiredWithoutProfilePhotosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutProfilePhotosInput, Prisma.ProfileUpdateWithoutProfilePhotosInput>, Prisma.ProfileUncheckedUpdateWithoutProfilePhotosInput>
 }
 
+export type ProfileCreateNestedOneWithoutFollowingInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutFollowingInput, Prisma.ProfileUncheckedCreateWithoutFollowingInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutFollowingInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileCreateNestedOneWithoutFollowersInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutFollowersInput, Prisma.ProfileUncheckedCreateWithoutFollowersInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutFollowersInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneRequiredWithoutFollowingNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutFollowingInput, Prisma.ProfileUncheckedCreateWithoutFollowingInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutFollowingInput
+  upsert?: Prisma.ProfileUpsertWithoutFollowingInput
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutFollowingInput, Prisma.ProfileUpdateWithoutFollowingInput>, Prisma.ProfileUncheckedUpdateWithoutFollowingInput>
+}
+
+export type ProfileUpdateOneRequiredWithoutFollowersNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutFollowersInput, Prisma.ProfileUncheckedCreateWithoutFollowersInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutFollowersInput
+  upsert?: Prisma.ProfileUpsertWithoutFollowersInput
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutFollowersInput, Prisma.ProfileUpdateWithoutFollowersInput>, Prisma.ProfileUncheckedUpdateWithoutFollowersInput>
+}
+
 export type ProfileCreateWithoutProfilePhotosInput = {
   userId: string
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
 }
 
 export type ProfileUncheckedCreateWithoutProfilePhotosInput = {
@@ -401,6 +445,8 @@ export type ProfileUncheckedCreateWithoutProfilePhotosInput = {
   bio?: string | null
   avatarUrl?: string | null
   coverUrl?: string | null
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
 }
 
 export type ProfileCreateOrConnectWithoutProfilePhotosInput = {
@@ -424,6 +470,8 @@ export type ProfileUpdateWithoutProfilePhotosInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
 }
 
 export type ProfileUncheckedUpdateWithoutProfilePhotosInput = {
@@ -432,6 +480,116 @@ export type ProfileUncheckedUpdateWithoutProfilePhotosInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+}
+
+export type ProfileCreateWithoutFollowingInput = {
+  userId: string
+  bio?: string | null
+  avatarUrl?: string | null
+  coverUrl?: string | null
+  ProfilePhotos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+}
+
+export type ProfileUncheckedCreateWithoutFollowingInput = {
+  id?: number
+  userId: string
+  bio?: string | null
+  avatarUrl?: string | null
+  coverUrl?: string | null
+  ProfilePhotos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+}
+
+export type ProfileCreateOrConnectWithoutFollowingInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutFollowingInput, Prisma.ProfileUncheckedCreateWithoutFollowingInput>
+}
+
+export type ProfileCreateWithoutFollowersInput = {
+  userId: string
+  bio?: string | null
+  avatarUrl?: string | null
+  coverUrl?: string | null
+  ProfilePhotos?: Prisma.ProfilePhotoCreateNestedManyWithoutProfileInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+}
+
+export type ProfileUncheckedCreateWithoutFollowersInput = {
+  id?: number
+  userId: string
+  bio?: string | null
+  avatarUrl?: string | null
+  coverUrl?: string | null
+  ProfilePhotos?: Prisma.ProfilePhotoUncheckedCreateNestedManyWithoutProfileInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+}
+
+export type ProfileCreateOrConnectWithoutFollowersInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutFollowersInput, Prisma.ProfileUncheckedCreateWithoutFollowersInput>
+}
+
+export type ProfileUpsertWithoutFollowingInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutFollowingInput, Prisma.ProfileUncheckedUpdateWithoutFollowingInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutFollowingInput, Prisma.ProfileUncheckedCreateWithoutFollowingInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutFollowingInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutFollowingInput, Prisma.ProfileUncheckedUpdateWithoutFollowingInput>
+}
+
+export type ProfileUpdateWithoutFollowingInput = {
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ProfilePhotos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutFollowingInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ProfilePhotos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+}
+
+export type ProfileUpsertWithoutFollowersInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutFollowersInput, Prisma.ProfileUncheckedUpdateWithoutFollowersInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutFollowersInput, Prisma.ProfileUncheckedCreateWithoutFollowersInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutFollowersInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutFollowersInput, Prisma.ProfileUncheckedUpdateWithoutFollowersInput>
+}
+
+export type ProfileUpdateWithoutFollowersInput = {
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ProfilePhotos?: Prisma.ProfilePhotoUpdateManyWithoutProfileNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutFollowersInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ProfilePhotos?: Prisma.ProfilePhotoUncheckedUpdateManyWithoutProfileNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
 }
 
 
@@ -441,10 +599,14 @@ export type ProfileUncheckedUpdateWithoutProfilePhotosInput = {
 
 export type ProfileCountOutputType = {
   ProfilePhotos: number
+  followers: number
+  following: number
 }
 
 export type ProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ProfilePhotos?: boolean | ProfileCountOutputTypeCountProfilePhotosArgs
+  followers?: boolean | ProfileCountOutputTypeCountFollowersArgs
+  following?: boolean | ProfileCountOutputTypeCountFollowingArgs
 }
 
 /**
@@ -464,6 +626,20 @@ export type ProfileCountOutputTypeCountProfilePhotosArgs<ExtArgs extends runtime
   where?: Prisma.ProfilePhotoWhereInput
 }
 
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountFollowersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FollowWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountFollowingArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FollowWhereInput
+}
+
 
 export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -472,6 +648,8 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   avatarUrl?: boolean
   coverUrl?: boolean
   ProfilePhotos?: boolean | Prisma.Profile$ProfilePhotosArgs<ExtArgs>
+  followers?: boolean | Prisma.Profile$followersArgs<ExtArgs>
+  following?: boolean | Prisma.Profile$followingArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profile"]>
 
@@ -502,6 +680,8 @@ export type ProfileSelectScalar = {
 export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "bio" | "avatarUrl" | "coverUrl", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ProfilePhotos?: boolean | Prisma.Profile$ProfilePhotosArgs<ExtArgs>
+  followers?: boolean | Prisma.Profile$followersArgs<ExtArgs>
+  following?: boolean | Prisma.Profile$followingArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -511,6 +691,8 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Profile"
   objects: {
     ProfilePhotos: Prisma.$ProfilePhotoPayload<ExtArgs>[]
+    followers: Prisma.$FollowPayload<ExtArgs>[]
+    following: Prisma.$FollowPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -913,6 +1095,8 @@ readonly fields: ProfileFieldRefs;
 export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   ProfilePhotos<T extends Prisma.Profile$ProfilePhotosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$ProfilePhotosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfilePhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  followers<T extends Prisma.Profile$followersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$followersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FollowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  following<T extends Prisma.Profile$followingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$followingArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FollowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1361,6 +1545,54 @@ export type Profile$ProfilePhotosArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.ProfilePhotoScalarFieldEnum | Prisma.ProfilePhotoScalarFieldEnum[]
+}
+
+/**
+ * Profile.followers
+ */
+export type Profile$followersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Follow
+   */
+  select?: Prisma.FollowSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Follow
+   */
+  omit?: Prisma.FollowOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FollowInclude<ExtArgs> | null
+  where?: Prisma.FollowWhereInput
+  orderBy?: Prisma.FollowOrderByWithRelationInput | Prisma.FollowOrderByWithRelationInput[]
+  cursor?: Prisma.FollowWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FollowScalarFieldEnum | Prisma.FollowScalarFieldEnum[]
+}
+
+/**
+ * Profile.following
+ */
+export type Profile$followingArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Follow
+   */
+  select?: Prisma.FollowSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Follow
+   */
+  omit?: Prisma.FollowOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FollowInclude<ExtArgs> | null
+  where?: Prisma.FollowWhereInput
+  orderBy?: Prisma.FollowOrderByWithRelationInput | Prisma.FollowOrderByWithRelationInput[]
+  cursor?: Prisma.FollowWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FollowScalarFieldEnum | Prisma.FollowScalarFieldEnum[]
 }
 
 /**

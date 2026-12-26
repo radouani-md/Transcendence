@@ -25,9 +25,10 @@ export async function postComment(token: string | null,  postId: number, content
 
 export async function getComments(token: string | null, postId: number, cursor?: number)
 {
-    let url = `/api/post/${postId}/comment`;
+    const url = cursor
+        ? `/api/post/${postId}/comment?cursor=${encodeURIComponent(cursor)}`
+        : `/api/post/${postId}/comment`;
                             
-    console.log(url)
     const response = await fetch(url, {
         method: "GET",
         headers: {

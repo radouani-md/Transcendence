@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -22,9 +21,8 @@ export default function Navbar() {
     setIsMenuOpen(false);
   }
 
-  function changeLanguage() {
-    const newLanguage = language === "en" ? "ar" : "en";
-
+  // Change language and refresh the page.
+  function changeLanguage(newLanguage: string) {
     document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
     closeMenu();
     router.refresh();
@@ -36,7 +34,6 @@ export default function Navbar() {
       className="absolute left-0 top-0 z-20 w-full"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 md:gap-6 md:px-6">
-
         {/* Logo */}
         <Link href="/" onClick={closeMenu} className="shrink-0">
           <Image
@@ -74,25 +71,32 @@ export default function Navbar() {
 
         {/* Desktop Authentication and Language */}
         <div className="hidden items-center gap-3 md:flex">
-          <button
-            type="button"
-            onClick={changeLanguage}
-            className="flex cursor-pointer items-center gap-2 rounded-lg bg-white px-5 py-2.5 font-semibold text-gray-900 shadow-md transition hover:bg-gray-200"
-          >
-            <Languages className="h-4 w-4" />
-            {language === "en" ? "EN" : "AR"}
-          </button>
+          {/* Desktop Language Selector */}
+          <div className="flex h-[42px] items-center justify-center gap-2 rounded-lg bg-white px-5 py-0 text-gray-900 shadow-md transition hover:bg-gray-200">
+            <Languages className="h-4 w-4 shrink-0" />
+
+            <select
+              value={language}
+              onChange={(event) => changeLanguage(event.target.value)}
+              aria-label={t("changeLanguage")}
+              className="h-full cursor-pointer bg-transparent text-sm font-semibold leading-none outline-none"
+            >
+              <option value="en">EN</option>
+              <option value="fr">FR</option>
+              <option value="ar">AR</option>
+            </select>
+          </div>
 
           <Link
             href="/login"
-            className="rounded-lg bg-white px-5 py-2.5 font-semibold text-gray-900 transition hover:bg-gray-200"
+            className="flex h-[42px] items-center justify-center rounded-lg bg-white px-5 font-semibold text-gray-900 transition hover:bg-gray-200"
           >
             {t("login")}
           </Link>
 
           <Link
             href="/signup"
-            className="rounded-lg bg-[#155DFB] px-5 py-2.5 font-semibold text-white transition hover:bg-blue-700"
+            className="flex h-[42px] items-center justify-center rounded-lg bg-[#155DFB] px-5 font-semibold text-white transition hover:bg-blue-700"
           >
             {t("signup")}
           </Link>
@@ -134,9 +138,7 @@ export default function Navbar() {
       >
         {/* Drawer Header */}
         <div className="mb-10 flex items-center justify-between">
-          <span className="text-xl font-bold text-white">
-            {t("menu")}
-          </span>
+          <span className="text-xl font-bold text-white">{t("menu")}</span>
 
           <button
             type="button"
@@ -177,16 +179,21 @@ export default function Navbar() {
 
         {/* Bottom Actions */}
         <div className="mt-auto flex flex-col gap-3">
+          {/* Mobile Language Selector */}
+          <div className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-white px-5 text-gray-900 shadow-md">
+            <Languages className="h-4 w-4 shrink-0" />
 
-          {/* Language Switcher */}
-          <button
-            type="button"
-            onClick={changeLanguage}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 font-semibold text-gray-900 shadow-md transition hover:bg-gray-200"
-          >
-            <Languages className="h-4 w-4" />
-            {language === "en" ? "EN" : "AR"}
-          </button>
+            <select
+              value={language}
+              onChange={(event) => changeLanguage(event.target.value)}
+              aria-label={t("changeLanguage")}
+              className="cursor-pointer bg-transparent text-sm font-semibold outline-none"
+            >
+              <option value="en">EN</option>
+              <option value="fr">FR</option>
+              <option value="ar">AR</option>
+            </select>
+          </div>
 
           {/* Login */}
           <Link

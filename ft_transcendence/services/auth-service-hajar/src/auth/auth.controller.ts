@@ -1,25 +1,48 @@
-import { Controller, Post, Body, Res, Req, UnauthorizedException, Query, } from "@nestjs/common";
+import {
+  Controller,
+  Post,
+  Body,
+  Res,
+  Req,
+  UnauthorizedException,
+  Query,
+  // Gives the IP address of the client.
+  Ip,
+  // Lets us choose the success code.
+  HttpCode,
+} from "@nestjs/common";
 import type { Response, Request } from "express";
 import { AuthService } from "./auth.service";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
 import { UsersBatchDto } from "./dto/users-batch.dto";
+// Body of the forgot password route.
+import { ForgotPasswordDto } from "./dto/forgot-password.dto";
+// Body of the reset password route.
+import { ResetPasswordDto } from "./dto/reset-password.dto";
 
 //add youssef
-import {JwtAuthGuard } from "./guards/jwt-auth.guard";
+import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 import type { JWTPayloadType } from "./decorators/current-user.decorator";
-import { Get, UseGuards, Patch, Delete, ParseUUIDPipe, Param} from "@nestjs/common";
-import {CurrentUser } from "./decorators/current-user.decorator";
+import {
+  Get,
+  UseGuards,
+  Patch,
+  Delete,
+  ParseUUIDPipe,
+  Param,
+} from "@nestjs/common";
+import { CurrentUser } from "./decorators/current-user.decorator";
 
-import { UpdatefullNameDto } from './dto/update-fullname.dto.js';
-import { UpdateUsernameDto } from './dto/update-username.dto.js';
-import { ChangePasswordDto } from './dto/change-password.dto.js';
-import {UpdateEmailDto} from './dto/update-email.dto.js';
+import { UpdatefullNameDto } from "./dto/update-fullname.dto.js";
+import { UpdateUsernameDto } from "./dto/update-username.dto.js";
+import { ChangePasswordDto } from "./dto/change-password.dto.js";
+import { UpdateEmailDto } from "./dto/update-email.dto.js";
 //
 
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) { }
+  constructor(private readonly authService: AuthService) {}
 
   @Post("register")
   async register(
@@ -32,7 +55,8 @@ export class AuthController {
 
     response.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // SEC-12: the cookie is only sent over HTTPS.
+      secure: true,
       sameSite: "lax",
       path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -44,21 +68,52 @@ export class AuthController {
   @Post("login")
   async login(
     @Body() loginDto: LoginDto,
+    // SEC-06: needed to count the attempts per IP.
+    @Ip() ip: string,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.authService.login(loginDto);
+    // Give the IP to the attempt counter.
+    const result = await this.authService.login(loginDto, ip);
 
     const { refreshToken, ...responseBody } = result;
 
     response.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // SEC-12: the cookie is only sent over HTTPS.
+      secure: true,
       sameSite: "lax",
       path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     return responseBody;
+  }
+
+  // FEAT-01: ask for a reset link.
+  @Post("forgot-password")
+  // Nothing is created, so answer 200 instead of 201.
+  @HttpCode(200)
+  // SEC-06: needed to count the attempts per IP.
+  forgotPassword(@Body() body: ForgotPasswordDto, @Ip() ip: string) {
+    // The service sends the email.
+    return this.authService.forgotPassword(body.email, ip);
+  }
+
+  // FEAT-01: save the new password.
+  @Post("reset-password")
+  // Nothing is created, so answer 200 instead of 201.
+  @HttpCode(200)
+  // Needs the token and the new password.
+  resetPassword(@Body() body: ResetPasswordDto) {
+    // The service checks the token.
+    return this.authService.resetPassword(
+      // Token of the link.
+      body.token,
+      // New password.
+      body.newPassword,
+      // Confirmation of the new password.
+      body.confirmPassword,
+    );
   }
 
   @Post("refresh")
@@ -78,7 +133,8 @@ export class AuthController {
 
     response.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // SEC-12: the cookie is only sent over HTTPS.
+      secure: true,
       sameSite: "lax",
       path: "/auth",
       maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -86,9 +142,33 @@ export class AuthController {
 
     return responseBody;
   }
+  // Logout endpoint
+  @Post("logout")
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    try {
+      // Get the refresh token from the browser's HttpOnly cookie
+      const refreshToken = request.cookies?.refreshToken;
+
+      // Invalidate the refresh token in the database
+      return await this.authService.logout(refreshToken);
+    } finally {
+      // Remove the refresh token cookie from the browser
+      response.clearCookie("refreshToken", {
+        httpOnly: true,
+        // SEC-12: the cookie is only sent over HTTPS.
+        secure: true,
+        sameSite: "lax",
+        path: "/auth",
+      });
+    }
+  }
+
   // add mohammed
 
-  @Post('users/batch')
+  @Post("users/batch")
   public getUsersByIds(@Body() body: UsersBatchDto) {
     return this.authService.getUsersByIds(body.userIds);
   }
@@ -98,61 +178,97 @@ export class AuthController {
   @Get("current-user")
   @UseGuards(JwtAuthGuard)
   public getCurrentUser(@CurrentUser() payload: JWTPayloadType) {
-      
-      return this.authService.getCurentUser(payload.sub);
+    return this.authService.getCurentUser(payload.sub);
   }
 
   @Get("users/search")
-  public getSearchUser(@Query("q") query: string){
+  public getSearchUser(@Query("q") query: string) {
     return this.authService.searchUser(query ?? "");
   }
 
   @Get("users/:userId")
-  async getPublicUser( @Param("userId", ParseUUIDPipe) userId: string) {
-      return this.authService.getPublicUsers(userId);
+  async getPublicUser(@Param("userId", ParseUUIDPipe) userId: string) {
+    return this.authService.getPublicUsers(userId);
   }
 
-  @Patch('username')
+  @Patch("username")
   @UseGuards(JwtAuthGuard)
-  updateUsername(@CurrentUser() payload: JWTPayloadType, @Body() body: UpdateUsernameDto) {
-      
-      return this.authService.updateUsername(payload.sub, body.username);
+  updateUsername(
+    @CurrentUser() payload: JWTPayloadType,
+    @Body() body: UpdateUsernameDto,
+  ) {
+    return this.authService.updateUsername(payload.sub, body.username);
   }
 
-  @Patch('fullName')
+  @Patch("fullName")
   @UseGuards(JwtAuthGuard)
-  updatefullName(@CurrentUser() payload: JWTPayloadType, @Body() body: UpdatefullNameDto) {
-      
-      return this.authService.updatefullName(payload.sub, body.fullName);
+  updatefullName(
+    @CurrentUser() payload: JWTPayloadType,
+    @Body() body: UpdatefullNameDto,
+  ) {
+    return this.authService.updatefullName(payload.sub, body.fullName);
   }
 
-  @Patch('email')
+  @Patch("email")
   @UseGuards(JwtAuthGuard)
-  updateEmail(@CurrentUser() payload: JWTPayloadType, @Body() body: UpdateEmailDto) {
-
-      return this.authService.updateEmail(payload.sub, body.email);
+  updateEmail(
+    @CurrentUser() payload: JWTPayloadType,
+    @Body() body: UpdateEmailDto,
+  ) {
+    return this.authService.updateEmail(payload.sub, body.email);
   }
 
-  @Patch('password')
+  @Patch("password")
   @UseGuards(JwtAuthGuard)
-  changePassword(@CurrentUser() payload: JWTPayloadType, @Body() body: ChangePasswordDto) {
-
-      return this.authService.changePassword(
-          payload.sub,
-          body.currentPassword,
-          body.newPassword,
-          body.confirmPassword
+  // async because we now also set a cookie.
+  async changePassword(
+    @CurrentUser() payload: JWTPayloadType,
+    @Body() body: ChangePasswordDto,
+    // SEC-06: needed to count the attempts per IP.
+    @Ip() ip: string,
+    // Lets us set the cookie and still return JSON.
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    // Separate the refresh token, it must never be in the JSON answer.
+    const { refreshToken, ...responseBody } =
+      // Change the password and open a new session.
+      await this.authService.changePassword(
+        // Id of the logged in user.
+        payload.sub,
+        // Old password, checked first.
+        body.currentPassword,
+        // New password.
+        body.newPassword,
+        // Confirmation of the new password.
+        body.confirmPassword,
+        // IP for the attempt counter.
+        ip,
       );
+
+    // SEC-07: give a new session to this browser, the other ones are closed.
+    response.cookie("refreshToken", refreshToken, {
+      // JavaScript cannot read the cookie.
+      httpOnly: true,
+      // SEC-12: the cookie is only sent over HTTPS.
+      secure: true,
+      // Other websites cannot send it with their requests.
+      sameSite: "lax",
+      // Only sent to the auth routes.
+      path: "/auth",
+      // Valid for 7 days.
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    // Answer without the refresh token.
+    return responseBody;
   }
 
-  @Delete('delete:userId')
+  @Delete("delete:userId")
   @UseGuards(JwtAuthGuard)
-  deleteUser(@Param("userId", ParseUUIDPipe) userId: string){
-      return this.authService.deleteUser(userId);
+  deleteUser(@Param("userId", ParseUUIDPipe) userId: string) {
+    return this.authService.deleteUser(userId);
   }
   //
 }
-
-
 
 // add youssef folder decorators

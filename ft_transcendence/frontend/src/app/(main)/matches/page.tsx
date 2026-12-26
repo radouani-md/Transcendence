@@ -11,7 +11,9 @@ import {
 } from "@/components/ui/tabs";
 import { TbAvocado } from "react-icons/tb";
 import { Radio } from "lucide-react";
-
+import Skeleton  from "@/components/matches/loadingPage";
+import ErrorPageMatche  from "@/components/matches/ErrorPage";
+import { useTranslations } from "next-intl";
 
 const Matches = () => {
 
@@ -19,6 +21,7 @@ const Matches = () => {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState("ALL");
+  const t = useTranslations("Matches");
   
   useEffect(() => {
     const controller = new AbortController();
@@ -76,56 +79,63 @@ const Matches = () => {
   })
 
   return (
-    <div className="p-10">
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-      >
-        <TabsContent value={activeTab}>
-          <TabsList className="h-9 gap-1">
-            <TabsTrigger value="ALL">
-              All Matches
-            </TabsTrigger>
-            <TabsTrigger value="LIVE">
-              Live
-            </TabsTrigger>
-            <TabsTrigger value="UPCOMING">
-              Upcoming
-            </TabsTrigger>
-            <TabsTrigger value="FINISHED">
-              Finished
-            </TabsTrigger>
-          </TabsList>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            
-            {visibleMatches.length === 0 ? (
-              <div className="col-span-full flex flex-col items-center justify-center min-h-[65vh] w-full text-center">
-                <Radio className="size-20 text-[#0055FF] mb-4" />
-                <h2 className="text-xl font-semibold">
-                    {activeTab === "LIVE"
-                        ? "No live matches"
-                        : "No matches available"}
-                </h2>
-                <p className="text-sm text-[#6B7280] mt-2">
-                    {activeTab === "LIVE"
-                        ? "There are no live matches at the moment."
-                        : "No matches found in this category."}
-                </p>
+    <>
+      {isLoading ?
+        <Skeleton/> 
+      : error ?
+        <ErrorPageMatche />
+      :
+        <div className="p-10">
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+          >
+            <TabsContent value={activeTab}>
+              <TabsList className="h-9 gap-1">
+                <TabsTrigger value="ALL">
+                  {t("allMatches")}
+                </TabsTrigger>
+                <TabsTrigger value="LIVE">
+                  {t("live")}
+                </TabsTrigger>
+                <TabsTrigger value="UPCOMING">
+                  {t("upcoming")}
+                </TabsTrigger>
+                <TabsTrigger value="FINISHED">
+                  {t("finished")}
+                </TabsTrigger>
+              </TabsList>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                
+                {visibleMatches.length === 0 ? (
+                  <div className="col-span-full flex flex-col items-center justify-center min-h-[65vh] w-full text-center">
+                    <Radio className="size-20 text-[#0055FF] mb-4" />
+                    <h2 className="text-xl font-semibold">
+                        {activeTab === "LIVE"
+                            ? t("noLiveMatches")
+                            : t("noMatches")}
+                    </h2>
+                    <p className="text-sm text-[#6B7280] mt-2">
+                        {activeTab === "LIVE"
+                            ? t("noLiveMatchesDescription")
+                            : t("noMatchesDescription")}
+                    </p>
 
+                  </div>
+                )
+                :
+                  <>
+                  {  visibleMatches.map((match) => (
+                      <MatchCard match={match}/>
+                    ))}
+                  </>
+                }
               </div>
-            )
-            :
-              <>
-              {  visibleMatches.map((match) => (
-                  <MatchCard match={match}/>
-                ))}
-              </>
-            }
-          </div>
-        </TabsContent>
-      </Tabs>
-
-    </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+      }
+    </>
   );
 };
 

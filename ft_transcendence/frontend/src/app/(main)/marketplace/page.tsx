@@ -159,8 +159,8 @@ export default function Marcketplace() {
         if (!accessToken || isLoading) return;
         if (!media || price === "" || price.length > 7 || !titleTxt.trim()) {
             if (price.length > 7)
-                toast.error("Price too large");
-            toast.error(t("productFieldsRequiredToast"));
+                toast.info("Price too large");
+            toast.info(t("productFieldsRequiredToast"));
             return;
         }
         try {
@@ -193,11 +193,11 @@ export default function Marcketplace() {
                 onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file && file?.size > 50 * 1024 * 1024)
-                        toast.error(t("productImageTooLargeToast"));
+                        toast.info(t("productImageTooLargeToast"));
                     else if (file) setMedia(file);
 
                     if (!file?.type.startsWith('image'))
-                        toast.error(t("productImageRequiredToast"));
+                        toast.info(t("productImageRequiredToast"));
                 }}
             />
             {user?.role !== "ADMIN" && (
@@ -243,7 +243,8 @@ export default function Marcketplace() {
                             type="text"
                             onChange={(e) => setTitleTxt(e.target.value)}
                             placeholder={t("productNamePlaceholder")}
-                            className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
+                            className={`w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none ${titleTxt.length > 30 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
+                            maxLength={33} //add this
                         />
                     </div>
                     <div className="flex flex-col gap-2">
@@ -262,8 +263,7 @@ export default function Marcketplace() {
                             placeholder={t("productPricePlaceholder")}
                             value={price}
                             onChange={(e) => setPrice(e.target.value)}
-
-                            className="w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none focus:ring-2 focus:ring-[#0055FF]"
+                            className={`w-full p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB] focus:outline-none ${price.length > 7 ? "border-2 border-[#EF4444]" : "focus:ring-2 focus:ring-[#0055FF]"}`}
                         />
                     </div>
                     <div className="flex justify-end">

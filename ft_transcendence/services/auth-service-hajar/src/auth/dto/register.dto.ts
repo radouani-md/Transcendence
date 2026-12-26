@@ -5,27 +5,36 @@ import {
   IsString,
   MinLength,
   MaxLength,
+  Matches,
 } from 'class-validator';
 
 export class RegisterDto {
+
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MinLength(2)
+  @MaxLength(20)
   fullName!: string;
 
   @IsString()
   @IsNotEmpty()
-  @MaxLength(30)
+  @MinLength(3)
+  @MaxLength(20)
+  @Matches(/^[a-zA-Z0-9_]+$/)
   username!: string;
 
   @IsEmail()
+  @IsNotEmpty()
+  @MaxLength(254)
   email!: string;
 
   @IsString()
+  @IsNotEmpty()
   @MinLength(8)
-  @MaxLength(72)
+  @MaxLength(20)
   password!: string;
 
+  @IsNotEmpty()
   @IsIn(['FAN', 'CLUB'])
   role!: 'FAN' | 'CLUB';
 }

@@ -8,7 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
 
-// NEW: Import the shared authentication context.
+// Import the shared authentication context.
 import { useAuth } from "@/context/AuthContext";
 
 export default function Login() {
@@ -16,9 +16,10 @@ export default function Login() {
   const language = useLocale();
   const router = useRouter();
 
-  // NEW: Get the login function from AuthContext.
+  // Get the login function from AuthContext.
   const { login } = useAuth();
 
+  // Arabic requires right-to-left layout.
   const isArabic = language === "ar";
 
   const [email, setEmail] = useState("");
@@ -27,17 +28,16 @@ export default function Login() {
   const [messageType, setMessageType] = useState<"error" | "success">("error");
   const [showPassword, setShowPassword] = useState(false);
 
-  // NEW: Prevent multiple login submissions.
+  // Prevent multiple login submissions.
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function changeLanguage() {
-    const newLanguage = language === "en" ? "ar" : "en";
-
+  // Allow the user to choose EN, FR, or AR.
+  function changeLanguage(newLanguage: string) {
     document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
     router.refresh();
   }
 
-  // UPDATED: Authenticate using the real backend through AuthContext.
+  // Authenticate using the real backend through AuthContext.
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -49,7 +49,7 @@ export default function Login() {
       // Send the email and password to the backend.
       await login(email, password);
 
-      // Display the existing translated success message.
+      // Display the translated success message.
       setMessageType("success");
       setMessage(t("loginSuccessMessage"));
 
@@ -60,9 +60,10 @@ export default function Login() {
       setMessageType("error");
 
       if (error instanceof Error) {
+        // Backend-specific errors will be translated later.
         setMessage(error.message);
       } else {
-        setMessage("Login failed. Please try again.");
+        setMessage(t("loginFailed"));
       }
     } finally {
       // Re-enable the login button.
@@ -78,17 +79,25 @@ export default function Login() {
           "linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.45)), url('/images/background-stadium.png')",
       }}
     >
-      {/* Language Switcher */}
-      <button
-        type="button"
-        onClick={changeLanguage}
+      {/* Language Selector */}
+      <div
         className={`absolute top-6 ${
-          language === "en" ? "left-6" : "right-6"
-        } flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-md transition hover:bg-gray-100`}
+          isArabic ? "right-6" : "left-6"
+        } flex h-10 items-center gap-2 rounded-lg bg-white px-3 shadow-md transition hover:bg-gray-100`}
       >
-        <Languages className="h-4 w-4" />
-        {language === "en" ? "EN" : "AR"}
-      </button>
+        <Languages className="h-4 w-4 text-gray-800" />
+
+        <select
+          value={language}
+          onChange={(event) => changeLanguage(event.target.value)}
+          aria-label={t("changeLanguage")}
+          className="cursor-pointer bg-transparent text-sm font-semibold text-gray-800 outline-none"
+        >
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="ar">AR</option>
+        </select>
+      </div>
 
       {/* Login Card */}
       <div
@@ -123,7 +132,8 @@ export default function Login() {
               id="email"
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => setEmail(event.target.value.slice(0, 254))}
+              maxLength={254}
               placeholder={t("enterEmail")}
               autoComplete="email"
               required
@@ -140,6 +150,14 @@ export default function Login() {
               >
                 {t("password")}
               </label>
+
+              {/* FEAT-01: link to the forgot password page */}
+              <Link
+                href="/forgot-password"
+                className="text-sm font-medium text-blue-600 hover:text-blue-700"
+              >
+                {t("forgotPassword")}
+              </Link>
             </div>
 
             <div className="relative">
@@ -147,11 +165,12 @@ export default function Login() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => setPassword(event.target.value.slice(0, 15))}
+                maxLength={15}
                 placeholder={t("enterPassword")}
                 autoComplete="current-password"
                 required
-                className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
+                className={`auth-input w-full min-w-0 box-border ${isArabic ? "pl-14 pr-4" : "pl-4 pr-14"}`}
               />
 
               <button
@@ -210,7 +229,7 @@ export default function Login() {
             disabled={isSubmitting}
             className="w-full rounded-lg bg-blue-600 py-3 font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSubmitting ? "Signing in..." : t("loginButton")}
+            {isSubmitting ? t("signingIn") : t("loginButton")}
           </button>
         </form>
 

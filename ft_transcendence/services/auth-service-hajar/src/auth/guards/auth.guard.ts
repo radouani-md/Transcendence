@@ -9,6 +9,10 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
+// Database access.
+import { PrismaService } from '../../prisma/prisma.service.js';
+// Check of the session in the database.
+import { requireActiveSession } from './active-session.js';
 
 type UserRole = 'FAN' | 'CLUB' | 'ADMIN';
 
@@ -18,6 +22,8 @@ export type JwtPayload = {
   email: string;
   role: UserRole;
   fullName: string;
+  // Session version saved in the token.
+  ver?: number;
 };
 
 // The user information used by Social Service
@@ -33,6 +39,8 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    // Needed to check the user.
+    private readonly prisma: PrismaService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -68,10 +76,15 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid token payload');
     }
 
+    // SEC-08: refuse deleted users and old sessions.
+    const user = await requireActiveSession(this.prisma, payload);
+
     // Convert sub to id for Social Service
     request.user = {
-      id: payload.sub,
-      role: payload.role,
+      // Id from the database.
+      id: user.id,
+      // Role from the database, the one in the token can be old.
+      role: user.role,
     };
 
     return true;

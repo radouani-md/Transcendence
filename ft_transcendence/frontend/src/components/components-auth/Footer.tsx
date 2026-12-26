@@ -2,13 +2,18 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 export default function Footer() {
   const t = useTranslations("footer");
+  const language = useLocale();
+  const isArabic = language === "ar";
 
   return (
-    <footer className="bg-[#111827] px-6 py-12 text-white">
+    <footer
+      dir={isArabic ? "rtl" : "ltr"}
+      className="bg-[#111827] px-6 py-12 text-white"
+    >
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-10 border-b border-gray-700 pb-10 md:grid-cols-3">
 

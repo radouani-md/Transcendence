@@ -162,18 +162,6 @@ export default function AdminPage() {
     ]);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
     const handleUpdateUsername = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -182,7 +170,7 @@ export default function AdminPage() {
         const username = editUsername.trim();
 
         if (!username) {
-            toast.error(t("usernameRequiredToast"));
+            toast.info(t("usernameRequiredToast"));
             return;
         }
 
@@ -216,6 +204,13 @@ export default function AdminPage() {
 
     const handelCreateUser = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (!accessToken || isLoading) return;
+        if (newUser.fullName.length > 30 || newUser.username.length > 30 || newUser.email.length > 150){
+            toast.info(t("fieldsTooLongToast"))
+            return ;
+        }
+        
+
         try {
             const result = await createUserAD(accessToken, newUser);
             toast.success(t("userCreatedToast"));
@@ -465,7 +460,8 @@ export default function AdminPage() {
                                     }
                                     id="user-fullName"
                                     placeholder={t("fullNamePlaceholder")}
-                                    className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
+                                    max={40}
+                                    className={`w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none ${newUser.fullName.length > 30 ? "border border-[#EF4444]" : "focus:ring-1 focus:ring-[#0055FF]"} transition-colors focus:bg-white`}
                                 />
                             </div>
                             <div className="mt-6">
@@ -485,7 +481,8 @@ export default function AdminPage() {
                                     }
                                     id="user-username"
                                     placeholder={t("usernamePlaceholder")}
-                                    className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
+                                    max={40}
+                                    className={`w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none ${newUser.username.length > 30 ? "border border-[#EF4444]" : "focus:ring-1 focus:ring-[#0055FF]"} transition-colors focus:bg-white`}
                                 />
                             </div>
                             <div className="mt-4">
@@ -505,7 +502,7 @@ export default function AdminPage() {
                                         })
                                     }
                                     placeholder={t("emailPlaceholder")}
-                                    className="w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none focus:border-[#0055FF] transition-colors focus:bg-white"
+                                    className={`w-full px-4 py-3 border bg-white border-[#E5E7EB] rounded-lg outline-none ${newUser.email.length > 150 ? "border border-[#EF4444]" : "focus:ring-1 focus:ring-[#0055FF]"} transition-colors focus:bg-white`}
                                 />
                             </div>
                             <div className="mt-4">

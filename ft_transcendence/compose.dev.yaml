@@ -115,6 +115,44 @@ services:
     networks:
       - database
 
+  ticket-db:
+    image: postgres:17-bookworm
+    container_name: touchline-ticket-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${TICKET_POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${TICKET_POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${TICKET_POSTGRES_DB:?required}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - ticket_db_data:/var/lib/postgresql/data
+    networks:
+      - database
+
+  ticket-service:
+    build:
+      context: ./services/ticket-service
+    container_name: touchline-ticket
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      DATABASE_URL: ${TICKET_DATABASE_URL:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      QR_SECRET: ${QR_SECRET:?required}
+    networks:
+      - database
+      - app
+    depends_on:
+      ticket-db:
+        condition: service_healthy
+
   social-db:
     image: postgres:17-bookworm
     container_name: touchline-social-db
@@ -201,6 +239,11 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME:?required}
       ADMIN_fullName: ${ADMIN_fullName:?required}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
+      #used to create the profile at signup.
+      PROFILE_SERVICE_URL: http://profile-service:3000
+      # public address used in the reset link.
+      APP_URL: ${APP_URL:-https://localhost:8443}
+
 
     ports:
       - "127.0.0.1:3009:3000"
@@ -309,6 +352,8 @@ services:
     environment:
       DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
       SOCIAL_DATABASE_URL: ${SOCIAL_DATABASE_URL:?required}
+      #used to check that the user still exists.
+      AUTH_SERVICE_URL: http://auth-service-hajar:3000
       JWT_SECRET: ${JWT_SECRET:?required}
       PORT: "3000"
 
@@ -349,6 +394,8 @@ services:
     environment:
       DATABASE_URL: ${MARKETPLACE_DATABASE_URL:?required}
       MARKETPLACE_DATABASE_URL: ${MARKETPLACE_DATABASE_URL:?required}
+      #used to check that the user still exists.
+      AUTH_SERVICE_URL: http://auth-service-hajar:3000
       JWT_SECRET: ${JWT_SECRET:?required}
       PORT: "3000"
 
@@ -383,6 +430,11 @@ services:
     environment:
       DATABASE_URL: ${CHAT_DATABASE_URL:?required}
       CHAT_DATABASE_URL: ${CHAT_DATABASE_URL:?required}
+<<<<<<< HEAD
+=======
+      #used to check that the user still exists.
+      AUTH_SERVICE_URL: http://auth-service-hajar:3000
+>>>>>>> origin/main
       JWT_SECRET: ${JWT_SECRET:?required}
       PORT: "3000"
 
@@ -422,6 +474,7 @@ services:
       AUTH_SERVICE_URL: http://auth-service-hajar:3000
       SOCIAL_SERVICE_URL: http://social-service:3000
       PROFILE_SERVICE_URL: http://profile-service:3000
+      TICKET_SERVICE_URL: http://ticket-service:3000
 
     networks:
       - app
@@ -458,6 +511,7 @@ volumes:
   social_data:
   frontend_node_modules:
   frontend_next:
+  ticket_db_data:
 
 networks:
   database:

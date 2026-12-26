@@ -51,3 +51,8 @@ export type Profile = Prisma.ProfileModel
  * 
  */
 export type ProfilePhoto = Prisma.ProfilePhotoModel
+/**
+ * Model Follow
+ * 
+ */
+export type Follow = Prisma.FollowModel

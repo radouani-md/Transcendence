@@ -6,7 +6,9 @@ ft_transcendence/youssef/
 
 # TypeScript generated files
 *.tsbuildinfo
-
+.env
 # Uploaded files
 **/marketplace-upload/
 **/social-service/upload/
+.env
+.env.reset.password

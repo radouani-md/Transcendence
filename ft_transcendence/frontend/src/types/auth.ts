@@ -27,6 +27,9 @@ export interface AuthContextType {
   // Log in using the user's email and password.
   login: (email: string, password: string) => Promise<void>;
 
+  // Replace the access token after a password change.
+  updateAccessToken: (accessToken: string) => void;
+
   // Log out and clear the current authentication state.
   logout: () => Promise<void>;
 }

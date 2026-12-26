@@ -17,6 +17,9 @@ model Profile {
 
   ProfilePhotos ProfilePhoto[]
 
+  followers Follow[] @relation("Followers")
+  following Follow[] @relation("Following")
+
   @@schema("profile")
 }
 
@@ -28,5 +31,21 @@ model ProfilePhoto {
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
+  @@schema("profile")
+}
+
+
+model Follow {
+  id          Int      @id @default(autoincrement())
+  followerId  Int
+  followingId Int
+  createdAt   DateTime @default(now())
+
+  follower  Profile @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+
+  following Profile @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
   @@schema("profile")
 }

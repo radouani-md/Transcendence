@@ -1,0 +1,31 @@
+# Dependencies
+**/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Prisma generated files
+**/generated/prisma/
+
+# Build output
+**/dist/
+**/.next/
+**/coverage/
+*.tsbuildinfo
+
+# Uploaded images
+ft_transcendence/services/profile-service/images/
+
+# Temporary files
+out.txt
+*.log
+
+# Local tools and editor configuration
+.claude/
+.windsurf/
+.agents/
+
+# macOS
+.DS_Store

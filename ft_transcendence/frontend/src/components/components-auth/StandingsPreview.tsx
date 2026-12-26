@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 const standings = [
   { position: 1, team: "Manchester City", played: 10, won: 8, points: 24 },
@@ -13,11 +13,18 @@ const standings = [
 
 export default function StandingsPreview() {
   const t = useTranslations("standingsPreview");
+  const language = useLocale();
+  const isArabic = language === "ar";
 
   return (
-    <section id="standings" className="bg-white px-6 py-20">
+    <section
+      id="standings"
+      dir={isArabic ? "rtl" : "ltr"}
+      className="bg-white px-6 py-20"
+    >
       <div className="mx-auto max-w-5xl">
 
+        {/* Section Heading */}
         <div className="mb-10 text-center">
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[#155DFB]">
             {t("badge")}
@@ -32,9 +39,10 @@ export default function StandingsPreview() {
           </p>
         </div>
 
+        {/* Standings Table */}
         <div className="overflow-hidden rounded-2xl border border-gray-200 shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
+            <table className="w-full text-start">
               <thead className="bg-gray-50 text-sm text-gray-500">
                 <tr>
                   <th className="px-6 py-4">#</th>
@@ -77,6 +85,7 @@ export default function StandingsPreview() {
           </div>
         </div>
 
+        {/* View Full Standings */}
         <div className="mt-8 text-center">
           <a
             href="/standings"

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 const matches = [
   {
@@ -26,13 +26,18 @@ const matches = [
 
 export default function FeaturedMatches() {
   const t = useTranslations("featuredMatches");
+  const language = useLocale();
+  const isArabic = language === "ar";
 
   return (
     <section
       id="featured-matches"
+      dir={isArabic ? "rtl" : "ltr"}
       className="bg-gray-50 px-6 py-20"
     >
       <div className="mx-auto max-w-7xl">
+
+        {/* Section Heading */}
         <div className="mb-12 text-center">
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[#155DFB]">
             {t("badge")}
@@ -47,13 +52,15 @@ export default function FeaturedMatches() {
           </p>
         </div>
 
+        {/* Match Cards */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {matches.map((match) => (
             <div
               key={match.id}
               className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
-              <div className="mb-6 flex items-center justify-between">
+              {/* Competition and Status */}
+              <div className="mb-6 flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-gray-500">
                   {match.competition}
                 </span>
@@ -63,6 +70,7 @@ export default function FeaturedMatches() {
                 </span>
               </div>
 
+              {/* Teams */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex-1 text-center">
                   <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-lg font-bold text-gray-500">
@@ -89,6 +97,7 @@ export default function FeaturedMatches() {
                 </div>
               </div>
 
+              {/* Match Information */}
               <div className="mt-6 border-t border-gray-100 pt-4 text-center">
                 <p className="text-sm font-medium text-gray-700">
                   {t("upcomingMatch")}
