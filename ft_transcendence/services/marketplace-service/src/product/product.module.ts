@@ -13,7 +13,8 @@ import { ProductService } from "./product.service.js";
     imports: [
         PrismaModule,
         JwtModule.register({})
-    ]
+    ],
+    exports: [ProductService],
 })
 export class ProductModule {
 

@@ -10,4 +10,5 @@
  */
 export type * from './models/Listing.js'
 export type * from './models/ProductBuyer.js'
+export type * from './models/ApiKey.js'
 export type * from './commonInputTypes.js'

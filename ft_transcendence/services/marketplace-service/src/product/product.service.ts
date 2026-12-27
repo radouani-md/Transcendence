@@ -4,6 +4,7 @@ import { ProductDto, UpdateProductDto } from "./dtos/product.dto.js";
 import { fileTypeFromFile } from 'file-type';
 import { unlink } from "node:fs/promises";
 import { join } from 'node:path';
+import type { Listing } from '../generated/prisma/client.js';
 
 import { unlinkSync } from "node:fs";
 
@@ -144,10 +145,10 @@ export class ProductService {
             'image/jpeg',
             'image/webp',
         ];
-        let fileBinary;
+
         if (file) {
             try {
-                fileBinary = await fileTypeFromFile(file.path);
+                const fileBinary = await fileTypeFromFile(file.path);
 
                 if (!fileBinary || !allowedMimeTypes.includes(fileBinary.mime)) {
                     throw new UnsupportedMediaTypeException('Unknown file type');
@@ -159,20 +160,22 @@ export class ProductService {
                 } catch (deleteError) {
                     console.error('Failed to delete file:', deleteError);
                 }
+                throw error;
             }
         }
+
         const product = await this.prisma.listing.findUnique({
             where: { id: productId },
         })
 
         if (!product)
-            throw new NotFoundException("The product deosn't exist");
+            throw new NotFoundException("The product doesn't exist");
 
-        if (product?.sellerId !== userId)
-            throw new ForbiddenException('you cannot delete product of someone else');
+        if (product.sellerId !== userId)
+            throw new ForbiddenException('You cannot update the product of someone else');
 
         if (title === undefined && price === undefined && !file)
-            throw new BadRequestException('Try to Update atleast one element');
+            throw new BadRequestException('Try to update at least one element');
 
         const oldMedia = product.imageUrl;
 
@@ -185,14 +188,13 @@ export class ProductService {
                 ...(price !== undefined && { price }),
                 ...(file && { imageUrl: file.path }),
             },
-
         })
+
         if (file && oldMedia) {
             try {
-                const imagePath = join(process.cwd(), `./${oldMedia}`)
-                unlinkSync(imagePath);
-            } catch {
-                throw new BadRequestException('<Custom>: The file is already removed from server')
+                unlinkSync(join(process.cwd(), oldMedia));
+            } catch (deleteError) {
+                console.error('Old image not found:', deleteError);
             }
         }
 
@@ -215,13 +217,12 @@ export class ProductService {
                 id: productId
             }
         })
-        // console.log(`${product.media.length}`)
         try {
             const imagePath = join(process.cwd(), `./${product.imageUrl}`)
             unlinkSync(imagePath);
 
-        } catch {
-            return ({ message: "The product have already removed from the server" })
+        } catch (deleteError) {
+            console.error('Image not found:', deleteError);
         }
 
         return ({ message: "The product deleted successfully" })
@@ -255,7 +256,55 @@ export class ProductService {
         });
         return ({ productBuy });
     }
+    private toPublicProduct(product: Listing) {
+        return {
+            id: product.id,
+            title: product.title,
+            price: product.price.toFixed(2),
+            imageUrl: `/${product.imageUrl}`,
+            createdAt: product.createdAt,
+        };
+    }
 
+    public async getPublicProducts(cursor?: number) {
+        const limit = 10;
+
+        const products = await this.prisma.listing.findMany({
+            where: cursor !== undefined ? { id: { lt: cursor } } : {},
+            take: limit + 1,
+            orderBy: { id: 'desc' },
+        });
+
+        const hasMore = products.length > limit;
+        if (hasMore) products.pop();
+
+        return {
+            data: products.map((product) => this.toPublicProduct(product)),
+            nextCursor: hasMore ? products[products.length - 1].id : null,
+        };
+    }
+
+    public async getPublicProduct(id: number) {
+        const product = await this.prisma.listing.findUnique({ where: { id } });
+
+        if (!product) throw new NotFoundException('Product not found');
+
+        return this.toPublicProduct(product);
+    }
+
+    public async createPublicProduct(
+        body: ProductDto, ownerId: string, file: Express.Multer.File,
+    ) {
+        const { newProduct } = await this.postProduct(body, ownerId, file);
+        return this.toPublicProduct(newProduct);
+    }
+
+    public async updatePublicProduct(
+        body: ProductDto, id: number, ownerId: string, file?: Express.Multer.File,
+    ) {
+        const { updatedProduct } = await this.updateProduct(body, id, ownerId, file);
+        return this.toPublicProduct(updatedProduct);
+    }
 
 }
 
