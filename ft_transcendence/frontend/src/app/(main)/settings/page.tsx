@@ -162,12 +162,6 @@ const Settings = () => {
       )
       : (
       <div className="space-y-4 bg-[#ffffff]">
-        <Link
-          href="/profile"
-          className="inline-block bg-[#DBEAFE] pb-3 p-2 text-[#080909] hover:underline rounded-3xl"
-        >
-          ← Back to Customer Profile
-        </Link>
         <Card className="mr-4 ml-4 bg-[#ffffff]">
           <CardHeader className="mr-8 ml-8 font-bold">
          
