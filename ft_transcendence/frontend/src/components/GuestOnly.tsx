@@ -17,10 +17,16 @@ export default function GuestOnly({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
 
   // Redirect after the render, never during it.
+  // useEffect(() => {
+  //   // replace() removes this page from the history, so the back arrow does not return to it.
+  //   if (isAuthenticated) router.replace("/home");
+  // }, [isAuthenticated, router]);
+
   useEffect(() => {
-    // replace() removes this page from the history, so the back arrow does not return to it.
-    if (isAuthenticated) router.replace("/home");
-  }, [isAuthenticated, router]);
+    if (!isLoading && isAuthenticated) {
+      router.replace("/home");
+    }
+  }, [isLoading, isAuthenticated, router]);
 
   // Never display the page while checking or redirecting.
   if (isLoading || isAuthenticated) return <SessionLoader />;

@@ -3,6 +3,8 @@ import Header from "@/components/Header";
 import MobileHeader from "@/components/MobileHeader";
 import Sidbar from "@/components/Sidbar";
 import SidbarMobile from "@/components/SidbarMobile";
+//protection of the private pages.
+import RequireAuth from "@/components/RequireAuth";
 
 export default function Layout({
   children,
@@ -10,6 +12,8 @@ export default function Layout({
   children: React.ReactNode;
 }) {
   return (
+    // everything inside needs a logged in user.
+    <RequireAuth>
     <div>
       <Sidbar />
 
@@ -27,5 +31,6 @@ export default function Layout({
         <SidbarMobile />
       </div>
     </div>
+    </RequireAuth>
   );
 }

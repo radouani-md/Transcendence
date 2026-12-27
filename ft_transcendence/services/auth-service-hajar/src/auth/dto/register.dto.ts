@@ -9,30 +9,32 @@ import {
 } from 'class-validator';
 
 export class RegisterDto {
+
   @IsString()
   @IsNotEmpty()
   @MinLength(2)
-  @MaxLength(100)
+  @MaxLength(20)
   fullName!: string;
 
   @IsString()
   @IsNotEmpty()
   @MinLength(3)
-  @MaxLength(15)
+  @MaxLength(20)
   @Matches(/^[a-zA-Z0-9_]+$/)
   username!: string;
 
   @IsEmail()
   @IsNotEmpty()
-  @MaxLength(20)
+  @MaxLength(254)
   email!: string;
 
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
-  @MaxLength(15)
+  @MaxLength(20)
   password!: string;
 
+  @IsNotEmpty()
   @IsIn(['FAN', 'CLUB'])
   role!: 'FAN' | 'CLUB';
 }

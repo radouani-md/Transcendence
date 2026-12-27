@@ -161,15 +161,13 @@ export const translations = {
       // Title of the forgot password page.
       forgotPasswordTitle: "Forgot your password?",
       // Text under this title.
-      forgotPasswordSubtitle:
-        "Enter your email and we will send you a link to choose a new one.",
+      forgotPasswordSubtitle: "Enter your email and we will send you a link to choose a new one.",
       // Button that asks for the link.
       sendResetLink: "Send reset link",
       // Same button while waiting.
       sending: "Sending...",
       // Confirmation, the same for every email.
-      resetLinkSent:
-        "If this email has an account, a reset link has been sent. It expires in 30 minutes.",
+      resetLinkSent: "If this email has an account, a reset link has been sent. It expires in 30 minutes.",
       // Title of the reset page.
       resetPasswordTitle: "Choose a new password",
       // Text under this title.
@@ -181,8 +179,7 @@ export const translations = {
       // Same button while waiting.
       saving: "Saving...",
       // Success message.
-      passwordResetSuccess:
-        "Your password has been changed. You can now log in.",
+      passwordResetSuccess: "Your password has been changed. You can now log in.",
       // Wrong, expired or used link.
       invalidResetLink: "This link is invalid or has expired.",
       // Link to ask again.
@@ -264,6 +261,7 @@ export const translations = {
       openMenu: "Open menu",
       closeMenu: "Close menu",
       changeLanguage: "Change language",
+
     },
 
     footer: {
@@ -628,7 +626,7 @@ export const translations = {
     confirmLogoutDescription: "هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟",
     standings: "الترتيب",
 
-    // =================================
+     // =================================
     // AUTHENTICATION
     // =================================
     auth: {
@@ -639,15 +637,13 @@ export const translations = {
       // Title of the forgot password page.
       forgotPasswordTitle: "هل نسيت كلمة المرور؟",
       // Text under this title.
-      forgotPasswordSubtitle:
-        "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.",
+      forgotPasswordSubtitle: "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.",
       // Button that asks for the link.
       sendResetLink: "إرسال الرابط",
       // Same button while waiting.
       sending: "جارٍ الإرسال...",
       // Confirmation, the same for every email.
-      resetLinkSent:
-        "إذا كان لهذا البريد حساب، فقد تم إرسال الرابط. تنتهي صلاحيته خلال 30 دقيقة.",
+      resetLinkSent: "إذا كان لهذا البريد حساب، فقد تم إرسال الرابط. تنتهي صلاحيته خلال 30 دقيقة.",
       // Title of the reset page.
       resetPasswordTitle: "اختر كلمة مرور جديدة",
       // Text under this title.
@@ -1124,15 +1120,13 @@ export const translations = {
       // Title of the forgot password page.
       forgotPasswordTitle: "Mot de passe oublié ?",
       // Text under this title.
-      forgotPasswordSubtitle:
-        "Saisissez votre e-mail et nous vous enverrons un lien pour en choisir un nouveau.",
+      forgotPasswordSubtitle: "Saisissez votre e-mail et nous vous enverrons un lien pour en choisir un nouveau.",
       // Button that asks for the link.
       sendResetLink: "Envoyer le lien",
       // Same button while waiting.
       sending: "Envoi en cours...",
       // Confirmation, the same for every email.
-      resetLinkSent:
-        "Si un compte existe pour cet e-mail, un lien a été envoyé. Il expire dans 30 minutes.",
+      resetLinkSent: "Si un compte existe pour cet e-mail, un lien a été envoyé. Il expire dans 30 minutes.",
       // Title of the reset page.
       resetPasswordTitle: "Choisissez un nouveau mot de passe",
       // Text under this title.
@@ -1144,8 +1138,7 @@ export const translations = {
       // Same button while waiting.
       saving: "Enregistrement...",
       // Success message.
-      passwordResetSuccess:
-        "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
+      passwordResetSuccess: "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
       // Wrong, expired or used link.
       invalidResetLink: "Ce lien est invalide ou a expiré.",
       // Link to ask again.
