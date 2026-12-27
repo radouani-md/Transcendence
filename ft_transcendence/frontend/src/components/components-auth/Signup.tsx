@@ -229,8 +229,8 @@ export default function Signup() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(event) => setPassword(event.target.value.slice(0, 15))}
-                maxLength={15}
+                onChange={(event) => setPassword(event.target.value.slice(0, 40))}
+                maxLength={40}
                 placeholder={t("enterPassword")}
                 autoComplete="new-password"
                 required
@@ -302,8 +302,8 @@ export default function Signup() {
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value.slice(0, 15))}
-                maxLength={15}
+                onChange={(event) => setConfirmPassword(event.target.value.slice(0, 40))}
+                maxLength={40}
                 placeholder={t("confirmYourPassword")}
                 autoComplete="new-password"
                 required

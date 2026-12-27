@@ -10,11 +10,14 @@ import {
   type ReactNode,
 } from "react";
 
-import type { AuthResponse, AuthContextType } from "@/types/auth";
+import type {
+  AuthResponse,
+  AuthContextType,
+  LoginResult,
+} from "@/types/auth";
 import type { User } from "@/types/user";
 
 const AUTH_API_URL = "/auth";
-
 
 // Create the shared authentication context.
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -23,12 +26,22 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+// Shape returned by the backend when login requires 2FA.
+interface TwoFactorChallengeResponse {
+  requiresTwoFactor: true;
+  challengeToken: string;
+  message: string;
+}
+
 export function AuthProvider({ children }: AuthProviderProps) {
   // Store the currently authenticated user.
   const [user, setUser] = useState<User | null>(null);
 
-  // Store the access token in React memory.
+  // Store the normal access token in React memory.
   const [accessToken, setAccessToken] = useState<string | null>(null);
+
+  // Store the temporary token used only for the 2FA login step.
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
 
   // Track whether the initial session check is running.
   const [isLoading, setIsLoading] = useState(true);
@@ -36,8 +49,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Prevent duplicate session restoration requests.
   const refreshRequest = useRef<Promise<void> | null>(null);
 
-  // Check whether a user is authenticated.
+  // Check whether a user is fully authenticated.
   const isAuthenticated = user !== null && accessToken !== null;
+
+  // Check whether a temporary 2FA challenge is available.
+  const hasTwoFactorChallenge = challengeToken !== null;
 
   // Restore the session when the application first loads.
   useEffect(() => {
@@ -77,7 +93,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   // Authenticate the user using their email and password.
-  async function login(email: string, password: string): Promise<void> {
+  async function login(
+    email: string,
+    password: string,
+  ): Promise<LoginResult> {
     const response = await fetch(`${AUTH_API_URL}/login`, {
       method: "POST",
       headers: {
@@ -88,16 +107,86 @@ export function AuthProvider({ children }: AuthProviderProps) {
     });
 
     // Read the backend response.
-    const data = await response.json();
+    const data:
+      | AuthResponse
+      | TwoFactorChallengeResponse
+      | { message?: string } = await response.json();
 
     // Display the backend error if login fails.
     if (!response.ok) {
       throw new Error(data.message || "Login failed");
     }
 
+    // The password was correct, but the user must complete 2FA.
+    if ("requiresTwoFactor" in data && data.requiresTwoFactor) {
+      if (!data.challengeToken) {
+        throw new Error("The backend did not return a 2FA challenge token");
+      }
+
+      // Store only the temporary challenge.
+      setChallengeToken(data.challengeToken);
+
+      // Do not mark the user as authenticated yet.
+      setUser(null);
+      setAccessToken(null);
+
+      return { requiresTwoFactor: true };
+    }
+
+    // Normal login: the backend returned a real access token and user.
+    if (!("accessToken" in data) || !("user" in data)) {
+      throw new Error("Invalid login response from the server");
+    }
+
+    // Clear any previous 2FA challenge.
+    setChallengeToken(null);
+
     // Save the authenticated user and access token.
     setUser(data.user);
     setAccessToken(data.accessToken);
+
+    return { requiresTwoFactor: false };
+  }
+
+  // Complete login after the user enters their authenticator code.
+  async function verifyTwoFactor(code: string): Promise<void> {
+    // A challenge token must exist before verification.
+    if (!challengeToken) {
+      throw new Error("Your 2FA login session has expired. Please log in again.");
+    }
+
+    const response = await fetch(`${AUTH_API_URL}/2fa/verify`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        challengeToken,
+        code,
+      }),
+    });
+
+    // Read the backend response.
+    const data: AuthResponse | { message?: string } =
+      await response.json();
+
+    // The code may be incorrect or the challenge may have expired.
+    if (!response.ok) {
+      throw new Error(data.message || "2FA verification failed");
+    }
+
+    // Make sure the backend returned a normal authenticated session.
+    if (!("accessToken" in data) || !("user" in data)) {
+      throw new Error("Invalid 2FA verification response from the server");
+    }
+
+    // Save the fully authenticated session.
+    setUser(data.user);
+    setAccessToken(data.accessToken);
+
+    // The temporary challenge is no longer needed.
+    setChallengeToken(null);
   }
 
   // Log out the user and invalidate their refresh token.
@@ -112,9 +201,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw new Error("Logout request failed");
       }
     } finally {
-      // Clear local authentication state.
+      // Clear all local authentication state.
       setUser(null);
       setAccessToken(null);
+      setChallengeToken(null);
     }
   }
 
@@ -124,9 +214,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     accessToken,
     isAuthenticated,
     isLoading,
+    hasTwoFactorChallenge,
     login,
+    verifyTwoFactor,
+
     // SEC-07: lets the settings page save the new token.
     updateAccessToken: setAccessToken,
+
     logout,
   };
 

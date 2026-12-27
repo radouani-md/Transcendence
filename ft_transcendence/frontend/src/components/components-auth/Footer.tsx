@@ -35,7 +35,7 @@ export default function Footer() {
 
               <li>
                 <Link
-                  href="/#featured-matches"
+                  href="/matches"
                   className="transition hover:text-white"
                 >
                   {t("matches")}

@@ -154,40 +154,6 @@ export const translations = {
     // AUTHENTICATION
     // =================================
     auth: {
-      // FE-01: shown while the session is checked.
-      checkingSession: "Checking your session...",
-      // FEAT-01: link on the login page.
-      forgotPassword: "Forgot password?",
-      // Title of the forgot password page.
-      forgotPasswordTitle: "Forgot your password?",
-      // Text under this title.
-      forgotPasswordSubtitle: "Enter your email and we will send you a link to choose a new one.",
-      // Button that asks for the link.
-      sendResetLink: "Send reset link",
-      // Same button while waiting.
-      sending: "Sending...",
-      // Confirmation, the same for every email.
-      resetLinkSent: "If this email has an account, a reset link has been sent. It expires in 30 minutes.",
-      // Title of the reset page.
-      resetPasswordTitle: "Choose a new password",
-      // Text under this title.
-      resetPasswordSubtitle: "Use at least 8 characters.",
-      // Label of the field.
-      newPassword: "New password",
-      // Button that saves the password.
-      resetPasswordButton: "Save new password",
-      // Same button while waiting.
-      saving: "Saving...",
-      // Success message.
-      passwordResetSuccess: "Your password has been changed. You can now log in.",
-      // Wrong, expired or used link.
-      invalidResetLink: "This link is invalid or has expired.",
-      // Link to ask again.
-      requestNewLink: "Request a new link",
-      // SEC-06: shown after a 429 answer.
-      tooManyAttempts: "Too many attempts. Please try again later.",
-      // Any other error.
-      requestFailed: "Something went wrong. Please try again.",
       loginSubtitle: "The Ultimate Fan Hub for a Global Community",
 
       emailAddress: "Email Address",
@@ -249,6 +215,25 @@ export const translations = {
       loginFailed: "Login failed. Please try again.",
       creatingAccount: "Creating account...",
       registrationFailed: "Registration failed. Please try again.",
+      checkingSession: "Checking your session...",
+      forgotPassword: "Forgot password?",
+      forgotPasswordTitle: "Forgot your password?",
+      forgotPasswordSubtitle:
+        "Enter your email address and we'll send you a link to reset your password.",
+      sendResetLink: "Send reset link",
+      sending: "Sending...",
+      resetLinkSent:
+        "If an account with that email exists, a password reset link has been sent.",
+      resetPasswordTitle: "Create a new password",
+      resetPasswordSubtitle: "Choose a new password for your account.",
+      newPassword: "New password",
+      confirmPassword: "Confirm new password",
+      resetPasswordButton: "Reset password",
+      passwordResetSuccess: "Your password has been successfully reset.",
+      passwordResetFailed: "Unable to reset your password. Please try again.",
+      passwordsDoNotMatch: "Passwords do not match.",
+      invalidResetToken: "This password reset link is invalid or has expired.",
+      saving: "Saving...",
     },
 
     navbar: {
@@ -261,7 +246,6 @@ export const translations = {
       openMenu: "Open menu",
       closeMenu: "Close menu",
       changeLanguage: "Change language",
-
     },
 
     footer: {
@@ -305,6 +289,12 @@ export const translations = {
       won: "Won",
       points: "Points",
       viewFull: "View Full Standings",
+      chooseLeague: "Choose a league",
+      premierLeague: "Premier League",
+      laLiga: "La Liga",
+      loading: "Loading standings...",
+      error: "The standings are not available right now.",
+      retry: "Try again",
     },
 
     featuredMatches: {
@@ -326,10 +316,8 @@ export const translations = {
       chooseDescription: "Select a competition to explore its standings.",
       premierLeague: "Premier League",
       laLiga: "La Liga",
-      championsLeague: "Champions League",
       premierDescription: "England's top-flight football competition",
       laLigaDescription: "Spain's top-flight football competition",
-      championsDescription: "Europe's premier club football competition",
       season: "2026/27 Season",
       currentStage: "Current stage",
       matchweek: "Matchweek",
@@ -352,6 +340,9 @@ export const translations = {
       positions56: "Positions 5–6",
       otherPositions: "Other positions",
       team: "Club",
+      loading: "Loading standings...",
+      error: "The standings are not available right now.",
+      retry: "Try again",
     },
 
     Profile: {
@@ -609,46 +600,11 @@ export const translations = {
     logout: "تسجيل الخروج",
     confirmLogoutTitle: "تسجيل الخروج؟",
     confirmLogoutDescription: "هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟",
-    standings: "الترتيب",
 
-     // =================================
+    // =================================
     // AUTHENTICATION
     // =================================
     auth: {
-      // FE-01: shown while the session is checked.
-      checkingSession: "جارٍ التحقق من جلستك...",
-      // FEAT-01: link on the login page.
-      forgotPassword: "هل نسيت كلمة المرور؟",
-      // Title of the forgot password page.
-      forgotPasswordTitle: "هل نسيت كلمة المرور؟",
-      // Text under this title.
-      forgotPasswordSubtitle: "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.",
-      // Button that asks for the link.
-      sendResetLink: "إرسال الرابط",
-      // Same button while waiting.
-      sending: "جارٍ الإرسال...",
-      // Confirmation, the same for every email.
-      resetLinkSent: "إذا كان لهذا البريد حساب، فقد تم إرسال الرابط. تنتهي صلاحيته خلال 30 دقيقة.",
-      // Title of the reset page.
-      resetPasswordTitle: "اختر كلمة مرور جديدة",
-      // Text under this title.
-      resetPasswordSubtitle: "استخدم 8 أحرف على الأقل.",
-      // Label of the field.
-      newPassword: "كلمة المرور الجديدة",
-      // Button that saves the password.
-      resetPasswordButton: "حفظ كلمة المرور",
-      // Same button while waiting.
-      saving: "جارٍ الحفظ...",
-      // Success message.
-      passwordResetSuccess: "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
-      // Wrong, expired or used link.
-      invalidResetLink: "هذا الرابط غير صالح أو انتهت صلاحيته.",
-      // Link to ask again.
-      requestNewLink: "طلب رابط جديد",
-      // SEC-06: shown after a 429 answer.
-      tooManyAttempts: "محاولات كثيرة جدًا. يرجى المحاولة لاحقًا.",
-      // Any other error.
-      requestFailed: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
       loginSubtitle: "وجهتك المثالية لعشاق كرة القدم حول العالم",
 
       emailAddress: "البريد الإلكتروني",
@@ -708,6 +664,27 @@ export const translations = {
       loginFailed: "فشل تسجيل الدخول. يُرجى المحاولة مرة أخرى.",
       creatingAccount: "جارٍ إنشاء الحساب...",
       registrationFailed: "فشل إنشاء الحساب. يرجى المحاولة مرة أخرى.",
+      checkingSession: "جارٍ التحقق من جلستك...",
+      forgotPassword: "هل نسيت كلمة المرور؟",
+      forgotPasswordTitle: "هل نسيت كلمة المرور؟",
+      forgotPasswordSubtitle:
+        "أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.",
+      sendResetLink: "إرسال رابط إعادة التعيين",
+      sending: "جارٍ الإرسال...",
+      resetLinkSent:
+        "إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد تم إرسال رابط إعادة تعيين كلمة المرور.",
+      resetPasswordTitle: "إنشاء كلمة مرور جديدة",
+      resetPasswordSubtitle: "اختر كلمة مرور جديدة لحسابك.",
+      newPassword: "كلمة المرور الجديدة",
+      confirmPassword: "تأكيد كلمة المرور الجديدة",
+      resetPasswordButton: "إعادة تعيين كلمة المرور",
+      passwordResetSuccess: "تمت إعادة تعيين كلمة المرور بنجاح.",
+      passwordResetFailed:
+        "تعذرت إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى.",
+      passwordsDoNotMatch: "كلمتا المرور غير متطابقتين.",
+      invalidResetToken:
+        "رابط إعادة تعيين كلمة المرور غير صالح أو انتهت صلاحيته.",
+      saving: "جارٍ الحفظ...",
     },
 
     navbar: {
@@ -763,6 +740,12 @@ export const translations = {
       won: "فاز",
       points: "النقاط",
       viewFull: "عرض الترتيب الكامل",
+      chooseLeague: "اختر الدوري",
+      premierLeague: "الدوري الإنجليزي الممتاز",
+      laLiga: "الدوري الإسباني",
+      loading: "جارٍ تحميل الترتيب...",
+      error: "الترتيب غير متاح حاليًا.",
+      retry: "حاول مرة أخرى",
     },
 
     featuredMatches: {
@@ -784,10 +767,8 @@ export const translations = {
       chooseDescription: "اختر بطولة لاستكشاف ترتيب فرقها.",
       premierLeague: "الدوري الإنجليزي الممتاز",
       laLiga: "الدوري الإسباني",
-      championsLeague: "دوري أبطال أوروبا",
       premierDescription: "أعلى مسابقة لكرة القدم في إنجلترا",
       laLigaDescription: "أعلى مسابقة لكرة القدم في إسبانيا",
-      championsDescription: "أبرز بطولة للأندية في أوروبا",
       season: "موسم 2026/27",
       currentStage: "المرحلة الحالية",
       matchweek: "الجولة",
@@ -810,6 +791,9 @@ export const translations = {
       positions56: "المراكز 5–6",
       otherPositions: "المراكز الأخرى",
       team: "النادي",
+      loading: "جارٍ تحميل الترتيب...",
+      error: "الترتيب غير متاح حاليًا.",
+      retry: "حاول مرة أخرى",
     },
 
     Profile: {
@@ -1082,40 +1066,6 @@ export const translations = {
     //auth
 
     auth: {
-      // FE-01: shown while the session is checked.
-      checkingSession: "Vérification de votre session...",
-      // FEAT-01: link on the login page.
-      forgotPassword: "Mot de passe oublié ?",
-      // Title of the forgot password page.
-      forgotPasswordTitle: "Mot de passe oublié ?",
-      // Text under this title.
-      forgotPasswordSubtitle: "Saisissez votre e-mail et nous vous enverrons un lien pour en choisir un nouveau.",
-      // Button that asks for the link.
-      sendResetLink: "Envoyer le lien",
-      // Same button while waiting.
-      sending: "Envoi en cours...",
-      // Confirmation, the same for every email.
-      resetLinkSent: "Si un compte existe pour cet e-mail, un lien a été envoyé. Il expire dans 30 minutes.",
-      // Title of the reset page.
-      resetPasswordTitle: "Choisissez un nouveau mot de passe",
-      // Text under this title.
-      resetPasswordSubtitle: "Utilisez au moins 8 caractères.",
-      // Label of the field.
-      newPassword: "Nouveau mot de passe",
-      // Button that saves the password.
-      resetPasswordButton: "Enregistrer le mot de passe",
-      // Same button while waiting.
-      saving: "Enregistrement...",
-      // Success message.
-      passwordResetSuccess: "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
-      // Wrong, expired or used link.
-      invalidResetLink: "Ce lien est invalide ou a expiré.",
-      // Link to ask again.
-      requestNewLink: "Demander un nouveau lien",
-      // SEC-06: shown after a 429 answer.
-      tooManyAttempts: "Trop de tentatives. Veuillez réessayer plus tard.",
-      // Any other error.
-      requestFailed: "Une erreur est survenue. Veuillez réessayer.",
       loginSubtitle:
         "Le meilleur espace pour les passionnés de football du monde entier",
 
@@ -1183,6 +1133,29 @@ export const translations = {
       changeLanguage: "Changer de langue",
       signingIn: "Connexion en cours...",
       loginFailed: "Échec de la connexion. Veuillez réessayer.",
+      checkingSession: "Vérification de votre session...",
+      forgotPassword: "Mot de passe oublié ?",
+      forgotPasswordTitle: "Mot de passe oublié ?",
+      forgotPasswordSubtitle:
+        "Entrez votre adresse e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+      sendResetLink: "Envoyer le lien de réinitialisation",
+      sending: "Envoi en cours...",
+      resetLinkSent:
+        "Si un compte associé à cette adresse e-mail existe, un lien de réinitialisation a été envoyé.",
+      resetPasswordTitle: "Créer un nouveau mot de passe",
+      resetPasswordSubtitle:
+        "Choisissez un nouveau mot de passe pour votre compte.",
+      newPassword: "Nouveau mot de passe",
+      confirmPassword: "Confirmer le nouveau mot de passe",
+      resetPasswordButton: "Réinitialiser le mot de passe",
+      passwordResetSuccess:
+        "Votre mot de passe a été réinitialisé avec succès.",
+      passwordResetFailed:
+        "Impossible de réinitialiser votre mot de passe. Veuillez réessayer.",
+      passwordsDoNotMatch: "Les mots de passe ne correspondent pas.",
+      invalidResetToken:
+        "Ce lien de réinitialisation est invalide ou a expiré.",
+      saving: "Enregistrement...",
     },
     navbar: {
       home: "Accueil",
@@ -1238,6 +1211,12 @@ export const translations = {
       won: "Gagnés",
       points: "Points",
       viewFull: "Voir le classement complet",
+      chooseLeague: "Choisir un championnat",
+      premierLeague: "Premier League",
+      laLiga: "La Liga",
+      loading: "Chargement du classement...",
+      error: "Le classement n'est pas disponible pour le moment.",
+      retry: "Réessayer",
     },
 
     featuredMatches: {
@@ -1261,10 +1240,8 @@ export const translations = {
         "Sélectionnez un championnat pour consulter son classement.",
       premierLeague: "Premier League",
       laLiga: "La Liga",
-      championsLeague: "Ligue des champions",
       premierDescription: "Le championnat de première division anglaise",
       laLigaDescription: "Le championnat de première division espagnole",
-      championsDescription: "La principale compétition européenne de clubs",
       season: "Saison 2026/27",
       currentStage: "Phase actuelle",
       matchweek: "Journée",
@@ -1287,6 +1264,9 @@ export const translations = {
       positions24: "Places 2 à 4",
       positions56: "Places 5 à 6",
       otherPositions: "Autres places",
+      loading: "Chargement du classement...",
+      error: "Le classement n'est pas disponible pour le moment.",
+      retry: "Réessayer",
     },
 
     Matches: {

@@ -1,106 +1,77 @@
 "use client";
 
-// React hooks and the type of the submit event.
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-// Client side navigation link.
 import Link from "next/link";
-// Translated texts.
 import { useTranslations } from "next-intl";
-// API call that saves the new password.
 import { resetPassword } from "@/lib/api/passwordReset";
-// Shared card layout.
 import AuthCard from "./AuthCard";
 
-// The four things this page can display.
 type View = "checking" | "form" | "invalid" | "done";
 
-// FEAT-01: page opened from the link in the email.
 export default function ResetPassword() {
-  // Texts of the auth section.
   const t = useTranslations("auth");
-  // Secret token of the link, kept only in memory.
   const token = useRef("");
-  // What is displayed now.
   const [view, setView] = useState<View>("checking");
-  // New password typed by the user.
   const [newPassword, setNewPassword] = useState("");
-  // Second typing of the new password.
   const [confirmPassword, setConfirmPassword] = useState("");
-  // Error message, empty when there is none.
   const [error, setError] = useState("");
-  // True while we wait for the server.
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Runs once when the page opens.
+  // Separate visibility state for each password field.
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   useEffect(() => {
-    // Token already read, nothing to do.
     if (token.current) return;
 
-    // Read the token after the # (this part is never sent to the server, so it is not in the logs).
     const value = new URLSearchParams(window.location.hash.slice(1)).get("token");
-    // The page was opened without a link.
+
     if (!value) {
       setView("invalid");
       return;
     }
 
-    // Remember the token for the submit.
     token.current = value;
-    // Remove the token from the address bar and the history.
     window.history.replaceState(null, "", window.location.pathname);
-    // The link has a token, display the form.
     setView("form");
   }, []);
 
-  // Called when the form is submitted.
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    // Stop the browser from reloading the page.
     event.preventDefault();
-    // Clear the previous error.
     setError("");
 
-    // Check the two passwords before calling the server.
     if (newPassword !== confirmPassword) {
       setError(t("passwordsDoNotMatch"));
       return;
     }
 
-    // Disable the button to avoid a double submit.
     setIsSubmitting(true);
 
     try {
-      // Send the token and the new password.
       const status = await resetPassword(
         token.current,
         newPassword,
         confirmPassword,
       );
-      // The password was changed.
+
       if (status === 200) setView("done");
-      // The link is wrong, expired or already used.
       else if (status === 400) setView("invalid");
-      // Show a special message when there were too many attempts.
       else setError(t(status === 429 ? "tooManyAttempts" : "requestFailed"));
-    // The server could not be reached.
     } catch {
       setError(t("requestFailed"));
-    // Always enable the button again.
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    // Shared card with the texts of this page.
     <AuthCard title={t("resetPasswordTitle")} subtitle={t("resetPasswordSubtitle")}>
-      {/* Success message */}
       {view === "done" && (
         <p role="status" className="text-center text-sm text-green-600">
           {t("passwordResetSuccess")}
         </p>
       )}
 
-      {/* Bad link: offer to ask for a new one */}
       {view === "invalid" && (
         <div role="alert" className="text-center text-sm text-red-600">
           <p>{t("invalidResetLink")}</p>
@@ -113,58 +84,138 @@ export default function ResetPassword() {
         </div>
       )}
 
-      {/* New password form */}
       {view === "form" && (
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            {/* Label linked to the field below */}
             <label
               htmlFor="newPassword"
               className="mb-2 block text-sm font-semibold text-gray-700"
             >
               {t("newPassword")}
             </label>
-            {/* Controlled field: its value lives in the React state */}
-            <input
-              id="newPassword"
-              type="password"
-              value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
-              // Helps the browser and password managers.
-              autoComplete="new-password"
-              // Same limits as the backend.
-              minLength={8}
-              maxLength={72}
-              required
-              className="auth-input"
-            />
+
+            {/* Password field with show/hide button. */}
+            <div className="relative">
+              <input
+                id="newPassword"
+                type={showNewPassword ? "text" : "password"}
+                value={newPassword}
+                onChange={(event) =>
+                  setNewPassword(event.target.value.slice(0, 40))
+                }
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={40}
+                required
+                className="auth-input pr-12"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowNewPassword((previous) => !previous)}
+                aria-label={showNewPassword ? "Hide password" : "Show password"}
+                aria-pressed={showNewPassword}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+              >
+                {showNewPassword ? (
+                  // Eye with a slash: password is visible.
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="h-5 w-5"
+                  >
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+                    <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 9 4 10 7-0.4 1.3-1.4 2.7-2.8 3.8" />
+                    <path d="M6.2 6.2C4.1 7.4 2.5 9.3 2 12c1 3 5 7 10 7 1.5 0 2.8-.3 4-.9" />
+                  </svg>
+                ) : (
+                  // Normal eye: password is hidden.
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="h-5 w-5"
+                  >
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
 
           <div>
-            {/* Label linked to the field below */}
             <label
               htmlFor="confirmPassword"
               className="mb-2 block text-sm font-semibold text-gray-700"
             >
               {t("confirmPassword")}
             </label>
-            {/* Controlled field: its value lives in the React state */}
-            <input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              // Helps the browser and password managers.
-              autoComplete="new-password"
-              // Same limits as the backend.
-              minLength={8}
-              maxLength={72}
-              required
-              className="auth-input"
-            />
+
+            {/* Confirmation field with its own show/hide button. */}
+            <div className="relative">
+              <input
+                id="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(event) =>
+                  setConfirmPassword(event.target.value.slice(0, 40))
+                }
+                autoComplete="new-password"
+                minLength={8}
+                maxLength={40}
+                required
+                className="auth-input pr-12"
+              />
+
+              <button
+                type="button"
+                onClick={() =>
+                  setShowConfirmPassword((previous) => !previous)
+                }
+                aria-label={
+                  showConfirmPassword ? "Hide password" : "Show password"
+                }
+                aria-pressed={showConfirmPassword}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+              >
+                {showConfirmPassword ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="h-5 w-5"
+                  >
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+                    <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 9 4 10 7-0.4 1.3-1.4 2.7-2.8 3.8" />
+                    <path d="M6.2 6.2C4.1 7.4 2.5 9.3 2 12c1 3 5 7 10 7 1.5 0 2.8-.3 4-.9" />
+                  </svg>
+                ) : (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="h-5 w-5"
+                  >
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* Submit button, disabled while waiting */}
           <button
             type="submit"
             disabled={isSubmitting}
@@ -173,7 +224,6 @@ export default function ResetPassword() {
             {t(isSubmitting ? "saving" : "resetPasswordButton")}
           </button>
 
-          {/* Error message, read aloud by screen readers */}
           {error && (
             <p role="alert" className="text-center text-sm text-red-600">
               {error}
