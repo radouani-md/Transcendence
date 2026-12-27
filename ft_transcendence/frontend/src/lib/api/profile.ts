@@ -283,6 +283,3 @@ export async function  getFollowing(token: string | null, userId: string) {
 
   return response.json();
 }
-
-  return response.json();
-} 
