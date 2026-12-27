@@ -4,6 +4,7 @@ import {
     Get,
     Patch,
     Delete,
+    ParseIntPipe,
     Body, 
     Req,
     Headers,
@@ -58,6 +59,113 @@ export class ProfileController {
         }
 
         return this.profileService.createProfile(userId);
+    }
+
+    @Post("follow/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async AddFollow(
+        @Param("userId") followingId: string,
+        @Req() req: AuthenticateReqoust
+    ) {
+
+        const followerId = req.user?.id;
+
+        if (!followerId)
+            throw new UnauthorizedException();
+
+        return this.profileService.addFollow(
+            followerId,
+            followingId
+        );
+    }
+
+    @Get("follow/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async GetFollow(
+        @Param("userId") followingId: string,
+        @Req() req: AuthenticateReqoust
+    ) {
+
+        const followerId = req.user?.id;
+
+        if (!followerId)
+            throw new UnauthorizedException();
+
+        return this.profileService.getFollow(
+            followerId,
+            followingId
+        );
+    }
+
+    @Get("/followers/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async GetFollowers(
+        @Param("userId") frindeId: string,
+        @Req() req: AuthenticateReqoust,
+    ) {
+        let UserId;
+        if (frindeId != null) {
+            UserId = frindeId; 
+        } else {
+            UserId = req.user?.id; 
+        }
+        if (!UserId)
+            throw new UnauthorizedException();          
+
+
+        return this.profileService.getFollowers(UserId);
+    }
+
+    @Get("/following/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async GetFollowing(
+        @Param("userId") frindeId: string,
+        @Req() req: AuthenticateReqoust,
+    ) {
+        let UserId;
+        if (frindeId != null) {
+            UserId = frindeId; 
+        } else {
+            UserId = req.user?.id; 
+        }
+        if (!UserId)
+            throw new UnauthorizedException();          
+
+
+        return this.profileService.getFollowing(UserId);
+    }
+
+    @Get("/me/follow/count")
+    @UseGuards(ProfileAuthGuard)
+    async GetMyFollowCount(
+        @Req() req: AuthenticateReqoust,
+    ) {
+        const UserId = req.user?.id; 
+        if (!UserId)
+            throw new UnauthorizedException();
+
+        return this.profileService.getFollowCount(UserId);
+    }
+
+    @Get("follow/count/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async GetFollowCount(
+        @Param("userId") UserId: string,
+    ) {
+        if (!UserId)
+            throw new UnauthorizedException();
+
+        return this.profileService.getFollowCount(UserId);
+    }
+
+    @Delete("follow/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async removeFollow(@Param("userId") followingId: string, @Req() req: AuthenticateReqoust) {
+        const followerId = req.user?.id; 
+        if (!followerId)
+            throw new UnauthorizedException();
+        
+        return await this.profileService.removeFollow(followerId, followingId);
     }
 
     @Get("users/:usreId")
@@ -242,6 +350,23 @@ export class ProfileController {
         }
 
         return this.profileService.getPhotos(userId);
+    }
+
+    @Delete("/me/photo/:photoId")
+    @UseGuards(ProfileAuthGuard)
+    async removePhoto(@Param("photoId", ParseIntPipe) photoId: number, @Req() req: AuthenticateReqoust) {
+        const userId = req.user?.id;
+
+        if (!userId) {
+            throw new UnauthorizedException();
+        }
+
+        if (!photoId) {
+            throw new UnauthorizedException();
+        }
+
+        return this.profileService.removePhoto(photoId, userId)
+
     }
 
 

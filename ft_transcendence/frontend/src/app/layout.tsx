@@ -73,7 +73,7 @@ export default async function RootLayout({
       dir={locale === "ar" ? "rtl" : "ltr"}
       className="h-full antialiased"
     >
-      <body className="font-sans">
+      <body className="font-sans" suppressHydrationWarning> // add youssef suppressHydrationWarning
         <NextIntlClientProvider>
           <Providers>
             {children}

@@ -49,7 +49,7 @@ export default function ImagePhoto({
               event.stopPropagation();
               setOpen(!isopen);
             }}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-white transition "
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white hover:text-[#92b6e1] transition "
           >
             <Ellipsis className="w-6 h-6" strokeWidth={3}/>
           </button>
