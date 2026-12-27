@@ -36,6 +36,7 @@ export class ProfileService {
         });
     }
 
+
     
 
     async updateBio(userId: string | undefined, newBio: string | undefined) {
@@ -118,21 +119,322 @@ export class ProfileService {
         });
     }
 
-    // async getSavePost(userId: string) {
-    //     const profile = await this.getProfile(userId);
-    //     if (!profile){
-    //         throw new NotFoundException("Profile not found");
+    async removePhoto(photoId: number, userId: string) {
+        const profile = await this.getProfile(userId);
+
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        const photo = await this.prisma.profilePhoto.findFirst({
+            where: {
+                id: photoId,
+                profileId: profile.id,
+            },
+        });
+
+        if (!photo) {
+            throw new NotFoundException("Photo not found");
+        }
+
+        return this.prisma.profilePhoto.delete({
+            where: {
+                id: photo.id,
+            },
+        });
+    }
+
+    // async addFollow(FollowersId : string, FollowingId : string) {
+    //     const profileFollowing = await this.getProfile(FollowingId);
+    //     const profileFollowers = await this.getProfile(FollowersId);
+
+    //     if (FollowersId === FollowingId) {
+    //         throw new BadRequestException(
+    //             "You cannot follow yourself"
+    //         );
     //     }
 
-    //     return this.prisma.savedPost.findMany({
-    //         where: {
-    //             profileId: profile.id,
-    //         },
-    //         orderBy: {
-    //             createdAt: "desc",
+    //     if (!profileFollowing || !profileFollowers) {
+    //         throw new NotFoundException("Profile not found");
+    //     }
+    //     return this.prisma.follow.create({
+    //         data: {
+    //             followerId: profileFollowers?.id,
+    //             followingId: profileFollowing?.id,
     //         },
     //     });
     // }
+
+    async addFollow(followerId: string, followingId: string) {
+
+        const profileFollower = await this.getProfile(followerId);
+        const profileFollowing = await this.getProfile(followingId);
+
+        if (!profileFollower || !profileFollowing) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        if (followerId === followingId) {
+            throw new BadRequestException("You cannot follow yourself");
+        }
+
+        return this.prisma.follow.upsert({
+            where: {
+                followerId_followingId: {
+                    followerId: profileFollower.id,
+                    followingId: profileFollowing.id,
+                },
+            },
+            update: {},
+            create: {
+                followerId: profileFollower.id,
+                followingId: profileFollowing.id,
+            },
+        });
+    }
+
+    async getFollow(followerId: string, followingId: string) {
+
+        const profileFollower = await this.getProfile(followerId);
+        const profileFollowing = await this.getProfile(followingId);
+
+        if (!profileFollower || !profileFollowing) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        if (followerId === followingId) {
+            throw new BadRequestException("You cannot follow yourself");
+        }
+
+        const follow = await this.prisma.follow.findUnique({
+            where: {
+                followerId_followingId: {
+                    followerId: profileFollower.id,
+                    followingId: profileFollowing.id,
+                },
+            },
+        });
+
+        return {
+            isFollowing: follow !== null
+        };
+    }
+
+    async getFollowers(userId: string) {
+        const profile = await this.getProfile(userId);
+
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        // 1. Get follow relationships
+        const follows = await this.prisma.follow.findMany({
+            where: {
+            followingId: profile.id,
+            },
+            select: {
+            followerId: true,
+            },
+        });
+
+        // 2. Extract profile IDs
+        const followerIds = follows.map(
+            (follow) => follow.followerId
+        );
+
+        // 3. Get follower profiles
+        const profiles = await this.prisma.profile.findMany({
+            where: {
+            id: {
+                in: followerIds,
+            },
+            },
+            select: {
+            userId: true,
+            avatarUrl: true,
+            },
+        });
+
+        if (profiles.length === 0) {
+            return [];
+        }
+
+        // 4. Extract Auth user IDs
+        const userIds = profiles.map(
+            (profile) => profile.userId
+        );
+
+        // 5. Fetch users from Auth Service
+        const response = await fetch(
+            `http://auth-service-hajar:3000/auth/internal/users/batch`,
+            {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ userIds }),
+            signal: AbortSignal.timeout(5000),
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch users from Auth Service");
+        }
+
+        const users: {
+            id: string;
+            fullName: string;
+            username: string;
+        }[] = await response.json();
+
+        // 6. Create lookup Map
+        const usersMap = new Map(
+            users.map((user) => [user.id, user])
+        );
+
+        // 7. Merge Auth and Profile data
+        return profiles.flatMap((profile) => {
+            const user = usersMap.get(profile.userId);
+
+            if (!user) return [];
+
+            return [{
+            userId: profile.userId,
+            fullName: user.fullName,
+            username: user.username,
+            avatarUrl: profile.avatarUrl,
+            }];
+        });
+    }
+
+   async getFollowing(userId: string) {
+        const profile = await this.getProfile(userId);
+
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        // 1. Get follow relationships
+        const follows = await this.prisma.follow.findMany({
+            where: {
+                followerId: profile.id,
+            },
+            select: {
+                followingId: true,
+            },
+        });
+
+        // 2. Extract profile IDs
+        const followingIds = follows.map(
+            (follow) => follow.followingId
+        );
+
+        // 3. Get following profiles
+        const profiles = await this.prisma.profile.findMany({
+            where: {
+            id: {
+                in: followingIds,
+            },
+            },
+            select: {
+                userId: true,
+                avatarUrl: true,
+            },
+        });
+
+        if (profiles.length === 0) {
+            return [];
+        }
+
+        // 4. Extract Auth user IDs
+        const userIds = profiles.map(
+            (profile) => profile.userId
+        );
+
+        // 5. Fetch users from Auth Service
+        const response = await fetch(
+            `http://auth-service-hajar:3000/auth/internal/users/batch`,
+            {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ userIds }),
+            signal: AbortSignal.timeout(5000),
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch users from Auth Service");
+        }
+
+        const users: {
+            id: string;
+            fullName: string;
+            username: string;
+        }[] = await response.json();
+
+        // 6. Create lookup Map
+        const usersMap = new Map(
+            users.map((user) => [user.id, user])
+        );
+
+        // 7. Merge Auth and Profile data
+        return profiles.flatMap((profile) => {
+            const user = usersMap.get(profile.userId);
+
+            if (!user) return [];
+
+            return [{
+                userId: profile.userId,
+                fullName: user.fullName,
+                username: user.username,
+                avatarUrl: profile.avatarUrl,
+            }];
+        });
+    }
+
+    async getFollowCount(userId: string) {
+
+        const profile = await this.getProfile(userId);
+
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        const followers = await this.prisma.follow.count({
+            where: {
+                followingId: profile.id,
+            },
+        });
+
+        const following = await this.prisma.follow.count({
+            where: {
+                followerId: profile.id,
+            },
+        });
+
+        return {
+            followers,
+            following,
+        };
+    }
+
+    async removeFollow(followerId: string, followingId: string) {
+        const profileFollower = await this.getProfile(followerId);
+        const profileFollowing = await this.getProfile(followingId);
+
+        if (!profileFollower || !profileFollowing) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        await this.prisma.follow.deleteMany({
+            where: {
+                followerId: profileFollower?.id,
+                followingId: profileFollowing?.id,
+            },
+        });
+    }
 
 
     async uploadPhoto(userId: string, imageUrl: string) {
