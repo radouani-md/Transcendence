@@ -10,6 +10,11 @@ export interface AuthResponse {
   user: User;
 }
 
+// Describes the two possible outcomes of a login attempt.
+export type LoginResult =
+  | { requiresTwoFactor: true }
+  | { requiresTwoFactor: false };
+
 // Describes the authentication information and actions shared by AuthContext.
 export interface AuthContextType {
   // Information about the currently authenticated user.
@@ -24,8 +29,15 @@ export interface AuthContextType {
   // Indicates whether the initial session check is running.
   isLoading: boolean;
 
+  // Indicates whether a temporary 2FA login challenge is available.
+  hasTwoFactorChallenge: boolean;
+
   // Log in using the user's email and password.
-  login: (email: string, password: string) => Promise<void>;
+  // The result tells the Login page whether 2FA verification is required.
+  login: (email: string, password: string) => Promise<LoginResult>;
+
+  // Complete login by verifying the authenticator code.
+  verifyTwoFactor: (code: string) => Promise<void>;
 
   // Replace the access token after a password change.
   updateAccessToken: (accessToken: string) => void;

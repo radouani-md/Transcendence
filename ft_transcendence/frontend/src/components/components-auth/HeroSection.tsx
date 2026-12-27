@@ -55,7 +55,7 @@ export default function HeroSection() {
           </Link>
 
           <Link
-            href="#featured-matches"
+            href="/matches"
             className="rounded-lg border border-white/50 px-8 py-4 font-bold text-white transition hover:bg-white/10"
           >
             {t("explore")}

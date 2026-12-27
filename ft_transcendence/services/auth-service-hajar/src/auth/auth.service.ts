@@ -20,6 +20,9 @@ import { createHash, randomBytes } from "crypto";
 import { Logger } from "@nestjs/common";
 // Type of the role.
 import type { UserRole } from "../../generated/prisma/enums";
+//2FA
+import { TwoFactorService } from "./services/two-factor.service";
+import { isUUID } from "class-validator";
 
 // Attempts are counted during 15 minutes.
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
@@ -50,6 +53,8 @@ export class AuthService {
     private readonly mailService: MailService,
     // Profile creation.
     private readonly profileClient: ProfileClientService,
+    // 2FA: Generates QR codes and protects authenticator secrets.
+    private readonly twoFactorService: TwoFactorService,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -65,27 +70,29 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(registerDto.password, 12);
 
-    const user = await this.prisma.user.create({
-      data: {
-        fullName: registerDto.fullName,
-        username: registerDto.username,
-        email: registerDto.email,
-        password: hashedPassword,
-        role: registerDto.role,
-      },
-      select: {
-        id: true,
-        fullName: true,
-        username: true,
-        email: true,
-        role: true,
-        createdAt: true,
-      },
-    // ACC-05: a duplicate value answers 409 instead of 500.
-    }).catch((error) =>
-      // Message sent to the client.
-      rethrowDuplicate(error, "Email or username already exists"),
-    );
+    const user = await this.prisma.user
+      .create({
+        data: {
+          fullName: registerDto.fullName,
+          username: registerDto.username,
+          email: registerDto.email,
+          password: hashedPassword,
+          role: registerDto.role,
+        },
+        select: {
+          id: true,
+          fullName: true,
+          username: true,
+          email: true,
+          role: true,
+          createdAt: true,
+        },
+        // ACC-05: a duplicate value answers 409 instead of 500.
+      })
+      .catch((error) =>
+        // Message sent to the client.
+        rethrowDuplicate(error, "Email or username already exists"),
+      );
 
     // ACC-03: if the profile fails, the user is removed.
     await this.profileClient.createProfileOrRemoveUser(user.id);
@@ -109,13 +116,11 @@ export class AuthService {
   async login(loginDto: LoginDto, ip: string) {
     // One counter per IP and account.
     const attemptKey = `login:${ip}:${loginDto.email.toLowerCase()}`;
+
     // Count this attempt, throws 429 when there are too many.
     this.attemptLimiter.hit(
-      // Which counter to use.
       attemptKey,
-      // Maximum number of attempts.
       MAX_PASSWORD_ATTEMPTS,
-      // Length of the window.
       ATTEMPT_WINDOW_MS,
     );
 
@@ -138,14 +143,292 @@ export class AuthService {
       throw new UnauthorizedException("Invalid email or password");
     }
 
-    // Correct password: forget the failed attempts.
+    // Correct password: forget the failed password attempts.
     this.attemptLimiter.reset(attemptKey);
 
-    // Put the session version in the token.
+    // 2FA: Do not create a normal session before the second factor.
+    if (user.twoFactorEnabled) {
+      const challengeSecret = process.env.TWO_FACTOR_CHALLENGE_SECRET;
+
+      if (!challengeSecret || !/^[0-9a-fA-F]{64}$/.test(challengeSecret)) {
+        throw new Error(
+          "TWO_FACTOR_CHALLENGE_SECRET must contain exactly 64 hexadecimal characters",
+        );
+      }
+
+      // This token is only for completing the second login step.
+      // It is signed with a different secret from normal access tokens.
+      const challengeToken = await this.jwtService.signAsync(
+        {
+          sub: user.id,
+          purpose: "2fa-login",
+        },
+        {
+          secret: Buffer.from(challengeSecret, "hex"),
+          expiresIn: "5m",
+        },
+      );
+
+      return {
+        requiresTwoFactor: true,
+        challengeToken,
+        message: "Two-factor verification required",
+      };
+    }
+
+    // 2FA is disabled: continue with the normal login flow.
     const accessToken = await this.signAccessToken(user, user.sessionVersion);
 
     const refreshToken = await this.refreshTokenService.create(user.id);
 
+    return {
+      message: "Login successful",
+      accessToken,
+      refreshToken,
+      tokenType: "Bearer",
+      expiresIn: 86400,
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt,
+      },
+    };
+  }
+
+  // 2FA: Start authenticator enrollment.
+  async setupTwoFactor(userId: string) {
+    // Find the account belonging to the authenticated user.
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        twoFactorEnabled: true,
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    // Do not start enrollment if 2FA is already active.
+    if (user.twoFactorEnabled) {
+      throw new BadRequestException("2FA is already enabled");
+    }
+
+    // Generate a new secret, encrypt it and create its QR image.
+    const { encryptedSecret, qrCodeDataUrl } =
+      await this.twoFactorService.generateSetup(user.email);
+
+    // The user has 10 minutes to complete enrollment.
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    // Save only the encrypted secret as a pending secret.
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        pendingTwoFactorSecret: encryptedSecret,
+        pendingTwoFactorSecretExpiresAt: expiresAt,
+      },
+    });
+
+    // Return the QR image, never the raw or encrypted secret.
+    return {
+      message: "Scan the QR code with your authenticator app",
+      qrCodeDataUrl,
+      expiresAt,
+    };
+  }
+
+  // 2FA: Verify the first authenticator code and activate 2FA.
+  async enableTwoFactor(userId: string, code: string) {
+    // 1. Find the logged-in user and retrieve their pending 2FA information.
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        twoFactorEnabled: true,
+        pendingTwoFactorSecret: true,
+        pendingTwoFactorSecretExpiresAt: true,
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    // 2. Prevent enabling 2FA if it is already active.
+    if (user.twoFactorEnabled) {
+      throw new BadRequestException("2FA is already enabled");
+    }
+
+    // 3. Make sure the user has completed the setup step first.
+    if (!user.pendingTwoFactorSecret || !user.pendingTwoFactorSecretExpiresAt) {
+      throw new BadRequestException("Please set up 2FA first");
+    }
+
+    // 4. Check whether the temporary setup secret has expired.
+    if (user.pendingTwoFactorSecretExpiresAt <= new Date()) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          pendingTwoFactorSecret: null,
+          pendingTwoFactorSecretExpiresAt: null,
+        },
+      });
+
+      throw new BadRequestException(
+        "Your 2FA setup has expired. Please start again.",
+      );
+    }
+
+    // 6. Decrypt the temporary secret stored during setup.
+    const secret = this.twoFactorService.decryptSecret(
+      user.pendingTwoFactorSecret,
+    );
+
+    // 7. Verify the first six-digit code from the authenticator app.
+    const codeIsValid = await this.twoFactorService.verifyCode(secret, code);
+
+    if (!codeIsValid) {
+      throw new UnauthorizedException("Invalid verification code");
+    }
+
+    // 8. Activate 2FA and move the pending secret into the permanent field.
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        twoFactorEnabled: true,
+        twoFactorSecret: user.pendingTwoFactorSecret,
+        twoFactorEnabledAt: new Date(),
+
+        // The temporary setup data is no longer needed.
+        pendingTwoFactorSecret: null,
+        pendingTwoFactorSecretExpiresAt: null,
+      },
+    });
+
+    return {
+      message: "Two-factor authentication enabled successfully",
+      twoFactorEnabled: true,
+    };
+  }
+
+  // 2FA: Complete login after the user enters their authenticator code.
+  async verifyTwoFactorLogin(challengeToken: string, code: string, ip: string) {
+    // 1. Read the separate secret used to sign temporary 2FA challenges.
+    const challengeSecret = process.env.TWO_FACTOR_CHALLENGE_SECRET;
+
+    // Never verify a challenge if its signing secret is missing or invalid.
+    if (!challengeSecret || !/^[0-9a-fA-F]{64}$/.test(challengeSecret)) {
+      throw new Error("TWO_FACTOR_CHALLENGE_SECRET is missing or invalid");
+    }
+
+    // 2. Verify the temporary challenge token.
+    let payload: { sub: string; purpose: string };
+
+    try {
+      payload = await this.jwtService.verifyAsync(challengeToken, {
+        secret: Buffer.from(challengeSecret, "hex"),
+      });
+    } catch {
+      throw new UnauthorizedException("Invalid or expired login challenge");
+    }
+
+    // 3. Make sure this token was created specifically for 2FA login.
+    if (
+      payload.purpose !== "2fa-login" ||
+      typeof payload.sub !== "string" ||
+      !isUUID(payload.sub)
+    ) {
+      throw new UnauthorizedException("Invalid login challenge");
+    }
+
+    // 4. Limit verification attempts for this IP and account.
+    const attemptKey = `2fa-login:${ip}:${payload.sub}`;
+
+    this.attemptLimiter.hit(
+      attemptKey,
+      MAX_PASSWORD_ATTEMPTS,
+      ATTEMPT_WINDOW_MS,
+    );
+
+    // 5. Retrieve the user's active 2FA information.
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: {
+        id: true,
+        fullName: true,
+        username: true,
+        email: true,
+        role: true,
+        createdAt: true,
+        sessionVersion: true,
+        twoFactorEnabled: true,
+        twoFactorSecret: true,
+        twoFactorLastUsedStep: true,
+      },
+    });
+
+    if (!user || !user.twoFactorEnabled || !user.twoFactorSecret) {
+      throw new UnauthorizedException("2FA verification failed");
+    }
+
+    // 6. Decrypt the authenticator secret stored in the database.
+    const secret = this.twoFactorService.decryptSecret(user.twoFactorSecret);
+
+    // 7. Verify the code and identify its 30-second time-step.
+    const acceptedStep = await this.twoFactorService.verifyCodeAndGetStep(
+      secret,
+      code,
+    );
+
+    if (acceptedStep === null) {
+      throw new UnauthorizedException("Invalid verification code");
+    }
+
+    // 8. Reject a code whose time-step has already been used.
+    if (
+      user.twoFactorLastUsedStep !== null &&
+      acceptedStep <= user.twoFactorLastUsedStep
+    ) {
+      throw new UnauthorizedException(
+        "This verification code has already been used",
+      );
+    }
+
+    // 9. Atomically record the accepted time-step.
+    // This prevents two simultaneous requests from using the same code.
+    const updateResult = await this.prisma.user.updateMany({
+      where: {
+        id: user.id,
+        twoFactorLastUsedStep: user.twoFactorLastUsedStep,
+        twoFactorEnabled: true,
+      },
+      data: {
+        twoFactorLastUsedStep: acceptedStep,
+      },
+    });
+
+    if (updateResult.count !== 1) {
+      throw new UnauthorizedException(
+        "This verification code has already been used",
+      );
+    }
+
+    // 10. The second factor succeeded: clear failed attempts.
+    this.attemptLimiter.reset(attemptKey);
+
+    // 11. Only now create the normal access token.
+    const accessToken = await this.signAccessToken(user, user.sessionVersion);
+
+    // 12. Create the refresh token for the authenticated session.
+    const refreshToken = await this.refreshTokenService.create(user.id);
+
+    // 13. Return the same successful-login structure as normal login.
     return {
       message: "Login successful",
       accessToken,
@@ -354,21 +637,23 @@ export class AuthService {
 
     if (!User) throw new NotFoundException("user not found");
 
-    const updatedUser = await this.prisma.user.update({
-      where: { id },
-      data: {
-        username: newUsername,
-      },
-      omit: {
-        password: true,
-        // The session version stays internal (read it for the token, or hide it from the answer).
-        sessionVersion: true,
-      },
-    // ACC-05: a duplicate value answers 409 instead of 500.
-    }).catch((error) =>
-      // Message sent to the client.
-      rethrowDuplicate(error, "Username already in use"),
-    );
+    const updatedUser = await this.prisma.user
+      .update({
+        where: { id },
+        data: {
+          username: newUsername,
+        },
+        omit: {
+          password: true,
+          // The session version stays internal (read it for the token, or hide it from the answer).
+          sessionVersion: true,
+        },
+        // ACC-05: a duplicate value answers 409 instead of 500.
+      })
+      .catch((error) =>
+        // Message sent to the client.
+        rethrowDuplicate(error, "Username already in use"),
+      );
     return updatedUser;
   }
 
@@ -410,18 +695,20 @@ export class AuthService {
     if (existingUser && existingUser.id !== id)
       throw new ConflictException("Email already in use");
 
-    const updatedUser = await this.prisma.user.update({
-      where: { id: id },
-      data: {
-        email: newEmail,
-      },
-      omit: {
-        password: true,
-        // The session version stays internal (read it for the token, or hide it from the answer).
-        sessionVersion: true,
-      },
-    // ACC-05: a duplicate value answers 409 instead of 500.
-    }).catch((error) => rethrowDuplicate(error, "Email already in use"));
+    const updatedUser = await this.prisma.user
+      .update({
+        where: { id: id },
+        data: {
+          email: newEmail,
+        },
+        omit: {
+          password: true,
+          // The session version stays internal (read it for the token, or hide it from the answer).
+          sessionVersion: true,
+        },
+        // ACC-05: a duplicate value answers 409 instead of 500.
+      })
+      .catch((error) => rethrowDuplicate(error, "Email already in use"));
     return {
       message: "Email updated successfully",
       user: updatedUser,
@@ -496,26 +783,18 @@ export class AuthService {
   }
 
   // FEAT-01: ask for a reset link.
-  forgotPassword(email: string, ip: string) {
-    // Count this attempt, throws 429 when there are too many.
-    this.attemptLimiter.hit(
-      // One counter per IP and email.
-      `forgot:${ip}:${email.toLowerCase()}`,
-      // Maximum number of requests.
-      MAX_RESET_REQUESTS,
-      // Length of the window.
-      ATTEMPT_WINDOW_MS,
-    );
-
-    // Do not wait, so the answer time does not reveal if the email exists.
+  forgotPassword(email: string) {
+    // Send a fresh reset link every time this method is called.
+    // Do not wait, so the response time does not reveal if the email exists.
     void this.sendResetLink(email).catch((error) =>
-      // Keep the error in the logs.
+      // Keep email errors in the logs.
       this.logger.error("Password reset email failed", error),
     );
 
     return {
-      // Same answer for every email, known or not.
-      message: "If this email has an account, a reset link has been sent.",
+      // Same answer for every email, whether the account exists or not.
+      message:
+        "Please enter a valid email address already used to create an account. The reset link will be sent to your mailbox.",
     };
   }
 
