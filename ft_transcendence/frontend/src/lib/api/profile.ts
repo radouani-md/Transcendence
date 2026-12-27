@@ -150,21 +150,23 @@ export async function DeletePhoto(userId: number) {
   
 }
 
-export async function sendMessage(token: string | null, frindId: string | null) {
-  const response = await fetch(`/api/chat/conversations/${frindId}`,{
+ export async function sendMessage(token: string | null, friendId: string | null) {
+  if (!friendId) {
+    throw new Error("Missing friendId");
+  }
+
+  const response = await fetch("/api/chat/conversations", {
     method: "POST",
     headers: {
+      "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
+    body: JSON.stringify({ participantId: friendId }),
   });
 
   if (!response.ok) {
-    throw new Error(
-      `Failed: ${response.status}`
-    );
+    throw new Error(`Failed: ${response.status}`);
   }
-}
 
-
-
-
+  return response.json();
+} 
