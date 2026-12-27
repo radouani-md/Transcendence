@@ -49,3 +49,14 @@ model ProductBuyer {
   @@schema("marketplace")
 }
 
+model ApiKey {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar(50)
+  keyHash   String    @unique @db.Char(64)
+  ownerId   String    @db.Uuid
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([ownerId])
+  @@schema("marketplace")
+}
