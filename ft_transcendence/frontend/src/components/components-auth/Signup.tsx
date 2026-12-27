@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type SubmitEvent } from "react";
@@ -161,12 +162,11 @@ export default function Signup() {
               id="fullName"
               type="text"
               value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
+              onChange={(event) => setFullName(event.target.value.slice(0, 100))}
+              maxLength={100}
               placeholder={t("enterfullName")}
               autoComplete="name"
               required
-              minLength={2}
-              maxLength={100}
               className="auth-input"
             />
           </div>
@@ -184,14 +184,11 @@ export default function Signup() {
               id="username"
               type="text"
               value={username}
-              onChange={(event) => setUsername(event.target.value)}
+              onChange={(event) => setUsername(event.target.value.slice(0, 20))}
+              maxLength={20}
               placeholder={t("enterUsername")}
               autoComplete="username"
               required
-              minLength={3}
-              maxLength={20}
-              pattern="[a-zA-Z0-9_]+"
-              title="Username must contain only letters, numbers, and underscores."
               className="auth-input"
             />
           </div>
@@ -209,11 +206,11 @@ export default function Signup() {
               id="email"
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => setEmail(event.target.value.slice(0, 254))}
+              maxLength={254}
               placeholder={t("enterEmail")}
               autoComplete="email"
               required
-              maxLength={20}
               className="auth-input"
             />
           </div>
@@ -232,13 +229,13 @@ export default function Signup() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => setPassword(event.target.value.slice(0, 15))}
+                maxLength={15}
                 placeholder={t("enterPassword")}
                 autoComplete="new-password"
                 required
                 minLength={8}
-                maxLength={15}
-                className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
+                className={`auth-input w-full min-w-0 box-border ${isArabic ? "pl-14 pr-4" : "pl-4 pr-14"}`}
               />
 
               <button
@@ -305,13 +302,13 @@ export default function Signup() {
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
+                onChange={(event) => setConfirmPassword(event.target.value.slice(0, 15))}
+                maxLength={15}
                 placeholder={t("confirmYourPassword")}
                 autoComplete="new-password"
                 required
                 minLength={8}
-                maxLength={15}
-                className={`auth-input ${isArabic ? "pl-12" : "pr-12"}`}
+                className={`auth-input w-full min-w-0 box-border ${isArabic ? "pl-14 pr-4" : "pl-4 pr-14"}`}
               />
 
               <button

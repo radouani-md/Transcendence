@@ -51,6 +51,7 @@ import "./globals.css";
 import { ToastContainer } from "react-toastify";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 
 // NEW: Import the client-side Providers wrapper.
 import Providers from "@/components/Providers";
