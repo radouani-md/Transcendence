@@ -21,6 +21,7 @@ export type ClubPost = {
     reaction: Reaction
 }
 
+
 export type Post = {
     id: number;
     userId: string;

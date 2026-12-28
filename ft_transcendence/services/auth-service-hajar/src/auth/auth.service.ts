@@ -262,6 +262,23 @@ export class AuthService {
   //
 
   // add youssef
+
+
+  async getUsersIds(userIds: string[]) {
+    return this.prisma.user.findMany({
+      where: {
+        id: {
+          in: userIds,
+        },
+      },
+      select: {
+        id: true,
+        fullName: true,
+        username: true,
+      },
+    });
+  }
+  
   public async getCurentUser(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
