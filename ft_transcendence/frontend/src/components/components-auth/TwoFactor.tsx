@@ -1,22 +1,44 @@
+
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
 
+// Access the temporary challenge and verification function.
+import { useAuth } from "@/context/AuthContext";
+
 export default function TwoFactor() {
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"error" | "success">("error");
 
+  // Prevent multiple verification requests.
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const language = useLocale();
   const t = useTranslations("auth");
   const router = useRouter();
 
+  // Read the 2FA state and verification function from AuthContext.
+  const {
+    verifyTwoFactor,
+    hasTwoFactorChallenge,
+    isAuthenticated,
+    isLoading,
+  } = useAuth();
+
   const isArabic = language === "ar";
+
+  // A visitor cannot use this page without a valid login challenge.
+  useEffect(() => {
+    if (!isLoading && !hasTwoFactorChallenge && !isAuthenticated) {
+      router.replace("/login");
+    }
+  }, [isLoading, hasTwoFactorChallenge, isAuthenticated, router]);
 
   // Change the language and refresh the page using the selected locale.
   function changeLanguage(newLanguage: string) {
@@ -24,17 +46,50 @@ export default function TwoFactor() {
     router.refresh();
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // Verify the authenticator code with the backend.
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    // The authenticator code must contain exactly six digits.
     if (!/^\d{6}$/.test(code)) {
       setMessageType("error");
       setMessage(t("invalidVerificationCode"));
       return;
     }
 
-    setMessageType("success");
-    setMessage(t("verificationSuccess"));
+    // Clear the previous message and start verification.
+    setMessage("");
+    setIsSubmitting(true);
+
+    try {
+      // Send the code and temporary challenge token to the backend.
+      await verifyTwoFactor(code);
+
+      // The user is now fully authenticated.
+      setMessageType("success");
+      setMessage(t("verificationSuccess"));
+
+      // Redirect to the application.
+      router.replace("/home");
+    } catch (error) {
+      // Display the backend error, for example an invalid or expired code.
+      setMessageType("error");
+
+      if (error instanceof Error) {
+        setMessage(error.message);
+      } else {
+        setMessage(t("invalidVerificationCode"));
+      }
+    } finally {
+      // Re-enable the button.
+      setIsSubmitting(false);
+    }
+  }
+
+  // Do not display the verification form without a challenge.
+  // The effect above will redirect the visitor to login.
+  if (!hasTwoFactorChallenge && !isAuthenticated) {
+    return null;
   }
 
   return (
@@ -107,20 +162,24 @@ export default function TwoFactor() {
             placeholder={t("enterVerificationCode")}
             maxLength={6}
             required
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+            autoComplete="one-time-code"
+            disabled={isSubmitting}
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:opacity-60"
           />
 
           <button
             type="submit"
-            className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700"
+            disabled={isSubmitting}
+            className="mt-6 w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {t("verifyButton")}
+            {isSubmitting ? t("verifying") : t("verifyButton")}
           </button>
         </form>
 
         {message && (
           <p
             role="status"
+            aria-live="polite"
             className={`mt-4 text-center text-sm ${
               messageType === "success" ? "text-green-600" : "text-red-600"
             }`}

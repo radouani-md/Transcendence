@@ -14,6 +14,8 @@ import { MailService } from './services/mail.service';
 import { ProfileClientService } from './services/profile-client.service';
 import { AdminController } from '../admin/admin.controller';
 import { AdminService } from '../admin/admin.service';
+//2FA
+import { TwoFactorService } from './services/two-factor.service';
 
 @Module({
     imports: [
@@ -41,7 +43,9 @@ import { AdminService } from '../admin/admin.service';
         // FEAT-01: email sender.
         MailService,
         // ACC-03: profile creation with undo.
-        ProfileClientService
+        ProfileClientService,
+        // 2FA: Generates, encrypts and verifies authenticator secrets.
+        TwoFactorService,
     ],
 })
 export class AuthModule {}

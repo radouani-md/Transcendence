@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
@@ -7,20 +8,24 @@ import { Download, ShoppingBag, Ticket } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import { useTranslations, useLocale } from "next-intl";
 
 const CARD = "rounded-xl border border-[#E5E7EB] bg-white";
 const INPUT =
   "w-full rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3 focus:outline-none focus:ring-2 focus:ring-[#0055FF]";
 const KICKOFFS = ["16:00", "18:00", "20:00", "22:00"];
 
-const formatDate = (value: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
+const formatDate = (value: string, locale = "en") =>
+  new Intl.DateTimeFormat(
+    locale === "ar" ? "ar" : locale === "fr" ? "fr-FR" : "en-GB",
+    {
+      weekday: "short",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    },
+  ).format(new Date(value));
 
 const escapeHtml = (value: unknown) =>
   String(value ?? "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -38,25 +43,32 @@ type KickoffProps = {
   time: string;
   setDay: (value: string) => void;
   setTime: (value: string) => void;
+  t: ReturnType<typeof useTranslations>;
 };
 
-function KickoffPicker({ day, time, setDay, setTime }: KickoffProps) {
+function KickoffPicker({ day, time, setDay, setTime, t }: KickoffProps) {
+  const locale = useLocale();
+
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() + i);
     const label =
       i === 0
-        ? "Today"
+        ? t("today")
         : i === 1
-          ? "Tomorrow"
-          : date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
+          ? t("tomorrow")
+          : date.toLocaleDateString(
+              locale === "ar" ? "ar" : locale === "fr" ? "fr-FR" : "en-GB",
+              { weekday: "short", day: "numeric" },
+            );
     return { key: dayKey(date), label };
   });
+
   const isPast = (value: string) => !!day && new Date(`${day}T${value}`) <= new Date();
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-3">
-      <legend className="mb-2 text-sm font-medium">Match date and time</legend>
+      <legend className="mb-2 text-sm font-medium">{t("matchDateTime")}</legend>
 
       <div className="flex gap-2 overflow-x-auto pb-1">
         {days.map((d) => (
@@ -64,7 +76,7 @@ function KickoffPicker({ day, time, setDay, setTime }: KickoffProps) {
             {d.label}
           </button>
         ))}
-        <input type="date" aria-label="Other date" min={dayKey(new Date())} value={day} onChange={(e) => setDay(e.target.value)} className={`${INPUT} !w-auto shrink-0 !p-2`} />
+        <input type="date" aria-label={t("otherDate")} min={dayKey(new Date())} value={day} onChange={(e) => setDay(e.target.value)} className={`${INPUT} !w-auto shrink-0 !p-2`} />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -73,12 +85,12 @@ function KickoffPicker({ day, time, setDay, setTime }: KickoffProps) {
             {value}
           </button>
         ))}
-        <input type="time" aria-label="Other time" value={time} onChange={(e) => setTime(e.target.value)} className={`${INPUT} !w-auto !p-2`} />
+        <input type="time" aria-label={t("otherTime")} value={time} onChange={(e) => setTime(e.target.value)} className={`${INPUT} !w-auto !p-2`} />
       </div>
 
       {day && time && (
         <p role="status" className={`text-sm font-medium ${isPast(time) ? "text-[#DC2626]" : "text-[#047857]"}`}>
-          {isPast(time) ? "This time has passed. Choose a later one." : `Kickoff: ${formatDate(`${day}T${time}`)}`}
+          {isPast(time) ? t("timePassed") : `${t("kickoff")}: ${formatDate(`${day}T${time}`, locale)}`}
         </p>
       )}
     </fieldset>
@@ -94,6 +106,10 @@ function Teams({ home, away }: { home: string; away: string }) {
 }
 
 export default function TicketsPage() {
+  const t = useTranslations("Tickets");
+  const locale = useLocale();
+  const rtl = locale === "ar";
+
   const { accessToken, user } = useAuth();
   const [tickets, setTickets] = useState<MatchTicket[]>([]);
   const [sections, setSections] = useState<string[]>([]);
@@ -104,7 +120,6 @@ export default function TicketsPage() {
   const [busy, setBusy] = useState(false);
   const qrRef = useRef<HTMLDivElement>(null);
   const storageKey = user?.id ? `bought_tickets_${user.id}` : null;
-  
 
   useEffect(() => {
     if (!storageKey) return;
@@ -150,7 +165,7 @@ export default function TicketsPage() {
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     const startsAt = new Date(`${day}T${time}`);
     if (!day || !time || !(startsAt > new Date())) {
-      toast.error("Choose a future match date and time");
+      toast.error(t("chooseFutureDate"));
       return;
     }
 
@@ -165,7 +180,7 @@ export default function TicketsPage() {
       form.reset();
       setDay("");
       setTime("");
-      toast.success("Ticket published");
+      toast.success(t("ticketPublished"));
     });
   }
 
@@ -181,7 +196,7 @@ export default function TicketsPage() {
       } catch {
         // Storage is optional
       }
-      toast.success("Ticket reserved");
+      toast.success(t("ticketReserved"));
     });
   }
 
@@ -190,11 +205,11 @@ export default function TicketsPage() {
     if (!order || !svg) return;
     const win = window.open("", "_blank", "width=600,height=750");
     if (!win) {
-      toast.error("Please allow pop-ups to download your PDF ticket");
+      toast.error(t("allowPopups"));
       return;
     }
-    const t = order.ticket;
-    const title = `${escapeHtml(t.homeTeam)} VS ${escapeHtml(t.awayTeam)}`;
+    const ticket = order.ticket;
+    const title = `${escapeHtml(ticket.homeTeam)} VS ${escapeHtml(ticket.awayTeam)}`;
 
     win.document.write(`<!doctype html>
       <meta charset="utf-8">
@@ -206,12 +221,12 @@ export default function TicketsPage() {
         b { color: #05f }
       </style>
       <main>
-        <b>${escapeHtml(t.clubName || "MATCH TICKET")}</b>
+        <b>${escapeHtml(ticket.clubName || "MATCH TICKET")}</b>
         <h2>${title}</h2>
-        <p>Date: ${escapeHtml(formatDate(t.startsAt))}</p>
-        <p>Section: ${escapeHtml(t.section)}</p>
+        <p>Date: ${escapeHtml(formatDate(ticket.startsAt, locale))}</p>
+        <p>Section: ${escapeHtml(ticket.section)}</p>
         <p>Order ID: ${escapeHtml(order.id)}</p>
-        <h3>${escapeHtml(t.price)} MAD</h3>
+        <h3>${escapeHtml(ticket.price)} MAD</h3>
         ${svg.outerHTML}
         <p><small>${escapeHtml(order.qrCode)}</small></p>
       </main>
@@ -220,45 +235,45 @@ export default function TicketsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 lg:p-6">
+    <div dir={rtl ? "rtl" : "ltr"} className="flex flex-col gap-6 p-4 lg:p-6">
       {user?.role === "CLUB" && (
         <form onSubmit={postTicket} className={`${CARD} flex flex-col gap-4 p-4`}>
           <div>
-            <h2 className="text-lg font-bold">Sell tickets</h2>
-            <p className="text-sm text-[#6B7280]">Publish tickets for your next match</p>
+            <h2 className="text-lg font-bold">{t("sellTickets")}</h2>
+            <p className="text-sm text-[#6B7280]">{t("publishDescription")}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <input name="homeTeam" required aria-label="Home team" placeholder="Home team" className={INPUT} />
-            <input name="awayTeam" required aria-label="Away team" placeholder="Away team" className={INPUT} />
-            <select name="section" required defaultValue="" aria-label="Section" className={INPUT}>
-              <option value="" disabled>Select a section</option>
+            <input name="homeTeam" required aria-label={t("homeTeam")} placeholder={t("homeTeam")} className={INPUT} />
+            <input name="awayTeam" required aria-label={t("awayTeam")} placeholder={t("awayTeam")} className={INPUT} />
+            <select name="section" required defaultValue="" aria-label={t("section")} className={INPUT}>
+              <option value="" disabled>{t("selectSection")}</option>
               {sections.map((name) => (
                 <option key={name}>{name}</option>
               ))}
             </select>
-            <input name="price" type="number" min="1" step="1" required aria-label="Price in MAD" placeholder="Price (MAD)" className={INPUT} />
+            <input name="price" type="number" min="1" step="1" required aria-label={t("priceLabel")} placeholder={t("pricePlaceholder")} className={INPUT} />
           </div>
-          <KickoffPicker day={day} time={time} setDay={setDay} setTime={setTime} />
+          <KickoffPicker day={day} time={time} setDay={setDay} setTime={setTime} t={t} />
           <button type="submit" disabled={busy} className="cursor-pointer self-end rounded-lg bg-[#FF4D00] px-5 py-2 font-medium text-white hover:bg-[#E64500] disabled:opacity-50">
-            Publish ticket
+            {t("publishTicket")}
           </button>
         </form>
       )}
 
       {order && (
         <div className={`${CARD} flex flex-col items-center gap-3 p-5`}>
-          <span className="rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#047857]">Ticket confirmed</span>
+          <span className="rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#047857]">{t("ticketConfirmed")}</span>
           <p className="font-bold">
             <Teams home={order.ticket.homeTeam} away={order.ticket.awayTeam} />
           </p>
           <p className="text-xs text-[#6B7280]">
-            {formatDate(order.ticket.startsAt)}, {order.ticket.section}
+            {formatDate(order.ticket.startsAt, locale)}, {order.ticket.section}
           </p>
           <div ref={qrRef}>
             <QRCodeSVG value={order.qrCode} size={180} />
           </div>
           <button type="button" onClick={downloadPdf} className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#111111] px-4 py-2 text-sm font-medium text-white">
-            <Download className="h-4 w-4" /> Download PDF
+            <Download className="h-4 w-4" /> {t("downloadPdf")}
           </button>
         </div>
       )}
@@ -266,7 +281,7 @@ export default function TicketsPage() {
       {tickets.length === 0 ? (
         <div className="flex flex-col items-center p-10">
           <ShoppingBag className="mb-4 h-12 w-12 text-[#FF4D00]" />
-          <h2 className="text-xl font-semibold">No tickets yet</h2>
+          <h2 className="text-xl font-semibold">{t("noTickets")}</h2>
         </div>
       ) : (
         <section className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 xl:grid-cols-5">
@@ -283,7 +298,7 @@ export default function TicketsPage() {
                   <h3 className="text-base font-bold text-[#111111]">
                     <Teams home={item.homeTeam} away={item.awayTeam} />
                   </h3>
-                  <p className="font-medium">{formatDate(item.startsAt)}</p>
+                  <p className="font-medium">{formatDate(item.startsAt, locale)}</p>
                   <p>{item.section}</p>
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-2">
@@ -295,7 +310,7 @@ export default function TicketsPage() {
                       disabled={busy || soldOut || bought}
                       className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-white disabled:cursor-default disabled:opacity-70 ${bought ? "bg-[#16A34A]" : "bg-[#0055FF] hover:bg-[#0044CC]"}`}
                     >
-                      {bought ? "Bought" : soldOut ? "Sold out" : "Buy"}
+                      {bought ? t("bought") : soldOut ? t("soldOut") : t("buy")}
                     </button>
                   )}
                 </div>

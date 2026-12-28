@@ -3,76 +3,36 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
-type Team = {
-  position: number;
-  name: string;
-  played: number;
-  won: number;
-  drawn: number;
-  lost: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  goalDifference: number;
-  points: number;
-};
+// Loads the real table from our API.
+import { useStandings } from "@/lib/useStandings";
+import type { LeagueCode } from "@/types/standings";
+import StandingsStatus from "@/components/standings/StandingsStatus";
+import TeamLogo from "@/components/standings/TeamLogo";
 
-const premierLeagueTeams: Team[] = [
-  { position: 1, name: "Arsenal", played: 12, won: 9, drawn: 2, lost: 1, goalsFor: 24, goalsAgainst: 8, goalDifference: 16, points: 29 },
-  { position: 2, name: "Manchester City", played: 12, won: 8, drawn: 2, lost: 2, goalsFor: 28, goalsAgainst: 12, goalDifference: 16, points: 26 },
-  { position: 3, name: "Liverpool", played: 12, won: 7, drawn: 3, lost: 2, goalsFor: 25, goalsAgainst: 14, goalDifference: 11, points: 24 },
-  { position: 4, name: "Chelsea", played: 12, won: 7, drawn: 2, lost: 3, goalsFor: 23, goalsAgainst: 15, goalDifference: 8, points: 23 },
-  { position: 5, name: "Tottenham", played: 12, won: 6, drawn: 3, lost: 3, goalsFor: 21, goalsAgainst: 16, goalDifference: 5, points: 21 },
-  { position: 6, name: "Manchester United", played: 12, won: 6, drawn: 2, lost: 4, goalsFor: 20, goalsAgainst: 18, goalDifference: 2, points: 20 },
-  { position: 7, name: "Newcastle United", played: 12, won: 5, drawn: 4, lost: 3, goalsFor: 19, goalsAgainst: 17, goalDifference: 2, points: 19 },
-  { position: 8, name: "Aston Villa", played: 12, won: 5, drawn: 4, lost: 3, goalsFor: 18, goalsAgainst: 16, goalDifference: 2, points: 19 },
-];
-
-const laLigaTeams: Team[] = [
-  { position: 1, name: "Real Madrid", played: 12, won: 9, drawn: 2, lost: 1, goalsFor: 27, goalsAgainst: 10, goalDifference: 17, points: 29 },
-  { position: 2, name: "Barcelona", played: 12, won: 8, drawn: 3, lost: 1, goalsFor: 26, goalsAgainst: 11, goalDifference: 15, points: 27 },
-  { position: 3, name: "Atletico Madrid", played: 12, won: 7, drawn: 3, lost: 2, goalsFor: 20, goalsAgainst: 10, goalDifference: 10, points: 24 },
-  { position: 4, name: "Girona", played: 12, won: 7, drawn: 2, lost: 3, goalsFor: 22, goalsAgainst: 14, goalDifference: 8, points: 23 },
-];
-
-const championsLeagueTeams: Team[] = [
-  { position: 1, name: "Liverpool", played: 5, won: 5, drawn: 0, lost: 0, goalsFor: 12, goalsAgainst: 3, goalDifference: 9, points: 15 },
-  { position: 2, name: "Inter Milan", played: 5, won: 4, drawn: 1, lost: 0, goalsFor: 10, goalsAgainst: 4, goalDifference: 6, points: 13 },
-  { position: 3, name: "Bayern Munich", played: 5, won: 4, drawn: 0, lost: 1, goalsFor: 11, goalsAgainst: 5, goalDifference: 6, points: 12 },
-  { position: 4, name: "Real Madrid", played: 5, won: 3, drawn: 1, lost: 1, goalsFor: 9, goalsAgainst: 5, goalDifference: 4, points: 10 },
-];
-
+// Leagues of the page. label and description are names of translations.
 const competitions = [
-  { name: "Premier League", matchweek: 12, teams: premierLeagueTeams },
-  { name: "La Liga", matchweek: 12, teams: laLigaTeams },
-  { name: "Champions League", matchweek: 5, teams: championsLeagueTeams },
-];
+  { code: "PL", label: "premierLeague", description: "premierDescription" },
+  { code: "PD", label: "laLiga", description: "laLigaDescription" },
+] as const;
 
 export default function StandingsPage() {
+  // Premier League is open first.
   const [selectedCompetition, setSelectedCompetition] =
-    useState("Premier League");
+    useState<LeagueCode>("PL");
+  // Real table of the selected league.
+  const { teams, matchweek, loading, failed, retry } =
+    useStandings(selectedCompetition);
 
   const t = useTranslations("standingsPage");
   const locale = useLocale();
   const isArabic = locale === "ar";
 
   const currentCompetition = competitions.find(
-    (competition) => competition.name === selectedCompetition,
+    (competition) => competition.code === selectedCompetition,
   )!;
 
-  const teams = currentCompetition.teams;
+  // Not defined while the table is loading.
   const leader = teams[0];
-
-  const competitionTranslations: Record<string, string> = {
-    "Premier League": t("premierLeague"),
-    "La Liga": t("laLiga"),
-    "Champions League": t("championsLeague"),
-  };
-
-  const descriptionTranslations: Record<string, string> = {
-    "Premier League": t("premierDescription"),
-    "La Liga": t("laLigaDescription"),
-    "Champions League": t("championsDescription"),
-  };
 
   return (
     <main
@@ -115,16 +75,16 @@ export default function StandingsPage() {
           <div className="mt-5 flex flex-wrap gap-3">
             {competitions.map((competition) => (
               <button
-                key={competition.name}
+                key={competition.code}
                 type="button"
-                onClick={() => setSelectedCompetition(competition.name)}
+                onClick={() => setSelectedCompetition(competition.code)}
                 className={`rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 ${
-                  selectedCompetition === competition.name
+                  selectedCompetition === competition.code
                     ? "bg-blue-600 text-white shadow-md shadow-blue-200"
                     : "border border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
                 }`}
               >
-                {competitionTranslations[competition.name]}
+                {t(competition.label)}
               </button>
             ))}
           </div>
@@ -136,7 +96,7 @@ export default function StandingsPage() {
             <div>
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-2xl font-extrabold text-gray-900">
-                  {competitionTranslations[currentCompetition.name]}
+                  {t(currentCompetition.label)}
                 </h2>
 
                 <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-600">
@@ -145,7 +105,7 @@ export default function StandingsPage() {
               </div>
 
               <p className="mt-2 text-sm text-gray-500">
-                {descriptionTranslations[currentCompetition.name]}
+                {t(currentCompetition.description)}
               </p>
             </div>
 
@@ -157,7 +117,7 @@ export default function StandingsPage() {
               <div>
                 <p className="text-xs text-gray-500">{t("currentStage")}</p>
                 <p className="font-bold text-gray-900">
-                  {t("matchweek")} {currentCompetition.matchweek}
+                  {t("matchweek")} {matchweek ?? "-"}
                 </p>
               </div>
             </div>
@@ -168,21 +128,22 @@ export default function StandingsPage() {
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
               <p className="text-sm text-gray-500">{t("teamsDisplayed")}</p>
               <p className="mt-2 text-2xl font-extrabold text-gray-900">
-                {teams.length}
+                {/* A dash is shown until the table is loaded. */}
+                {teams.length || "-"}
               </p>
             </div>
 
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
               <p className="text-sm text-gray-500">{t("currentLeader")}</p>
               <p className="mt-2 truncate text-xl font-extrabold text-gray-900">
-                {leader.name}
+                {leader?.name ?? "-"}
               </p>
             </div>
 
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
               <p className="text-sm text-gray-500">{t("leaderPoints")}</p>
               <p className="mt-2 text-2xl font-extrabold text-blue-600">
-                {leader.points}
+                {leader?.points ?? "-"}
               </p>
             </div>
           </div>
@@ -199,10 +160,20 @@ export default function StandingsPage() {
             </div>
 
             <span className="w-fit rounded-lg bg-gray-100 px-3 py-2 text-xs font-medium text-gray-600">
-              {teams.length} {t("clubs")}
+              {teams.length || "-"} {t("clubs")}
             </span>
           </div>
 
+          {/* Message while loading or after an error, table when it is ready. */}
+          {loading || failed ? (
+            <StandingsStatus
+              failed={failed}
+              loadingText={t("loading")}
+              errorText={t("error")}
+              retryText={t("retry")}
+              onRetry={retry}
+            />
+          ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-187.5 text-start">
               <thead>
@@ -225,7 +196,8 @@ export default function StandingsPage() {
               <tbody>
                 {teams.map((team) => (
                   <tr
-                    key={team.position}
+                    // The id is unique, two teams can have the same position.
+                    key={team.teamId}
                     className="border-b border-gray-100 transition hover:bg-blue-50/60"
                   >
                     <td className="px-5 py-4">
@@ -246,9 +218,12 @@ export default function StandingsPage() {
 
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-xs font-extrabold text-blue-700">
-                          {team.name.slice(0, 2).toUpperCase()}
-                        </div>
+                        {/* Club logo instead of the two letters. */}
+                        <TeamLogo
+                          name={team.name}
+                          crest={team.crest}
+                          className="h-10 w-10"
+                        />
 
                         <span className="whitespace-nowrap text-sm font-semibold text-gray-900">
                           {team.name}
@@ -278,6 +253,7 @@ export default function StandingsPage() {
               </tbody>
             </table>
           </div>
+          )}
 
           {/* Table legend */}
           <div className="flex flex-wrap gap-x-6 gap-y-3 border-t border-gray-100 bg-gray-50 px-5 py-4">

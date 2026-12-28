@@ -1,3 +1,4 @@
+
 import {
   IsEmail,
   IsIn,
@@ -9,7 +10,6 @@ import {
 } from 'class-validator';
 
 export class RegisterDto {
-
   @IsString()
   @IsNotEmpty()
   @MinLength(2)
@@ -31,7 +31,7 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
-  @MaxLength(20)
+  @MaxLength(40)
   password!: string;
 
   @IsNotEmpty()
