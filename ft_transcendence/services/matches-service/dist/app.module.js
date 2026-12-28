@@ -8,6 +8,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from "@nestjs/config";
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { StandingsController } from './standings/standings.controller.js';
+import { StandingsService } from './standings/standings.service.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -17,8 +19,8 @@ AppModule = __decorate([
                 isGlobal: true,
             })
         ],
-        controllers: [AppController],
-        providers: [AppService],
+        controllers: [AppController, StandingsController],
+        providers: [AppService, StandingsService],
     })
 ], AppModule);
 export { AppModule };

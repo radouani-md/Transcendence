@@ -8,6 +8,7 @@ import {
   Query,
   // Gives the IP address of the client.
   Ip,
+  BadRequestException,
   // Lets us choose the success code.
   HttpCode,
 } from "@nestjs/common";
@@ -38,7 +39,19 @@ import { UpdatefullNameDto } from "./dto/update-fullname.dto.js";
 import { UpdateUsernameDto } from "./dto/update-username.dto.js";
 import { ChangePasswordDto } from "./dto/change-password.dto.js";
 import { UpdateEmailDto } from "./dto/update-email.dto.js";
-//
+//2FA
+import { EnableTwoFactorDto } from "./dto/enable-two-factor.dto";
+// 2FA: Validate the challenge token and authenticator code during login.
+import { VerifyTwoFactorDto } from "./dto/verify-two-factor.dto";
+
+// Represents the authenticated user attached by JwtAuthGuard.
+interface AuthenticatedRequest extends Request {
+  user: {
+    sub: string;
+    ver?: number;
+    role: string;
+  };
+}
 
 @Controller("auth")
 export class AuthController {
@@ -68,18 +81,21 @@ export class AuthController {
   @Post("login")
   async login(
     @Body() loginDto: LoginDto,
-    // SEC-06: needed to count the attempts per IP.
     @Ip() ip: string,
     @Res({ passthrough: true }) response: Response,
   ) {
-    // Give the IP to the attempt counter.
     const result = await this.authService.login(loginDto, ip);
 
+    // 2FA is required: return the challenge without setting a refresh cookie.
+    if ("challengeToken" in result) {
+      return result;
+    }
+
+    // Normal login: keep the existing refresh-token cookie behavior.
     const { refreshToken, ...responseBody } = result;
 
     response.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      // SEC-12: the cookie is only sent over HTTPS.
       secure: true,
       sameSite: "lax",
       path: "/auth",
@@ -94,9 +110,9 @@ export class AuthController {
   // Nothing is created, so answer 200 instead of 201.
   @HttpCode(200)
   // SEC-06: needed to count the attempts per IP.
-  forgotPassword(@Body() body: ForgotPasswordDto, @Ip() ip: string) {
+  fforgotPassword(@Body() body: ForgotPasswordDto) {
     // The service sends the email.
-    return this.authService.forgotPassword(body.email, ip);
+    return this.authService.forgotPassword(body.email);
   }
 
   // FEAT-01: save the new password.
@@ -164,6 +180,54 @@ export class AuthController {
         path: "/auth",
       });
     }
+  }
+
+  // 2FA: Generate the authenticator QR code for the logged-in user.
+  @Post("2fa/setup")
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  setupTwoFactor(@CurrentUser() payload: JWTPayloadType) {
+    return this.authService.setupTwoFactor(payload.sub);
+  }
+
+  // 2FA: Activate authenticator-based two-factor authentication.
+  @Post("2fa/enable")
+  @UseGuards(JwtAuthGuard)
+  async enableTwoFactor(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: EnableTwoFactorDto,
+  ) {
+    return this.authService.enableTwoFactor(req.user.sub, dto.code);
+  }
+
+  // 2FA: Complete login after the user enters their authenticator code.
+  @Post("2fa/verify")
+  @HttpCode(200)
+  async verifyTwoFactorLogin(
+    @Body() body: VerifyTwoFactorDto,
+    @Ip() ip: string,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    // Verify the temporary challenge token and the authenticator code.
+    const result = await this.authService.verifyTwoFactorLogin(
+      body.challengeToken,
+      body.code,
+      ip,
+    );
+
+    // Keep the refresh token out of the JSON response.
+    const { refreshToken, ...responseBody } = result;
+
+    // Create the same secure refresh cookie used by normal login.
+    response.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/auth",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return responseBody;
   }
 
   // add mohammed
@@ -267,6 +331,24 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   deleteUser(@Param("userId", ParseUUIDPipe) userId: string) {
     return this.authService.deleteUser(userId);
+  }
+
+  @Post("internal/users/batch")
+  getUsersIds(
+      @Body("userIds") userIds: string[],
+    ) {
+
+      if (
+        !Array.isArray(userIds) ||
+        userIds.length > 100 ||
+        !userIds.every(
+          (id) => typeof id === "string" && id.length > 0
+        )
+      ) {
+        throw new BadRequestException("Invalid userIds");
+      }
+
+      return this.authService.getUsersIds(userIds);
   }
   //
 }

@@ -15,6 +15,7 @@ enum UserRole {
   @@schema("auth-hajar")
 }
 
+
 model User {
   id        String   @id @default(uuid()) @db.Uuid
   fullName  String
@@ -24,13 +25,36 @@ model User {
   role      UserRole @default(FAN)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  // SEC-07: goes up by 1 at each password change, which makes the old access tokens invalid.
+
+  // SEC-07: Invalidates old access tokens after a password change.
   sessionVersion Int @default(0)
+
+  // 2FA: True only after the user successfully verifies their first authenticator code.
+  twoFactorEnabled Boolean @default(false)
+
+  // 2FA: Encrypted TOTP secret. Never store the raw secret here.
+  twoFactorSecret String?
+
+  // 2FA: Encrypted secret awaiting confirmation during enrollment.
+  pendingTwoFactorSecret String?
+
+  // 2FA: Expiration of the pending enrollment secret.
+  pendingTwoFactorSecretExpiresAt DateTime?
+
+  // 2FA: Activation timestamp.
+  twoFactorEnabledAt DateTime?
+
+  // 2FA: Last accepted TOTP time-step, to prevent code replay.
+  twoFactorLastUsedStep Int?
+
   refreshTokens RefreshToken[]
-  // Reset links asked by this user.
+
+  // Password reset links requested by this user.
   passwordResetTokens PasswordResetToken[]
-    @@schema("auth-hajar")
+
+  @@schema("auth-hajar")
 }
+
 
 model RefreshToken {
   id        String   @id @default(uuid()) @db.Uuid
