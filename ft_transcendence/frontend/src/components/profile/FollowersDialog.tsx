@@ -31,7 +31,7 @@ export default function FollowersDialog({ open, onOpenChange, followers, loading
         :
             <>
                 <DialogHeader>
-                <DialogTitle>Followers</DialogTitle>
+                <DialogTitle>{t("followers")}</DialogTitle>
                 </DialogHeader>
                 <div className="max-h-96 space-y-2 overflow-y-auto">
                     { followers.length == 0 ? 
@@ -81,7 +81,7 @@ export default function FollowersDialog({ open, onOpenChange, followers, loading
                                     onClick={() => onOpenChange(false)}
                                     className="  rounded-2xl bg-[#DBEAFE] px-4 py-1 text-sm font-medium text-[#0055FF] hover:bg-[#b6d3f9]"
                                 >
-                                    View
+                                    {t("view")}
                                 </Link>
                             </div>
                         ))

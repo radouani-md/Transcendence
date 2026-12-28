@@ -185,41 +185,10 @@ export async function changePassword(token:string | null, currentPassword:string
 }
 
 
-export async function DeleteAccontProfile(token:string | null){
-  const response = await fetch("/api/profile/me/delete",{
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok)
-    throw new Error(`Failed to upload avatar: ${response.status}`);
-  return response.json();
-}
-
 export async function DeleteAccontAuth(token:string | null){
 
   const response = await fetch(
       `/auth/delete/`,
-      {
-          method: "DELETE",
-          headers: {
-              Authorization: `Bearer ${token}`,
-          },
-      },
-  );
-
-  if (!response.ok) {
-      throw new Error(
-          `Auth Service delete failed: ${response.status}`
-      );
-  }
-}
-
-export async function DeleteAccontPost(token:string | null){
-
-  const response = await fetch(`/api/post/user`,
       {
           method: "DELETE",
           headers: {

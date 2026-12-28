@@ -1,9 +1,15 @@
-
+"use client";
 import type {Profile ,ProfilePhoto, Follow } from "@/types/profile"
 import type {Post } from "@/types/post"
+import { toast } from "react-toastify";
+import {useTranslations} from "next-intl";
+
+
+
 
 export async function uploadPhoto(token: string | null, file: File){
   const formData = new FormData();
+ 
 
   formData.append("file", file);
 
@@ -15,9 +21,26 @@ export async function uploadPhoto(token: string | null, file: File){
     body: formData,
   });
 
-  if (!response.ok)
-    throw new Error(`Failed to upload photo7: ${response.status}`);
-  return response.json();
+  if (!response.ok) {
+    throw new Error(`Failed to upload photo: ${response.status}`);
+  }
+
+}
+
+
+export async function DeletePhoto(token: string | null, photoId: number) {
+
+  const response = await fetch(`/api/profile/me/photo/${photoId}`,{
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed: ${response.status}`);
+  }
+
 }
 
 export async function getMyProfile(token: string | null): Promise<Profile> {
@@ -49,7 +72,7 @@ export async function getPublicProfile(userId: string | undefined) : Promise<Pro
       const error = await response.text();
 
       throw new Error(
-        `Failed to get profile4: ${response.status} - ${error}`
+        `Failed to get profile: ${response.status} - ${error}`
       );
     }
     const profile = await response.json();
@@ -80,7 +103,7 @@ export async function getMyProfilePhoto(token: string): Promise<ProfilePhoto[]> 
 
   if (!response.ok) {
     throw new Error(
-      `Failed to get profile photos1: ${response.status}`
+      `Failed to get profile photos: ${response.status}`
     );
   }
 
@@ -97,7 +120,7 @@ export async function getPublicProfilePhoto(userId: string) : Promise<ProfilePho
 
     if (!response.ok){
       throw new Error(
-        `Failed to get profile photos2: ${response.status}`
+        `Failed to get profile photos: ${response.status}`
       );
     }
 
@@ -118,7 +141,7 @@ export async function getMyPofilePost(token: string, clubId?: string | null): Pr
 
   if (!response.ok) {
     throw new Error(
-      `Failed to get profile photos3: ${response.status}`
+      `Failed to get profile photos: ${response.status}`
     );
   }
 
@@ -126,21 +149,6 @@ export async function getMyPofilePost(token: string, clubId?: string | null): Pr
   return response.json();
 }
 
-export async function DeletePhoto(token: string | null, photoId: number) {
-  const response = await fetch(`/api/profile/me/photo/${photoId}`,{
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed: ${response.status}`
-    );
-  }
-
-}
 
  export async function sendMessage(token: string | null, friendId: string | null) {
   if (!friendId) {

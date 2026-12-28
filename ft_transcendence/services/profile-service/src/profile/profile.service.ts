@@ -3,11 +3,12 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import * as bcrypt from 'bcryptjs'; 
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { join } from 'node:path';
-import { unlinkSync } from 'node:fs';
+import { unlink } from 'node:fs/promises';
 import { DEFAULT_AVATAR_IMAGE,
     DEFAULT_COVER_IMAGE,
     IMAGE_PATH_USERS,
     IMAGE_PATH_COVER,
+    IMAGE_PATH_PHOTO,
  } from '../constants/constants.js';
 
 @Injectable()
@@ -72,77 +73,16 @@ export class ProfileService {
 
         if (oldAvatar !== DEFAULT_AVATAR_IMAGE){
             const imagePath = join(process.cwd(), `${IMAGE_PATH_USERS}${user.avatarUrl}`);
-            unlinkSync(imagePath);
+            unlink(imagePath);
         }
 
         return uploadImage;
     }
 
 
-    public async setProfileCoverImage(userId: string, newProfileConverImage: string){
-        const user = await this.getProfile(userId);
 
-        if (!user)
-            throw new NotFoundException("user not found");
 
-        const oldCover =  user.coverUrl;
 
-        const uploadImage = await this.prisma.profile.update({
-            where: { userId: userId },
-            data: {
-                coverUrl: newProfileConverImage,
-            }
-        });
-
-        if (oldCover !== DEFAULT_COVER_IMAGE) {
-            const imagePath = join(process.cwd(), `${IMAGE_PATH_COVER}${user.coverUrl}`);
-            unlinkSync(imagePath);
-        }
-
-        return uploadImage;
-    }
-
-    async getPhotos(userId: string) {
-        const profile = await this.getProfile(userId);
-
-        if (!profile) {
-            throw new NotFoundException("Profile not found");
-        }
-
-        return this.prisma.profilePhoto.findMany({
-            where: {
-                profileId: profile.id,
-            },
-            orderBy: {
-                createdAt: "desc",
-            },
-        });
-    }
-
-    async removePhoto(photoId: number, userId: string) {
-        const profile = await this.getProfile(userId);
-
-        if (!profile) {
-            throw new NotFoundException("Profile not found");
-        }
-
-        const photo = await this.prisma.profilePhoto.findFirst({
-            where: {
-                id: photoId,
-                profileId: profile.id,
-            },
-        });
-
-        if (!photo) {
-            throw new NotFoundException("Photo not found");
-        }
-
-        return this.prisma.profilePhoto.delete({
-            where: {
-                id: photo.id,
-            },
-        });
-    }
 
     // async addFollow(FollowersId : string, FollowingId : string) {
     //     const profileFollowing = await this.getProfile(FollowingId);
@@ -437,20 +377,6 @@ export class ProfileService {
     }
 
 
-    async uploadPhoto(userId: string, imageUrl: string) {
-        const profile = await this.getProfile(userId);
-
-        if (!profile) {
-            throw new NotFoundException("Profile not found");
-        }
-
-        return this.prisma.profilePhoto.create({
-            data: {
-                profileId: profile.id,
-                imageUrl,
-            },
-        });
-    }
 
     public async removeBio (userId: string) {
         const profile = await this.getProfile(userId);
@@ -478,7 +404,7 @@ export class ProfileService {
             throw new NotFoundException("image not found");
 
         const imagePath = join(process.cwd(), `${IMAGE_PATH_USERS}${user.avatarUrl}`);
-        unlinkSync(imagePath);
+        unlink(imagePath);
 
         await this.prisma.profile.update({
             where: {userId},
@@ -496,6 +422,31 @@ export class ProfileService {
         }
     }
 
+    // Cover
+
+    public async setProfileCoverImage(userId: string, newProfileConverImage: string){
+        const user = await this.getProfile(userId);
+
+        if (!user)
+            throw new NotFoundException("user not found");
+
+        const oldCover =  user.coverUrl;
+
+        const uploadImage = await this.prisma.profile.update({
+            where: { userId: userId },
+            data: {
+                coverUrl: newProfileConverImage,
+            }
+        });
+
+        if (oldCover !== DEFAULT_COVER_IMAGE) {
+            const imagePath = join(process.cwd(), `${IMAGE_PATH_COVER}${user.coverUrl}`);
+            unlink(imagePath);
+        }
+
+        return uploadImage;
+    }
+
     public async removeCoverImgae(userId: string){
         const user = await this.getProfile(userId);
         if (!user)
@@ -505,7 +456,7 @@ export class ProfileService {
             throw new NotFoundException("image not found");
 
         const imagePath = join(process.cwd(), `${IMAGE_PATH_COVER}${user.coverUrl}`);
-        unlinkSync(imagePath);
+        unlink(imagePath);
 
         await this.prisma.profile.update({
             where: {userId},
@@ -523,16 +474,111 @@ export class ProfileService {
         }
     }
 
-    async deleteUser(userId: string) {
+    // Photo FAN
+
+    async getPhotos(userId: string) {
         const profile = await this.getProfile(userId);
 
         if (!profile) {
             throw new NotFoundException("Profile not found");
         }
 
+        return this.prisma.profilePhoto.findMany({
+            where: {
+                profileId: profile.id,
+            },
+            orderBy: {
+                createdAt: "desc",
+            },
+        });
+    }
+
+    async uploadPhoto(userId: string, imageUrl: string) {
+        const profile = await this.getProfile(userId);
+
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        return this.prisma.profilePhoto.create({
+            data: {
+                profileId: profile.id,
+                imageUrl,
+            },
+        });
+    }
+
+
+    async removePhoto(photoId: number, userId: string) {
+        const profile = await this.getProfile(userId);
+
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        const photo = await this.prisma.profilePhoto.findUnique({
+            where: {
+                id: photoId,
+                profileId: profile.id,
+            },
+        });
+
+        if (!photo) {
+            throw new NotFoundException("Photo not found");
+        }
+
+        const imagePath = join(process.cwd(), `${IMAGE_PATH_PHOTO}${photo.imageUrl}`);
+        unlink(imagePath);
+
+        return this.prisma.profilePhoto.delete({
+            where: {
+                id: photo.id,
+            },
+        });
+    }
+
+    // Delete Accont
+    private async removeFile(filePath: string) {
+        try {
+            await unlink(filePath);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+                throw error;
+            }
+        }
+    }
+
+    async deleteProfile(userId: string) {
+        const profile = await this.getProfile(userId);
+
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
+       
+        if (profile.coverUrl !== DEFAULT_COVER_IMAGE) {
+            const CoverPath = join(process.cwd(), `${IMAGE_PATH_COVER}${profile.coverUrl}`);
+            await this.removeFile(CoverPath);
+        }
+
+        if (profile.avatarUrl !== DEFAULT_AVATAR_IMAGE) {
+            const avatarPath = join(process.cwd(), `${IMAGE_PATH_USERS}${profile.avatarUrl}`);
+            await this.removeFile(avatarPath);
+
+        }
+
+        const rsponse = await this.getPhotos(userId);
+
+        await Promise.all(
+            rsponse.map((photo) => (
+                this.removeFile(join(process.cwd(), `${IMAGE_PATH_PHOTO}${photo.imageUrl}`))
+            ))
+        );
+        
+
         await this.prisma.profile.delete({
             where: { id: profile.id },
         });
+        
         return {
             message: "Account deleted successfully",
         };

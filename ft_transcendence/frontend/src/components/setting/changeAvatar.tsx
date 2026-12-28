@@ -29,8 +29,11 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
     
 
     function handleAvatarRemove(){
-        setAvatarRemove(true);
-        setAvararPreview(null);
+        if (profile?.avatarUrl !== "default-avatar.jpeg")
+        {
+            setAvatarRemove(true);
+            setAvararPreview(null);
+        }
     }
 
     
@@ -53,6 +56,7 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
     }
     
     function handleRestoreOriginalAvatar(){
+        
         setAvatarRemove(false);
         setAvararPreview(null);
 
