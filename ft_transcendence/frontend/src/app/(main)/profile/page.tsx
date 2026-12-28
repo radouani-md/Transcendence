@@ -2,7 +2,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { Share2, Grid3X3, UserRoundCheck, UsersRound, MessageCircleMore, Check, Newspaper, ImageUp, Images, Video, ArrowRight, ChevronRight, Shirt } from "lucide-react";
+import { Copy,Share2, Grid3X3, UserRoundCheck, UsersRound, MessageCircleMore, Check, Newspaper, ImageUp, Images, Video, ArrowRight, ChevronRight, Shirt } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import ImageAvatar from "@/components/profile/ImageAvatar";
 import ImageCover from "@/components/profile/ImageCover";
@@ -34,6 +34,7 @@ import ProfileLoadingPage from "@/components/profile/LoadingPage";
 import { useRouter, useSearchParams } from "next/navigation";
 import FollowersDialog from "@/components/profile/FollowersDialog";
 import FollowingDialog from "@/components/profile/FollowingDialog";
+import { toast } from "react-toastify";
 import { ApiConversation } from "@/types/chat";
 
 
@@ -47,7 +48,9 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
 
   const { accessToken, isLoading: isAuthLoading, user } = useAuth();
+
   const UploadPhotoRef = useRef<HTMLInputElement>(null);
+
   // Nextjs
   const searchParams = useSearchParams();
   const friendId = searchParams.get("userId");
@@ -67,7 +70,8 @@ export default function ProfilePage() {
   const [isFollowersError, setFollowersError] = useState<string | null>(null);
   const [isFollowingError, setFollowingError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  
+  const [isRenderPhoto, setIsRenderPhoto] = useState(false);
+
   const t = useTranslations("Profile");
   const router = useRouter();
 
@@ -104,49 +108,52 @@ export default function ProfilePage() {
         let countFollow: countFollow;
 
         if (friendId !== null && friendId !== user?.id) {
-          if (user?.role === "FAN")
+
+          [profileData, followData, countFollow] = await Promise.all([
+            getPublicProfile(friendId),
+            getFollow(accessToken ,friendId),
+            getCountFollow(accessToken ,friendId),
+          ]);
+
+          if (cancelled) return;
+
+          if (profileData?.role === "FAN")
           {
-            [profileData, photosData, followData, countFollow] = await Promise.all([
-              getPublicProfile(friendId),
-              getPublicProfilePhoto(friendId),
-              getFollow(accessToken ,friendId),
-              getCountFollow(accessToken ,friendId),
-            ]);
+            photosData = await getPublicProfilePhoto(friendId);
 
             if (cancelled) return;
             setPhoto(photosData);
             
           } else {
-            [profileData, posts, followData,countFollow] = await Promise.all([
-              getPublicProfile(friendId),
-              getMyPofilePost(accessToken, friendId),
-              getFollow(accessToken ,friendId),
-              getCountFollow(accessToken ,friendId),
-            ]);
+
+            posts = await getMyPofilePost(accessToken, friendId);
             
             if (cancelled) return;
             setpostsFeed(posts.posts ?? []);
           }
+
           setIsFollowing(followData.isFollowing);
-          
           setuserTab(false);
+
         } else {
+
+          [profileData,countFollow] = await Promise.all([
+            getMyProfile(accessToken),
+            getMyCountFollow(accessToken),
+          ]);
+
+          if (cancelled) return;
+          
           if (user?.role === "FAN")
           {
-            [profileData, photosData, countFollow] = await Promise.all([
-              getMyProfile(accessToken),
-              getMyProfilePhoto(accessToken),
-              getMyCountFollow(accessToken),
-            ]);
+            photosData = await getMyProfilePhoto(accessToken);
+
             if (cancelled) return;
             setPhoto(photosData);
 
           } else {
-            [profileData, posts, countFollow] = await Promise.all([
-              getMyProfile(accessToken),
-              getMyPofilePost(accessToken, friendId),
-              getMyCountFollow(accessToken),
-            ]);
+            posts = await getMyPofilePost(accessToken, friendId);
+
             if (cancelled) return;
             setpostsFeed(posts.posts ?? []);
           }
@@ -158,8 +165,6 @@ export default function ProfilePage() {
         setProfile(profileData);
         setCountFollow(countFollow?.following);
         setCountFollower(countFollow?.followers);
-
-        
 
       } catch (error) {
         if (cancelled) return;
@@ -178,22 +183,41 @@ export default function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [friendId, accessToken, isAuthLoading]);
+  }, [friendId, accessToken, isAuthLoading, isRenderPhoto]);
 
-  function handelUpoadPhoto(event: React.ChangeEvent<HTMLInputElement>){
+
+  async function handelUpoadPhoto(event: React.ChangeEvent<HTMLInputElement>) {
+
     const file = event.target.files?.[0];
 
     if (!file) return;
+
     if (!file.type.startsWith("image/")) {
       return;
     }
 
-    uploadPhoto(accessToken, file);
+    try {
+
+      await uploadPhoto(accessToken, file);
+      toast.success(t("photoUploaded"));
+      setIsRenderPhoto(!isRenderPhoto);
+
+    } catch {
+      toast.error(t("photoUploadError"));
+    }
 
   }
 
-  function handleDeletePhoto(photoId: number) {
-    DeletePhoto(accessToken, photoId);
+  async function handleDeletePhoto(photoId: number) {
+
+    try {
+      await DeletePhoto(accessToken, photoId);
+      toast.success(t("photoDeleted"));
+      setIsRenderPhoto(!isRenderPhoto);
+
+    } catch {
+      toast.error(t("photoDeleteError"))
+    }
   }
 
   async function handeMessage() {
@@ -221,6 +245,7 @@ export default function ProfilePage() {
          await sendUnFollow(accessToken, friendId);
 
       setIsFollowing(!isFollowing);
+      setIsRenderPhoto(!isRenderPhoto);
 
     } catch (error) {
       console.error(error);
@@ -241,6 +266,8 @@ export default function ProfilePage() {
       const data = await getFollowers(accessToken, profile.userId);
 
       setFollowers(data);
+
+      setIsRenderPhoto(!isRenderPhoto);
     } catch (error) {
       console.error("Failed to load followers:", error);
       setFollowersError("Failed to load followers");
@@ -262,6 +289,7 @@ export default function ProfilePage() {
       const data = await getFollowing(accessToken, profile.userId);
 
       setFollowing(data);
+      setIsRenderPhoto(!isRenderPhoto);
     } catch (error) {
       console.error("Failed to load following:", error);
       setFollowingError("Failed to load following");
@@ -310,7 +338,7 @@ export default function ProfilePage() {
               ref={UploadPhotoRef}
               type="file"
               accept="image/*"
-              onChange={handelUpoadPhoto}
+              onChange={(event) => handelUpoadPhoto(event)}
               className="hidden"
             />
 
@@ -328,7 +356,7 @@ export default function ProfilePage() {
 
                 {/* User information */}
                 <div className=" h-full w-[350px]">
-                  <h1 className="text-2xl font-bold">{profile?.fullName ?? "Unknown user"}</h1>
+                  <h1 className="text-2xl font-bold">{profile?.fullName ?? t("unknownUser")}</h1>
                   <p className="text-xl font-medium text-[#6B7280]">
                     <bdi dir="ltr">  
                       @{profile?.username ?? ""}
@@ -383,7 +411,9 @@ export default function ProfilePage() {
                       <Link
                         href="/settings"
                         className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
-                      > {t("editProfile")} </Link>
+                      > 
+                        {t("editProfile")} 
+                      </Link>
 
                       <button
                         type="button"
@@ -394,12 +424,13 @@ export default function ProfilePage() {
                         {copied ? 
                           <>
                             <Check className="h-5 w-5" />
-                            Copied!
+                            {t("copied")}
                           </>
                         :
                           <>
-                            < Share2 className="text-white w-5 h-5" />
-                            {t("share")}
+                            < Copy className="text-white w-5 h-5" />
+                            Copy
+                            {/* {t("share")} */}
                           </>
                         }
                       </button>
@@ -445,6 +476,7 @@ export default function ProfilePage() {
                 {t("posts")}
               </button>
 
+              {/* Club */}
               {profile?.role !== "FAN" && (
                 <>
                   <button
@@ -465,8 +497,10 @@ export default function ProfilePage() {
                     {t("videos")}
                   </button>
                 </>
-              )}
+                )
+              }
 
+              {/* FAN own */}
               {profile?.role === "FAN" && userTab && (
                 <button
                   type="button"
@@ -476,7 +510,10 @@ export default function ProfilePage() {
                   <ImageUp className="h-5 w-5" />
                   {t("uploadPhoto")}
                 </button>
-              )}
+                )
+              }
+
+
             </div>
             <div className="h-4" />
           </div>

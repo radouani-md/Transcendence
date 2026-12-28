@@ -399,6 +399,12 @@ export const translations = {
       followersErrorDescription: "Something went wrong while loading your followers. Please try again.",
       loadingFollowers: "Loading followers...",
       loadingFollowing: "Loading following...",
+      photoUploaded: "Photo uploaded successfully!",
+      photoDeleted: "Photo deleted successfully!",
+      copied: "Copied!",
+      unknownUser: "Unknown user",
+      photoUploadError: "Failed to upload photo. Please try again.",
+      photoDeleteError: "Failed to delete photo. Please try again.",
     },
 
     Settings: {
@@ -444,6 +450,16 @@ export const translations = {
       backToProfile: "Back to profile",
       loading: "Loading settings...",
       pleaseWait: "Please wait a moment.",
+
+      invalidPasswordFields: "Invalid password fields",
+      failedToSave: "Failed to save",
+      noChangesToSave: "No changes to save",
+      changesSaved: "Changes saved successfully!",
+      failedToSaveChanges: "Failed to save changes",
+      confirmDeleteAccount: "Are you sure you want to delete your account?",
+      failedToDeleteAccount: "Failed to delete account. Please try again.",
+      showPassword: "Show password",
+      hidePassword: "Hide password",
     },
     Matches: {
       allMatches: "All Matches",
@@ -995,6 +1011,12 @@ export const translations = {
       followersErrorDescription: "حدث خطأ أثناء تحميل قائمة المتابعين. يرجى المحاولة مرة أخرى.",
       loadingFollowers: "جارٍ تحميل المتابعين...",
       loadingFollowing: "جارٍ تحميل قائمة المتابَعين...",
+      photoUploaded: "تم رفع الصورة بنجاح!",
+      photoDeleted: "تم حذف الصورة بنجاح!",
+      copied: "تم النسخ!",
+      unknownUser: "مستخدم غير معروف",
+      photoUploadError: "فشل رفع الصورة. يرجى المحاولة مرة أخرى.",
+      photoDeleteError: "فشل حذف الصورة. يرجى المحاولة مرة أخرى.",
     },
 
     Settings: {
@@ -1040,6 +1062,15 @@ export const translations = {
       backToProfile: "العودة إلى الملف الشخصي",
       loading: "جارٍ تحميل الإعدادات...",
       pleaseWait: "يرجى الانتظار لحظة.",
+      invalidPasswordFields: "يرجى التحقق من حقول كلمة المرور",
+      failedToSave: "فشل حفظ",
+      noChangesToSave: "لا توجد تغييرات لحفظها",
+      changesSaved: "تم حفظ التغييرات بنجاح!",
+      failedToSaveChanges: "فشل حفظ التغييرات ",
+      confirmDeleteAccount: "هل أنت متأكد أنك تريد حذف حسابك؟",
+      failedToDeleteAccount: "فشل حذف الحساب. يرجى المحاولة مرة أخرى.",
+      showPassword: "إظهار كلمة المرور",
+      hidePassword: "إخفاء كلمة المرور",
     },
 
     Matches: {
@@ -1611,6 +1642,12 @@ export const translations = {
       followersErrorDescription: "Une erreur s'est produite lors du chargement de vos abonnés. Veuillez réessayer.",
       loadingFollowers: "Chargement des abonnés...",
       loadingFollowing: "Chargement des abonnements...",
+      photoUploaded: "Photo ajoutée avec succès !",
+      photoDeleted: "Photo supprimée avec succès !",
+      copied: "Copié !",
+      unknownUser: "Utilisateur inconnu",
+      photoUploadError: "Échec de l'ajout de la photo. Veuillez réessayer.",
+      photoDeleteError: "Échec de la suppression de la photo. Veuillez réessayer.",
     },
 
     Settings: {
@@ -1656,6 +1693,15 @@ export const translations = {
       backToProfile: "Retour au profil",
       loading: "Chargement des paramètres...",
       pleaseWait: "Veuillez patienter un instant.",
+      invalidPasswordFields: "Veuillez vérifier les champs du mot de passe",
+      failedToSave: "Échec de l'enregistrement",
+      noChangesToSave: "Aucune modification à enregistrer",
+      changesSaved: "Modifications enregistrées avec succès !",
+      failedToSaveChanges: "Échec de l'enregistrement des modifications",
+      confirmDeleteAccount: "Êtes-vous sûr de vouloir supprimer votre compte ?",
+      failedToDeleteAccount: "Échec de la suppression du compte. Veuillez réessayer.",
+      showPassword: "Afficher le mot de passe",
+      hidePassword: "Masquer le mot de passe",
     },
 
     Matches: {

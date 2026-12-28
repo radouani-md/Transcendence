@@ -39,6 +39,8 @@ import { UpdatefullNameDto } from "./dto/update-fullname.dto.js";
 import { UpdateUsernameDto } from "./dto/update-username.dto.js";
 import { ChangePasswordDto } from "./dto/change-password.dto.js";
 import { UpdateEmailDto } from "./dto/update-email.dto.js";
+import { Headers } from "@nestjs/common";
+//
 //2FA
 import { EnableTwoFactorDto } from "./dto/enable-two-factor.dto";
 // 2FA: Validate the challenge token and authenticator code during login.
@@ -327,10 +329,13 @@ export class AuthController {
     return responseBody;
   }
 
-  @Delete("delete:userId")
+  @Delete("delete")
   @UseGuards(JwtAuthGuard)
-  deleteUser(@Param("userId", ParseUUIDPipe) userId: string) {
-    return this.authService.deleteUser(userId);
+  deleteUser(@CurrentUser() payload: JWTPayloadType,
+    @Headers("authorization") authorization: string,
+  ) {
+
+    return this.authService.deleteUser(payload.sub, authorization);
   }
 
   @Post("internal/users/batch")

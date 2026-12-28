@@ -291,84 +291,7 @@ export class ProfileController {
         return this.profileService.setProfileCoverImage(userId, file.filename);
     }
 
-    @Get("users/:userId/photos")
-    async getPublicPhotos(@Param("userId", ParseUUIDPipe) userId: string) {
-        return this.profileService.getPhotos(userId);
-    }
-
-
-    @Post("/me/photos")
-    @UseGuards(ProfileAuthGuard)
-    @UseInterceptors(
-    FileInterceptor("file", {
-        storage: diskStorage({
-        destination: "./images/photos",
-        filename: (req, file, cb) => {
-            const name = `${Date.now()}-${Math.round(Math.random() * 1000000)}`;
-            const extension = file.originalname.split(".").pop();
-
-            cb(null, `${name}.${extension}`);
-        },
-        }),
-        fileFilter: (req, file, cb) => {
-        if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
-            cb(null, true);
-        } else {
-            cb(new BadRequestException("Unsupported image format"), false);
-        }
-        },
-        limits: {
-        fileSize: 10 * 1024 * 1024,
-        },
-    }),
-    )
-    async uploadPhoto(
-            @UploadedFile() file: Express.Multer.File,
-            @Req() req: AuthenticateReqoust,
-        ) {
-        const userId = req.user?.id;
-
-        if (!userId) {
-            throw new UnauthorizedException();
-        }
-
-        if (!file) {
-            throw new BadRequestException("No image provided");
-        }
-
-        return this.profileService.uploadPhoto(userId, file.filename);
-    }
-
-
-    @Get("/me/photos")
-    @UseGuards(ProfileAuthGuard)
-    async getPhotos(@Req() req: AuthenticateReqoust) {
-        const userId = req.user?.id;
-
-        if (!userId) {
-            throw new UnauthorizedException();
-        }
-
-        return this.profileService.getPhotos(userId);
-    }
-
-    @Delete("/me/photo/:photoId")
-    @UseGuards(ProfileAuthGuard)
-    async removePhoto(@Param("photoId", ParseIntPipe) photoId: number, @Req() req: AuthenticateReqoust) {
-        const userId = req.user?.id;
-
-        if (!userId) {
-            throw new UnauthorizedException();
-        }
-
-        if (!photoId) {
-            throw new UnauthorizedException();
-        }
-
-        return this.profileService.removePhoto(photoId, userId)
-
-    }
-
+    
 
     @Delete('/me/bio')
     @UseGuards(ProfileAuthGuard)
@@ -400,25 +323,95 @@ export class ProfileController {
         return this.profileService.removeCoverImgae(userId);
     }
 
-    // @Delete('/me/photo')
-    // @UseGuards(ProfileAuthGuard)
-    // public async removeProfilePhoto(@Req() req: AuthenticateReqoust){
-    //     const userId = req.user?.id;
-    //     if (!Number.isInteger(userId) || !userId)
-    //         throw new UnauthorizedException();
 
-    //     return this.profileService.removePhoto(userId);
-    // }
+    // Photo FAN
+
+    @Get("users/:userId/photos")
+    async getPublicPhotos(@Param("userId", ParseUUIDPipe) userId: string) {
+        return this.profileService.getPhotos(userId);
+    }
+
+    @Get("/me/photos")
+    @UseGuards(ProfileAuthGuard)
+    async getPhotos(@Req() req: AuthenticateReqoust) {
+        const userId = req.user?.id;
+
+        if (!userId) {
+            throw new UnauthorizedException();
+        }
+
+        return this.profileService.getPhotos(userId);
+    }
+
+    @Post("/me/photos")
+    @UseGuards(ProfileAuthGuard)
+    @UseInterceptors(
+    FileInterceptor("file", {
+        storage: diskStorage({
+        destination: "./images/photos",
+        filename: (req, file, cb) => {
+            const name = `${Date.now()}-${Math.round(Math.random() * 1000000)}`;
+            const extension = file.originalname.split(".").pop();
+
+            cb(null, `${name}.${extension}`);
+        },
+        }),
+        fileFilter: (req, file, cb) => {
+        if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
+            cb(null, true);
+        } else {
+            cb(new BadRequestException("Unsupported image format"), false);
+        }
+        },
+            limits: {
+            fileSize: 10 * 1024 * 1024,
+        },
+    }),
+    )
+    async uploadPhoto( 
+            @UploadedFile() file: Express.Multer.File,
+            @Req() req: AuthenticateReqoust,
+        ) {
+        const userId = req.user?.id;
+
+        if (!userId) {
+            throw new UnauthorizedException();
+        }
+
+        if (!file) {
+            throw new BadRequestException("No image provided");
+        }
+
+        return this.profileService.uploadPhoto(userId, file.filename);
+    }
+
+    @Delete("/me/photo/:photoId")
+    @UseGuards(ProfileAuthGuard)
+    async removePhoto(@Param("photoId", ParseIntPipe) photoId: number, @Req() req: AuthenticateReqoust) {
+        const userId = req.user?.id;
+
+        if (!userId) {
+            throw new UnauthorizedException();
+        }
+
+        if (!photoId) {
+            throw new BadRequestException();
+        }
+        return this.profileService.removePhoto(photoId, userId)
+
+    }
+
+    // Delete Profile
 
     @Delete('/me/delete')
     @UseGuards(ProfileAuthGuard)
-    deleteUser(@Req() req: AuthenticateReqoust){
+    deleteProfile(@Req() req: AuthenticateReqoust){
         const userId = req.user?.id;
 
         if (!userId)
             throw new UnauthorizedException();
 
-        return this.profileService.deleteUser(userId);
+        return this.profileService.deleteProfile(userId);
 
     }
 

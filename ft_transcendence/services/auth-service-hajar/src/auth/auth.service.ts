@@ -931,8 +931,32 @@ export class AuthService {
     });
   }
 
-  async deleteUser(id: string) {
+  async deleteUser(id: string | undefined, token: string) {
+
     if (!id) throw new UnauthorizedException();
+
+    const profile = await fetch("http://profile-service:3000/api/profile/me/delete",{
+      method: "DELETE",
+      headers: {
+        Authorization: `${token}`,
+      },
+    })
+
+    if (!profile.ok)
+      throw new Error(`Failed to upload avatar: ${profile.status}`);
+    
+    const Post = await fetch(`http://social-service:3000/api/post/user`,{
+        method: "DELETE",
+        headers: {
+            Authorization: `${token}`,
+        },
+    },);
+
+    if (!Post.ok) {
+        throw new Error(
+            `Auth Service delete failed: ${Post.status}`
+        );
+    }
 
     const user = await this.prisma.user.findUnique({ where: { id } });
 
