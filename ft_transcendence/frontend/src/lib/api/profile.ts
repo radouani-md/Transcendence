@@ -1,6 +1,7 @@
 
 import type {Profile ,ProfilePhoto, Follow } from "@/types/profile"
 import type {Post } from "@/types/post"
+import { ApiConversation } from "@/types/chat";
 
 export async function uploadPhoto(token: string | null, file: File){
   const formData = new FormData();
@@ -142,7 +143,7 @@ export async function DeletePhoto(token: string | null, photoId: number) {
 
 }
 
- export async function sendMessage(token: string | null, friendId: string | null) {
+ export async function sendMessage(token: string | null, friendId: string | null): Promise<ApiConversation> {
   if (!friendId) {
     throw new Error("Missing friendId");
   }
@@ -159,6 +160,7 @@ export async function DeletePhoto(token: string | null, photoId: number) {
   if (!response.ok) {
     throw new Error(`Failed: ${response.status}`);
   }
+  return (response.json())
 }
 
 export async function sendFollow(token: string | null, frindId: string | null): Promise<Follow> {
