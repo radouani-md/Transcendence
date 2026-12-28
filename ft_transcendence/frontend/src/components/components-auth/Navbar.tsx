@@ -55,7 +55,7 @@ export default function Navbar() {
           </Link>
 
           <Link
-            href="#featured-matches"
+            href="/matches"
             className="font-semibold text-white transition hover:text-orange-400"
           >
             {t("matches")}
@@ -161,7 +161,7 @@ export default function Navbar() {
           </Link>
 
           <Link
-            href="#featured-matches"
+            href="/matches"
             onClick={closeMenu}
             className="text-lg font-semibold text-white transition hover:text-orange-400"
           >

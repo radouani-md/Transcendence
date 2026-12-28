@@ -35,6 +35,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import FollowersDialog from "@/components/profile/FollowersDialog";
 import FollowingDialog from "@/components/profile/FollowingDialog";
 import { toast } from "react-toastify";
+import { ApiConversation } from "@/types/chat";
 
 
 export default function ProfilePage() {
@@ -225,7 +226,7 @@ export default function ProfilePage() {
     try {
       const conversation = await sendMessage(accessToken, friendId);
       router.push(
-        `/chat?userId=${encodeURIComponent(friendId)}&conversationId=${encodeURIComponent(conversation.id )}`,
+        `/chat?userId=${encodeURIComponent(friendId)}&conversationId=${encodeURIComponent(conversation.id)}`,
       );
     } catch (err) {
       console.error("Failed to open conversation:", err);

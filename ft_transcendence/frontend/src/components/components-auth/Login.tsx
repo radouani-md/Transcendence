@@ -8,7 +8,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
 
-// Import the shared authentication context.
 import { useAuth } from "@/context/AuthContext";
 
 export default function Login() {
@@ -16,10 +15,8 @@ export default function Login() {
   const language = useLocale();
   const router = useRouter();
 
-  // Get the login function from AuthContext.
   const { login } = useAuth();
 
-  // Arabic requires right-to-left layout.
   const isArabic = language === "ar";
 
   const [email, setEmail] = useState("");
@@ -27,46 +24,40 @@ export default function Login() {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"error" | "success">("error");
   const [showPassword, setShowPassword] = useState(false);
-
-  // Prevent multiple login submissions.
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Allow the user to choose EN, FR, or AR.
   function changeLanguage(newLanguage: string) {
     document.cookie = `language=${newLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
     router.refresh();
   }
 
-  // Authenticate using the real backend through AuthContext.
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    // Clear any previous message.
     setMessage("");
     setIsSubmitting(true);
 
     try {
-      // Send the email and password to the backend.
-      await login(email, password);
+      const result = await login(email, password);
 
-      // Display the translated success message.
+      if (result.requiresTwoFactor) {
+        router.replace("/two-factor");
+        return;
+      }
+
       setMessageType("success");
       setMessage(t("loginSuccessMessage"));
 
-      // Redirect the authenticated user to the home page.
       router.replace("/home");
     } catch (error) {
-      // Display the error returned by the backend.
       setMessageType("error");
 
       if (error instanceof Error) {
-        // Backend-specific errors will be translated later.
         setMessage(error.message);
       } else {
         setMessage(t("loginFailed"));
       }
     } finally {
-      // Re-enable the login button.
       setIsSubmitting(false);
     }
   }
@@ -151,7 +142,6 @@ export default function Login() {
                 {t("password")}
               </label>
 
-              {/* FEAT-01: link to the forgot password page */}
               <Link
                 href="/forgot-password"
                 className="text-sm font-medium text-blue-600 hover:text-blue-700"
@@ -165,12 +155,17 @@ export default function Login() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(event) => setPassword(event.target.value.slice(0, 15))}
-                maxLength={15}
+                // Updated: allow passwords up to 40 characters.
+                onChange={(event) =>
+                  setPassword(event.target.value.slice(0, 40))
+                }
+                maxLength={40}
                 placeholder={t("enterPassword")}
                 autoComplete="current-password"
                 required
-                className={`auth-input w-full min-w-0 box-border ${isArabic ? "pl-14 pr-4" : "pl-4 pr-14"}`}
+                className={`auth-input w-full min-w-0 box-border ${
+                  isArabic ? "pl-14 pr-4" : "pl-4 pr-14"
+                }`}
               />
 
               <button
@@ -245,61 +240,6 @@ export default function Login() {
             {message}
           </p>
         )}
-
-        {/* Social Login */}
-        <div className="my-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-gray-200" />
-
-          <span className="text-xs font-medium text-gray-400">
-            {t("orContinueWith")}
-          </span>
-
-          <div className="h-px flex-1 bg-gray-200" />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          {/* Google Sign-In */}
-          <button
-            type="button"
-            className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-          >
-            <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"
-              />
-              <path
-                fill="#34A853"
-                d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3z"
-              />
-              <path
-                fill="#EA4335"
-                d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.8 6.1-8.3 11.4-8.3z"
-              />
-            </svg>
-            Google
-          </button>
-
-          {/* Apple Sign-In */}
-          <button
-            type="button"
-            className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M16.4 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.1-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.8-1.4 0-2.8.9-3.5 2.2-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.1 2.6 2.1 1 0 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-1.9-.7-1.9-3.6zM14.3 6.5c.6-.8 1-1.9.9-3-.9 0-2 .6-2.6 1.3-.6.7-1.1 1.8-1 2.8 1 0 2-.5 2.7-1.1z" />
-            </svg>
-            Apple
-          </button>
-        </div>
 
         {/* Signup Link */}
         <p className="mt-7 text-center text-sm text-gray-500">

@@ -70,18 +70,12 @@ export class ProductController {
     ) {
         const payload = request.user;
         try {
-
-            return (await this.productService.updateProduct(body, productId, payload.id, file));
+            return await this.productService.updateProduct(body, productId, payload.id, file);
         } catch (error) {
             if (file?.path) {
-                try {
-                    const imagePath = join(process.cwd(), `./${file.path}`)
-                    await unlinkSync(imagePath);
-                } catch {
-                    throw new BadRequestException('<Custom>: The file is already removed from server')
-                }
-                throw error;
+                unlinkSync(file.path);
             }
+            throw error;
         }
     }
 
