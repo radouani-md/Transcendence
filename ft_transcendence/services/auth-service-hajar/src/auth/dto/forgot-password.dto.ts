@@ -8,7 +8,7 @@ export class ForgotPasswordDto {
   // Cannot be empty.
   @IsNotEmpty()
   // Longest email address allowed by the standard.
-  @MaxLength(100)
+  @MaxLength(60)
   // Email of the account to recover.
   email!: string;
 }

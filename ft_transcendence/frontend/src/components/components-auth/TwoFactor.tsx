@@ -46,11 +46,11 @@ export default function TwoFactor() {
     router.refresh();
   }
 
-  // Verify the authenticator code with the backend.
+  // 2FA: Verify the email code with the backend.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    // The authenticator code must contain exactly six digits.
+    // 2FA: The email code must contain exactly six digits.
     if (!/^\d{6}$/.test(code)) {
       setMessageType("error");
       setMessage(t("invalidVerificationCode"));
