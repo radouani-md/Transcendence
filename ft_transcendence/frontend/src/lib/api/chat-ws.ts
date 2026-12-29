@@ -1,4 +1,11 @@
 import type { ServerWsEvent } from "@/types/chat";
+import { useEffect, useSyncExternalStore } from "react";
+
+let socket: WebSocket | null = null;
+let online = new Set<string>();
+const EMPTY = new Set<string>();
+const eventListeners = new Set<(e: ServerWsEvent) => void>();
+const onlineListeners = new Set<() => void>();
 
 export function resolveChatWsUrl(): string {
   if (process.env.NEXT_PUBLIC_CHAT_WS_URL) {
@@ -72,3 +79,57 @@ export function sendWsMessage(
 
   return true;
 }
+
+function setOnline(next: Set<string>) {
+  online = next;
+  onlineListeners.forEach((l) => l());
+}
+
+export function useChatConnection(token: string | null | undefined) {
+  useEffect(() => {
+    if (!token) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const connect = () => {
+      socket = connectChatSocket({
+        token,
+        onEvent: (e) => {
+          if (e.type === "presence:snapshot") setOnline(new Set(e.onlineUserIds.map((id) => id.toLowerCase())));
+          if (e.type === "presence:online") setOnline(new Set(online).add(e.userId.toLowerCase()));
+          if (e.type === "presence:offline")
+            setOnline(new Set([...online].filter((id) => id !== e.userId.toLowerCase())));
+          eventListeners.forEach((l) => l(e));
+        },
+        onClose: () => {
+          if (!stopped) timer = setTimeout(connect, 3000);
+        },
+      });
+    };
+    connect();
+
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      socket?.close();
+      socket = null;
+      setOnline(new Set());
+    };
+  }, [token]);
+}
+
+export function subscribeChat(listener: (e: ServerWsEvent) => void) {
+  eventListeners.add(listener);
+  return () => void eventListeners.delete(listener);
+}
+
+export const sendChat = (conversationId: string, content: string) =>
+  sendWsMessage(socket, conversationId, content);
+
+function subscribeOnline(listener: () => void) {
+  onlineListeners.add(listener);
+  return () => void onlineListeners.delete(listener);
+}
+
+export const useOnlineUsers = () =>
+  useSyncExternalStore(subscribeOnline, () => online, () => EMPTY);

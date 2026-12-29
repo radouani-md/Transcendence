@@ -1,6 +1,8 @@
 
 "use client";
 
+import { useChatConnection } from "@/lib/api/chat-ws";
+
 import {
   createContext,
   useContext,
@@ -54,6 +56,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // Check whether a temporary 2FA challenge is available.
   const hasTwoFactorChallenge = challengeToken !== null;
+
+  // Open the chat socket as soon as the user is logged in.
+  useChatConnection(accessToken); 
 
   // Restore the session when the application first loads.
   useEffect(() => {
