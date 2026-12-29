@@ -148,7 +148,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return { requiresTwoFactor: false };
   }
 
-  // Complete login after the user enters their authenticator code.
+  // 2FA: Complete login after the user enters the code sent by email.
   async function verifyTwoFactor(code: string): Promise<void> {
     // A challenge token must exist before verification.
     if (!challengeToken) {

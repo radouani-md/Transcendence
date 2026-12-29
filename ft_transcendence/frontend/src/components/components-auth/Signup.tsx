@@ -206,8 +206,8 @@ export default function Signup() {
               id="email"
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value.slice(0, 254))}
-              maxLength={254}
+              onChange={(event) => setEmail(event.target.value.slice(0, 60))}
+              maxLength={60}
               placeholder={t("enterEmail")}
               autoComplete="email"
               required
