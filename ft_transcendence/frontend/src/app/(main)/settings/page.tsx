@@ -28,6 +28,7 @@ import SettingErrorPage from "@/components/setting/ErrorPage";
 import {useAuth} from "@/context/AuthContext";
 import SettingLoadingPage from "@/components/setting/loadingPage";
 import {useTranslations} from "next-intl";
+import ApiKeys from "@/components/settings/ApiKeys";
 const Settings = () => {
 
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -403,7 +404,6 @@ const Settings = () => {
 
 
           <div className="h-12" />
-
           {/* Save Change and remove Accont */}
           <CardFooter className="flex justify-between text-[#DAE0E8]">
 
