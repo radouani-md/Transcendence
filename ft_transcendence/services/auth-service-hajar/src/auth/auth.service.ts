@@ -53,6 +53,7 @@ export class AuthService {
     private readonly mailService: MailService,
     // Profile creation.
     private readonly profileClient: ProfileClientService,
+    // 2FA: Generates QR codes and protects authenticator secrets.
     private readonly twoFactorService: TwoFactorService,
   ) {}
 
@@ -437,6 +438,23 @@ export class AuthService {
   //
 
   // add youssef
+
+
+  async getUsersIds(userIds: string[]) {
+    return this.prisma.user.findMany({
+      where: {
+        id: {
+          in: userIds,
+        },
+      },
+      select: {
+        id: true,
+        fullName: true,
+        username: true,
+      },
+    });
+  }
+  
   public async getCurentUser(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
@@ -813,8 +831,32 @@ export class AuthService {
     });
   }
 
-  async deleteUser(id: string) {
+  async deleteUser(id: string | undefined, token: string) {
+
     if (!id) throw new UnauthorizedException();
+
+    const profile = await fetch("http://profile-service:3000/api/profile/me/delete",{
+      method: "DELETE",
+      headers: {
+        Authorization: `${token}`,
+      },
+    })
+
+    if (!profile.ok)
+      throw new Error(`Failed to upload avatar: ${profile.status}`);
+    
+    const Post = await fetch(`http://social-service:3000/api/post/user`,{
+        method: "DELETE",
+        headers: {
+            Authorization: `${token}`,
+        },
+    },);
+
+    if (!Post.ok) {
+        throw new Error(
+            `Auth Service delete failed: ${Post.status}`
+        );
+    }
 
     const user = await this.prisma.user.findUnique({ where: { id } });
 

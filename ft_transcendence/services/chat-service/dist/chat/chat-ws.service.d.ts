@@ -1,0 +1,35 @@
+import { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { HttpAdapterHost } from '@nestjs/core';
+import type { Server } from 'node:http';
+import { JwtTokenService } from '../auth/jwt-token.service.js';
+import { ChatService } from './chat.service.js';
+import { type MessageDto } from './chat.types.js';
+type Pair = readonly [string, string];
+export declare class ChatWsService implements OnApplicationBootstrap, OnModuleDestroy {
+    private readonly host;
+    private readonly jwt;
+    private readonly chat;
+    private readonly logger;
+    private readonly connections;
+    private wss?;
+    private server?;
+    private heartbeat?;
+    constructor(host: HttpAdapterHost, jwt: JwtTokenService, chat: ChatService);
+    onApplicationBootstrap(): void;
+    attach(server: Server): void;
+    onModuleDestroy(): void;
+    getOnlineUserIds(ids?: readonly string[]): string[];
+    broadcastNewMessage(participants: Pair, message: MessageDto): void;
+    broadcastConversationRead(participants: Pair, conversationId: string, readerId: string, readAt: string): void;
+    broadcastConversationDeleted(participants: Pair, conversationId: string): void;
+    private readonly onUpgrade;
+    private reject;
+    private register;
+    private remove;
+    private onMessage;
+    private allClients;
+    private broadcastAll;
+    private sendToUsers;
+    private send;
+}
+export {};

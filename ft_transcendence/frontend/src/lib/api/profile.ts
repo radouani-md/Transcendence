@@ -1,9 +1,16 @@
-
-import type {Profile ,ProfilePhoto } from "@/types/profile"
+"use client";
+import type {Profile ,ProfilePhoto, Follow } from "@/types/profile"
 import type {Post } from "@/types/post"
+import { toast } from "react-toastify";
+import {useTranslations} from "next-intl";
+
+
+
+import { ApiConversation } from "@/types/chat";
 
 export async function uploadPhoto(token: string | null, file: File){
   const formData = new FormData();
+ 
 
   formData.append("file", file);
 
@@ -15,9 +22,26 @@ export async function uploadPhoto(token: string | null, file: File){
     body: formData,
   });
 
-  if (!response.ok)
-    throw new Error(`Failed to upload photo7: ${response.status}`);
-  return response.json();
+  if (!response.ok) {
+    throw new Error(`Failed to upload photo: ${response.status}`);
+  }
+
+}
+
+
+export async function DeletePhoto(token: string | null, photoId: number) {
+
+  const response = await fetch(`/api/profile/me/photo/${photoId}`,{
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed: ${response.status}`);
+  }
+
 }
 
 export async function getMyProfile(token: string | null): Promise<Profile> {
@@ -49,7 +73,7 @@ export async function getPublicProfile(userId: string | undefined) : Promise<Pro
       const error = await response.text();
 
       throw new Error(
-        `Failed to get profile4: ${response.status} - ${error}`
+        `Failed to get profile: ${response.status} - ${error}`
       );
     }
     const profile = await response.json();
@@ -80,7 +104,7 @@ export async function getMyProfilePhoto(token: string): Promise<ProfilePhoto[]> 
 
   if (!response.ok) {
     throw new Error(
-      `Failed to get profile photos1: ${response.status}`
+      `Failed to get profile photos: ${response.status}`
     );
   }
 
@@ -97,32 +121,12 @@ export async function getPublicProfilePhoto(userId: string) : Promise<ProfilePho
 
     if (!response.ok){
       throw new Error(
-        `Failed to get profile photos2: ${response.status}`
+        `Failed to get profile photos: ${response.status}`
       );
     }
 
     return response.json();
 }
-
-// export async function getPostId(token: string): Promise<ProfileSavePost[]> {
-//   const response = await fetch("/api/profile/me/savePosts", {
-//     method: "GET",
-//     headers: {
-//       Authorization: `Bearer ${token}`,
-//     },
-//     cache: "no-store",
-//   });
-
-//   if (!response.ok) {
-//     throw new Error(
-//       `Failed to get profile photos: ${response.status}`
-//     );
-//   }
-//   return response.json();
-// }
-
-
-
 
 
 export async function getMyPofilePost(token: string, clubId?: string | null): Promise<{ posts: Post[] }>{
@@ -138,7 +142,7 @@ export async function getMyPofilePost(token: string, clubId?: string | null): Pr
 
   if (!response.ok) {
     throw new Error(
-      `Failed to get profile photos3: ${response.status}`
+      `Failed to get profile photos: ${response.status}`
     );
   }
 
@@ -146,13 +150,48 @@ export async function getMyPofilePost(token: string, clubId?: string | null): Pr
   return response.json();
 }
 
-export async function DeletePhoto(userId: number) {
-  
+
+ export async function sendMessage(token: string | null, friendId: string | null): Promise<ApiConversation> {
+  if (!friendId) {
+    throw new Error("Missing friendId");
+  }
+
+  const response = await fetch("/api/chat/conversations", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ participantId: friendId }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed: ${response.status}`);
+  }
+  return (response.json())
 }
 
-export async function sendMessage(token: string | null, frindId: string | null) {
-  const response = await fetch(`/api/chat/conversations/${frindId}`,{
+export async function sendFollow(token: string | null, frindId: string | null): Promise<Follow> {
+  const response = await fetch(`/api/profile/follow/${frindId}`, {
     method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed: ${response.status}`
+    );
+  }
+
+  return response.json();
+}
+
+export async function sendUnFollow(token: string | null, frindId: string | null) {
+
+  const response = await fetch(`/api/profile/follow/${frindId}`,{
+    method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -166,5 +205,91 @@ export async function sendMessage(token: string | null, frindId: string | null) 
 }
 
 
+export async function getFollow(token: string | null, frindId: string | null) {
+  const response = await fetch(`/api/profile/follow/${frindId}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed: ${response.status}`
+    );
+  }
+
+  return response.json()
+}
 
 
+
+export async function getCountFollow(token: string | null, frindId: string | null) {
+  const response = await fetch(`/api/profile/follow/count/${frindId}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed: ${response.status}`
+    );
+  }
+
+  return response.json()
+}
+
+export async function getMyCountFollow(token: string | null) {
+  const response = await fetch(`/api/profile/me/follow/count`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed: ${response.status}`
+    );
+  }
+
+  return response.json()
+}
+
+
+export async function  getFollowers(token: string | null, userId: string) {
+  const response = await fetch(`/api/profile/followers/${userId}`,{
+    method: "Get",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed: ${response.status}`
+    );
+  }
+
+  return response.json();
+}
+
+
+export async function  getFollowing(token: string | null, userId: string) {
+  const response = await fetch(`/api/profile/following/${userId}`,{
+    method: "Get",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed: ${response.status}`
+    );
+  }
+
+  return response.json();
+}

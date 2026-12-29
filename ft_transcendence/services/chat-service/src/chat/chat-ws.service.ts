@@ -1,10 +1,4 @@
-import {
-  HttpException,
-  Injectable,
-  Logger,
-  OnApplicationBootstrap,
-  OnModuleDestroy,
-} from '@nestjs/common';
+import { HttpException, Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
@@ -12,458 +6,198 @@ import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { isValidUuid } from '../auth/auth.types.js';
 import { JwtTokenService } from '../auth/jwt-token.service.js';
 import { ChatService } from './chat.service.js';
-import {
-  MAX_MESSAGE_LENGTH,
-  type ClientWsEvent,
-  type MessageDto,
-  type ServerWsEvent,
-} from './chat.types.js';
+import { MAX_MESSAGE_LENGTH, type MessageDto, type ServerWsEvent } from './chat.types.js';
 
-const WS_CHAT_PATH = '/ws/chat';
-const WS_MAX_PAYLOAD_BYTES = 16 * 1024;
-const WS_HEARTBEAT_INTERVAL_MS = 30_000;
-
-interface AuthenticatedSocket extends WebSocket {
-  userId: string;
-  isAlive: boolean;
-}
+type Client = WebSocket & { userId: string; isAlive: boolean };
+type Pair = readonly [string, string];
 
 @Injectable()
-export class ChatWsService
-  implements OnApplicationBootstrap, OnModuleDestroy
-{
+export class ChatWsService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(ChatWsService.name);
-  private readonly connections = new Map<string, Set<AuthenticatedSocket>>();
-  private wss: WebSocketServer | null = null;
-  private httpServer: Server | null = null;
-  private upgradeHandler:
-    | ((req: IncomingMessage, socket: Duplex, head: Buffer) => void)
-    | null = null;
-  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+  private readonly connections = new Map<string, Set<Client>>();
+  private wss?: WebSocketServer;
+  private server?: Server;
+  private heartbeat?: ReturnType<typeof setInterval>;
 
   constructor(
-    private readonly httpAdapterHost: HttpAdapterHost,
-    private readonly jwtTokenService: JwtTokenService,
-    private readonly chatService: ChatService,
+    private readonly host: HttpAdapterHost,
+    private readonly jwt: JwtTokenService,
+    private readonly chat: ChatService,
   ) {}
 
-  onApplicationBootstrap(): void {
-    const adapter = this.httpAdapterHost.httpAdapter;
-    if (!adapter) {
-      return;
-    }
+  // ---------- bdya w salya ----------
 
-    const server = adapter.getHttpServer() as Server | undefined;
-    if (!server || typeof server.on !== 'function') {
-      return;
-    }
-
-    this.attach(server);
+  onApplicationBootstrap() {
+    const server = this.host.httpAdapter?.getHttpServer() as Server | undefined;
+    if (typeof server?.on === 'function') this.attach(server);
   }
 
-  attach(server: Server): void {
-    if (this.wss) {
-      return;
-    }
+  attach(server: Server) {
+    if (this.wss) return;
+    this.server = server;
+    this.wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
+    server.on('upgrade', this.onUpgrade);
 
-    this.httpServer = server;
-    this.wss = new WebSocketServer({
-      noServer: true,
-      maxPayload: WS_MAX_PAYLOAD_BYTES,
-    });
-
-    this.upgradeHandler = (req, socket, head) => {
-      void this.handleUpgrade(req, socket, head);
-    };
-
-    server.on('upgrade', this.upgradeHandler);
-
-    this.heartbeatTimer = setInterval(() => {
-      for (const sockets of this.connections.values()) {
-        for (const client of sockets) {
-          if (!client.isAlive) {
-            client.terminate();
-            continue;
-          }
-          client.isAlive = false;
-          client.ping();
+    // kol 30s: li ma jawbch kayt9te3
+    this.heartbeat = setInterval(() => {
+      for (const client of this.allClients()) {
+        if (!client.isAlive) {
+          client.terminate();
+          continue;
         }
+        client.isAlive = false;
+        client.ping();
       }
-    }, WS_HEARTBEAT_INTERVAL_MS);
-    this.heartbeatTimer.unref();
+    }, 30_000);
+    this.heartbeat.unref();
   }
 
-  onModuleDestroy(): void {
-    if (this.heartbeatTimer) {
-      clearInterval(this.heartbeatTimer);
-      this.heartbeatTimer = null;
-    }
-
-    if (this.httpServer && this.upgradeHandler) {
-      this.httpServer.off('upgrade', this.upgradeHandler);
-      this.upgradeHandler = null;
-    }
-
-    for (const sockets of this.connections.values()) {
-      for (const client of sockets) {
-        client.close(1001, 'Server shutting down');
-      }
-    }
+  onModuleDestroy() {
+    clearInterval(this.heartbeat);
+    this.server?.off('upgrade', this.onUpgrade);
+    this.allClients().forEach((c) => c.close(1001, 'Server shutting down'));
     this.connections.clear();
-
-    if (this.wss) {
-      this.wss.close();
-      this.wss = null;
-    }
+    this.wss?.close();
+    this.wss = undefined;
   }
 
-  broadcastNewMessage(
-    participantIds: readonly [string, string],
-    message: MessageDto,
-  ): void {
-    this.sendToUsers(participantIds, {
-      type: 'message:new',
-      message,
-    });
+  // ---------- public API ----------
+
+  getOnlineUserIds(ids?: readonly string[]): string[] {
+    if (!ids) return [...this.connections.keys()];
+    return ids.map((id) => id.trim().toLowerCase()).filter((id) => this.connections.has(id));
   }
 
-  broadcastConversationRead(
-    participantIds: readonly [string, string],
-    conversationId: string,
-    readerUserId: string,
-    readAt: string,
-  ): void {
-    const normalizedReader = readerUserId.toLowerCase();
-    const otherParticipants = participantIds.filter(
-      (id) => id.toLowerCase() !== normalizedReader,
-    );
-
-    this.sendToUsers(otherParticipants, {
-      type: 'conversation:read',
-      conversationId,
-      userId: normalizedReader,
-      readAt,
-    });
+  broadcastNewMessage(participants: Pair, message: MessageDto) {
+    this.sendToUsers(participants, { type: 'message:new', message });
   }
 
-  broadcastConversationDeleted(
-    participantIds: readonly [string, string],
-    conversationId: string,
-  ): void {
-    this.sendToUsers(participantIds, {
-      type: 'conversation:deleted',
-      conversationId,
-    });
+  broadcastConversationRead(participants: Pair, conversationId: string, readerId: string, readAt: string) {
+    const userId = readerId.toLowerCase();
+    const others = participants.filter((id) => id.toLowerCase() !== userId);
+    this.sendToUsers(others, { type: 'conversation:read', conversationId, userId, readAt });
   }
 
-  private async handleUpgrade(
-    request: IncomingMessage,
-    socket: Duplex,
-    head: Buffer,
-  ): Promise<void> {
+  broadcastConversationDeleted(participants: Pair, conversationId: string) {
+    this.sendToUsers(participants, { type: 'conversation:deleted', conversationId });
+  }
+
+  // ---------- connexion ----------
+
+  private readonly onUpgrade = async (req: IncomingMessage, socket: Duplex, head: Buffer) => {
     let url: URL;
     try {
-      url = new URL(request.url ?? '', 'http://localhost');
+      url = new URL(req.url ?? '', 'http://localhost');
     } catch {
-      this.rejectUpgrade(socket, 400, 'Bad Request');
-      return;
+      return this.reject(socket, 400, 'Bad Request');
     }
-
-    if (url.pathname !== WS_CHAT_PATH) {
-      return;
-    }
+    if (url.pathname !== '/ws/chat') return;
 
     const token =
-      this.jwtTokenService.extractBearerToken(request.headers.authorization) ??
-      url.searchParams.get('token');
-
-    if (!token) {
-      this.rejectUpgrade(socket, 401, 'Unauthorized');
-      return;
-    }
+      this.jwt.extractBearerToken(req.headers.authorization) ?? url.searchParams.get('token');
+    if (!token) return this.reject(socket, 401, 'Unauthorized');
 
     let userId: string;
     try {
-      const user = await this.jwtTokenService.verifyAccessToken(token);
-      userId = user.id;
+      userId = (await this.jwt.verifyAccessToken(token)).id.toLowerCase();
     } catch {
-      this.rejectUpgrade(socket, 401, 'Unauthorized');
-      return;
+      return this.reject(socket, 401, 'Unauthorized');
     }
+    if (socket.destroyed) return;
 
-    if (socket.destroyed || !this.wss) {
-      return;
-    }
+    this.wss?.handleUpgrade(req, socket, head, (ws) =>
+      this.register(Object.assign(ws, { userId, isAlive: true })),
+    );
+  };
 
-    this.wss.handleUpgrade(request, socket, head, (ws) => {
-      const client = ws as AuthenticatedSocket;
-      client.userId = userId;
-      client.isAlive = true;
-      this.registerConnection(client);
-    });
+  private reject(socket: Duplex, status: number, text: string) {
+    if (socket.destroyed) return;
+    socket.write(`HTTP/1.1 ${status} ${text}\r\nConnection: close\r\nContent-Type: text/plain\r\n\r\n${text}`);
+    socket.destroy();
   }
 
-  private rejectUpgrade(socket: Duplex, status: number, text: string): void {
-    if (!socket.destroyed) {
-      socket.write(
-        `HTTP/1.1 ${status} ${text}\r\nConnection: close\r\nContent-Type: text/plain\r\n\r\n${text}`,
-      );
-      socket.destroy();
-    }
+  private register(client: Client) {
+    const { userId } = client;
+    const wasOffline = !this.connections.has(userId);
+    const sockets = this.connections.get(userId) ?? new Set<Client>();
+    this.connections.set(userId, sockets.add(client));
+
+    client.on('pong', () => (client.isAlive = true));
+    client.on('message', (data) => void this.onMessage(client, data));
+    client.on('close', () => this.remove(client));
+    client.on('error', () => this.remove(client));
+
+    this.send(client, { type: 'connected', userId });
+    this.send(client, { type: 'presence:snapshot', onlineUserIds: this.getOnlineUserIds() });
+    if (wasOffline) this.broadcastAll({ type: 'presence:online', userId });
   }
 
-  private registerConnection(client: AuthenticatedSocket): void {
-    let userSockets = this.connections.get(client.userId);
-    if (!userSockets) {
-      userSockets = new Set<AuthenticatedSocket>();
-      this.connections.set(client.userId, userSockets);
-    }
-    userSockets.add(client);
-
-    client.on('pong', () => {
-      client.isAlive = true;
-    });
-
-    client.on('message', (rawData) => {
-      void this.handleClientMessage(client, rawData);
-    });
-
-    client.on('close', () => {
-      this.removeConnection(client);
-    });
-
-    client.on('error', () => {
-      this.removeConnection(client);
-    });
-
-    this.sendEvent(client, {
-      type: 'connected',
-      userId: client.userId,
-    });
+  private remove(client: Client) {
+    const { userId } = client;
+    const sockets = this.connections.get(userId);
+    if (!sockets) return;
+    sockets.delete(client);
+    if (sockets.size > 0) return;
+    this.connections.delete(userId);
+    this.broadcastAll({ type: 'presence:offline', userId, lastSeenAt: new Date().toISOString() });
   }
 
-  private removeConnection(client: AuthenticatedSocket): void {
-    const userSockets = this.connections.get(client.userId);
-    if (!userSockets) {
-      return;
-    }
+  // ---------- messages ----------
 
-    userSockets.delete(client);
-    if (userSockets.size === 0) {
-      this.connections.delete(client.userId);
-    }
-  }
+  private async onMessage(client: Client, data: RawData) {
+    const fail = (code: string, message: string) =>
+      this.send(client, { type: 'error', code, message });
 
-  private decodeRawData(rawData: RawData): string {
-    if (typeof rawData === 'string') {
-      return rawData;
-    }
-    if (Buffer.isBuffer(rawData)) {
-      return rawData.toString('utf8');
-    }
-    if (Array.isArray(rawData)) {
-      return Buffer.concat(rawData).toString('utf8');
-    }
-    return Buffer.from(rawData).toString('utf8');
-  }
-
-  private parseClientEvent(
-    rawData: RawData,
-  ):
-    | { ok: true; event: ClientWsEvent }
-    | { ok: false; code: string; message: string } {
-    let parsed: unknown;
+    let body: unknown;
     try {
-      parsed = JSON.parse(this.decodeRawData(rawData));
+      // maxPayload w binaryType par défaut: data kayji Buffer
+      body = JSON.parse(data.toString());
     } catch {
-      return {
-        ok: false,
-        code: 'INVALID_JSON',
-        message: 'Invalid JSON payload',
-      };
+      return fail('INVALID_JSON', 'Invalid JSON payload');
+    }
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      return fail('INVALID_PAYLOAD', 'WebSocket payload must be a JSON object');
     }
 
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-      return {
-        ok: false,
-        code: 'INVALID_PAYLOAD',
-        message: 'WebSocket payload must be a JSON object',
-      };
+    const { type, conversationId, content, ...extra } = body as Record<string, unknown>;
+    if (type !== 'message:send') return fail('UNKNOWN_EVENT', 'Unsupported WebSocket event type');
+    if (Object.keys(extra).length) return fail('INVALID_PAYLOAD', 'Unexpected fields in message:send payload');
+    if (!isValidUuid(conversationId)) return fail('INVALID_UUID', 'conversationId must be a valid UUID');
+    if (typeof content !== 'string') return fail('INVALID_CONTENT', 'Message content must be a string');
+
+    const text = content.trim();
+    if (!text) return fail('EMPTY_MESSAGE', 'Message content cannot be empty');
+    if (text.length > MAX_MESSAGE_LENGTH) {
+      return fail('MESSAGE_TOO_LONG', `Message content cannot exceed ${MAX_MESSAGE_LENGTH} characters`);
     }
-
-    const record = parsed as Record<string, unknown>;
-    const keys = Object.keys(record);
-
-    if (record.type === 'message:send') {
-      const allowedKeys = new Set(['type', 'conversationId', 'content']);
-      if (keys.some((key) => !allowedKeys.has(key))) {
-        return {
-          ok: false,
-          code: 'INVALID_PAYLOAD',
-          message: 'Unexpected fields in message:send payload',
-        };
-      }
-
-      if (!isValidUuid(record.conversationId)) {
-        return {
-          ok: false,
-          code: 'INVALID_UUID',
-          message: 'conversationId must be a valid UUID',
-        };
-      }
-
-      if (typeof record.content !== 'string') {
-        return {
-          ok: false,
-          code: 'INVALID_CONTENT',
-          message: 'Message content must be a string',
-        };
-      }
-
-      const trimmed = record.content.trim();
-      if (trimmed.length === 0) {
-        return {
-          ok: false,
-          code: 'EMPTY_MESSAGE',
-          message: 'Message content cannot be empty',
-        };
-      }
-
-      if (trimmed.length > MAX_MESSAGE_LENGTH) {
-        return {
-          ok: false,
-          code: 'MESSAGE_TOO_LONG',
-          message: `Message content cannot exceed ${MAX_MESSAGE_LENGTH} characters`,
-        };
-      }
-
-      return {
-        ok: true,
-        event: {
-          type: 'message:send',
-          conversationId: record.conversationId,
-          content: trimmed,
-        },
-      };
-    }
-
-    // if (record.type === 'typing:start' || record.type === 'typing:stop') {
-    //   const allowedKeys = new Set(['type', 'conversationId']);
-    //   if (keys.some((key) => !allowedKeys.has(key))) {
-    //     return {
-    //       ok: false,
-    //       code: 'INVALID_PAYLOAD',
-    //       message: `Unexpected fields in ${record.type} payload`,
-    //     };
-    //   }
-
-    //   if (!isValidUuid(record.conversationId)) {
-    //     return {
-    //       ok: false,
-    //       code: 'INVALID_UUID',
-    //       message: 'conversationId must be a valid UUID',
-    //     };
-    //   }
-
-    //   return {
-    //     ok: true,
-    //     event: {
-    //       type: record.type,
-    //       conversationId: record.conversationId,
-    //     },
-    //   };
-    // }
-
-    return {
-      ok: false,
-      code: 'UNKNOWN_EVENT',
-      message: 'Unsupported WebSocket event type',
-    };
-  }
-
-  private async handleClientMessage(
-    client: AuthenticatedSocket,
-    rawData: RawData,
-  ): Promise<void> {
-    const validation = this.parseClientEvent(rawData);
-    if (!validation.ok) {
-      this.sendEvent(client, {
-        type: 'error',
-        code: validation.code,
-        message: validation.message,
-      });
-      return;
-    }
-
-    const { event } = validation;
 
     try {
-      if (event.type === 'message:send') {
-        const { message, participantIds } = await this.chatService.sendMessage(
-          client.userId,
-          event.conversationId,
-          event.content,
-        );
-        this.broadcastNewMessage(participantIds, message);
-        return;
-      }
-
-      // const conversation = await this.chatService.assertParticipant(
-      //   client.userId,
-      //   event.conversationId,
-      // );
-
-      // const otherUserId =
-      //   conversation.userAId.toLowerCase() === client.userId
-      //     ? conversation.userBId
-      //     : conversation.userAId;
-
-      // this.sendToUsers([otherUserId], {
-      //   type: event.type,
-      //   conversationId: conversation.id,
-      //   userId: client.userId,
-      // });
+      const { message, participantIds } = await this.chat.sendMessage(client.userId, conversationId, text);
+      this.broadcastNewMessage(participantIds, message);
     } catch (error) {
-      if (error instanceof HttpException) {
-        this.sendEvent(client, {
-          type: 'error',
-          code: `HTTP_${error.getStatus()}`,
-          message: error.message,
-        });
-        return;
-      }
-
+      if (error instanceof HttpException) return fail(`HTTP_${error.getStatus()}`, error.message);
       this.logger.error('Failed to process WebSocket event', error);
-      this.sendEvent(client, {
-        type: 'error',
-        code: 'INTERNAL_ERROR',
-        message: 'Unable to process WebSocket event',
-      });
+      fail('INTERNAL_ERROR', 'Unable to process WebSocket event');
     }
   }
 
-  private sendToUsers(userIds: readonly string[], event: ServerWsEvent): void {
-    const delivered = new Set<AuthenticatedSocket>();
+  // ---------- sifat ----------
 
-    for (const userId of userIds) {
-      const userSockets = this.connections.get(userId.toLowerCase());
-      if (!userSockets) {
-        continue;
-      }
+  private allClients(): Client[] {
+    return [...this.connections.values()].flatMap((set) => [...set]);
+  }
 
-      for (const client of userSockets) {
-        if (delivered.has(client)) {
-          continue;
-        }
-        delivered.add(client);
-        this.sendEvent(client, event);
-      }
+  private broadcastAll(event: ServerWsEvent) {
+    this.allClients().forEach((c) => this.send(c, event));
+  }
+
+  private sendToUsers(ids: readonly string[], event: ServerWsEvent) {
+    for (const id of new Set(ids.map((i) => i.toLowerCase()))) {
+      this.connections.get(id)?.forEach((c) => this.send(c, event));
     }
   }
 
-  private sendEvent(client: AuthenticatedSocket, event: ServerWsEvent): void {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(JSON.stringify(event));
-    }
+  private send(client: Client, event: ServerWsEvent) {
+    if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(event));
   }
 }

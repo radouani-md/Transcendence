@@ -27,3 +27,8 @@ export type Listing = Prisma.ListingModel
  * 
  */
 export type ProductBuyer = Prisma.ProductBuyerModel
+/**
+ * Model ApiKey
+ * 
+ */
+export type ApiKey = Prisma.ApiKeyModel

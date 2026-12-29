@@ -7,11 +7,6 @@ import { getPublicProfile } from "@/lib/api/profile";
 import { Profile } from "@/types/profile";
 
 
-
-
-
-
-
 type PostCardProps = {
     comment: CommentP;
 };

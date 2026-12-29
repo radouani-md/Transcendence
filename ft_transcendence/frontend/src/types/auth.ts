@@ -37,6 +37,7 @@ export interface AuthContextType {
   login: (email: string, password: string) => Promise<LoginResult>;
 
   // 2FA: Complete login by verifying the code sent by email.
+  // Complete login by verifying the authenticator code.
   verifyTwoFactor: (code: string) => Promise<void>;
 
   // Replace the access token after a password change.

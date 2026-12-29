@@ -1,773 +1,422 @@
+
 "use client";
 
-import {
-  Search,
-  MoreVertical,
-  MessagesSquare,
-  Trash2,
-  ArrowLeft,
-  CheckCheck,
-} from "lucide-react";
+import { ArrowLeft, CheckCheck, MessagesSquare, MoreVertical, Search, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 
-import {
-  Avatar,
-  AvatarFallback,
-} from "@/components/components-chat/avatar";
-
+import { Avatar, AvatarFallback } from "@/components/components-chat/avatar";
 import { Button } from "@/components/components-chat/button";
 import { Input } from "@/components/components-chat/input";
 import { ScrollArea } from "@/components/components-chat/scroll-area";
 import { Separator } from "@/components/components-chat/separator";
 import { useAuth } from "@/context/AuthContext";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import {
+  deleteConversationApi, getConversationMessages, getConversations, getOnlinePresence,
+  markConversationAsRead, resolveUsersBatch, sendMessageRest,
+} from "@/lib/api/chat";
+import { connectChatSocket, sendWsMessage } from "@/lib/api/chat-ws";
+import type { ApiConversation, ApiMessage, UserSummary } from "@/types/chat";
 
-const CHAT_API_URL =
-  process.env.NEXT_PUBLIC_CHAT_API_URL ?? "http://localhost:3006/api/chat";
-const CHAT_WS_URL =
-  process.env.NEXT_PUBLIC_CHAT_WS_URL ?? "ws://localhost:3006/ws/chat";
-const MAX_MESSAGE_LENGTH = 4000;
+const MAX_LENGTH = 4000;
+const BOX = "flex h-[calc(100dvh-188px)] min-h-0 w-full rounded-xl border border-gray-200 bg-white lg:h-[calc(100dvh-80px)]";
+const FOCUS = "focus-visible:ring-2 focus-visible:ring-[#0055FF] focus-visible:ring-offset-0";
 
-interface ApiMessage {
-  id: string;
-  conversationId: string;
-  senderId: string;
-  content: string;
-  createdAt: string;
-  readAt: string | null;
+const lower = (value: string) => value.toLowerCase();
+const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
+
+function syncUrl(userId: string | null) {
+  const url = new URL(window.location.href);
+  ["conversationId", "participantId", "userId"].forEach((key) => url.searchParams.delete(key));
+  if (userId) url.searchParams.set("userId", userId);
+  window.history.replaceState(window.history.state, "", url.toString());
 }
 
-interface ApiConversation {
-  id: string;
-  userAId: string;
-  userBId: string;
-  participantId: string;
-  lastMessage: ApiMessage | null;
-  unreadCount: number;
-  createdAt: string;
-  updatedAt: string;
+function UserAvatar({ name, online, rtl }: { name: string; online?: boolean; rtl: boolean }) {
+  return (
+    <div className="relative shrink-0">
+      <Avatar>
+        <AvatarFallback>{name.charAt(0).toUpperCase()}</AvatarFallback>
+      </Avatar>
+      {online && <span className={`absolute bottom-0 ${rtl ? "left-0" : "right-0"} h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white`} />}
+    </div>
+  );
 }
 
-interface MessagesPage {
-  messages: ApiMessage[];
-  nextCursor: string | null;
-  hasMore: boolean;
-}
+const Hint = ({ children }: { children: string }) => (
+  <p className="p-3 text-center text-sm text-gray-500">{children}</p>
+);
 
-interface UserSummary {
-  id: string;
-  username: string;
-  fullName: string;
-}
+export default function Chat() {
+  const t = useTranslations("Chat");
+  const rtl = useLocale() === "ar";
 
-type ServerWsEvent =
-  | { type: "connected"; userId: string }
-  | { type: "message:new"; message: ApiMessage }
-  | {
-      type: "conversation:read";
-      conversationId: string;
-      userId: string;
-      readAt: string | null;
-    }
-  | { type: "conversation:deleted"; conversationId: string }
-  | { type: "error"; code: string; message: string };
-
-function getDisplayName(
-  participantId: string,
-  usersById: Record<string, UserSummary>,
-): string {
-  const summary = usersById[participantId.toLowerCase()];
-  if (summary) {
-    return summary.fullName || summary.username;
-  }
-  return `User ${participantId.slice(0, 8)}`;
-}
-
-async function readErrorMessage(response: Response): Promise<string> {
-  try {
-    const body = (await response.json()) as { message?: string | string[] };
-    if (Array.isArray(body.message)) {
-      return body.message.join(", ");
-    }
-    if (typeof body.message === "string" && body.message.length > 0) {
-      return body.message;
-    }
-  } catch {
-    // Ignore non-JSON error body.
-  }
-  return `Request failed (${response.status})`;
-}
-
-const Chat = () => {
-  const { user, accessToken, isAuthenticated, isLoading: authLoading } =
-    useAuth();
+  const { user, accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
+  const params = useSearchParams();
+  const conversationParam = params.get("conversationId");
+  const targetUserId = (params.get("userId") ?? params.get("participantId"))?.toLowerCase();
+  const myId = user ? lower(user.id) : null;
 
   const [conversations, setConversations] = useState<ApiConversation[]>([]);
-  const [usersById, setUsersById] = useState<Record<string, UserSummary>>({});
-  const [selectedConversationId, setSelectedConversationId] = useState<
-    string | null
-  >(null);
+  const [users, setUsers] = useState<Record<string, UserSummary>>({});
+  const [online, setOnline] = useState<Set<string>>(() => new Set());
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ApiMessage[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [hasMoreMessages, setHasMoreMessages] = useState(false);
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [messageInput, setMessageInput] = useState("");
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isLoadingConversations, setIsLoadingConversations] = useState(false);
-  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [search, setSearch] = useState("");
+  const [input, setInput] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [loadingList, setLoadingList] = useState(false);
+  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const bottomRef = useRef<HTMLDivElement | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
-  const selectedIdRef = useRef<string | null>(null);
-  const currentUserIdRef = useRef<string | null>(null);
-  const shouldAutoScrollRef = useRef(true);
-  const searchParams = useSearchParams();
-  const targetUserId = searchParams.get("userId") ?? searchParams.get("participantId");
-  const handledUserIdRef = useRef<string | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const selectedRef = useRef<string | null>(null);
+  const userRef = useRef<string | null>(null);
+  const autoScrollRef = useRef(true);
+  const autoOpenedRef = useRef<string | null>(null);
+
+  const getName = (id: string) => {
+    const found = users[lower(id)];
+    return found ? found.fullName || found.username : `User ${id.slice(0, 8)}`;
+  };
+  const selected = conversations.find((c) => c.id === selectedId) ?? null;
+  const selectedName = selected ? getName(selected.participantId) : null;
 
   useEffect(() => {
-    selectedIdRef.current = selectedConversationId;
-  }, [selectedConversationId]);
+    selectedRef.current = selectedId;
+    userRef.current = myId;
+  }, [selectedId, myId]);
 
   useEffect(() => {
-    currentUserIdRef.current = user?.id.toLowerCase() ?? null;
-  }, [user?.id]);
-
-  const selectedConversation = useMemo(
-    () =>
-      conversations.find((item) => item.id === selectedConversationId) ?? null,
-    [conversations, selectedConversationId],
-  );
-
-  useEffect(() => {
-    if (shouldAutoScrollRef.current) {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
+    if (autoScrollRef.current) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const markConversationRead = useCallback(
-    async (conversationId: string) => {
-      if (!accessToken) return;
-
-      try {
-        const response = await fetch(
-          `${CHAT_API_URL}/conversations/${conversationId}/read`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
-        );
-
-        if (!response.ok) return;
-
-        setConversations((prev) =>
-          prev.map((conversation) =>
-            conversation.id === conversationId
-              ? { ...conversation, unreadCount: 0 }
-              : conversation,
-          ),
-        );
-      } catch {
-        // Non-fatal read receipt update failure.
+  const markRead = useCallback(async (id: string) => {
+    if (!accessToken) return;
+    try {
+      if (await markConversationAsRead(accessToken, id)) {
+        setConversations((prev) => prev.map((c) => (c.id === id ? { ...c, unreadCount: 0 } : c)));
       }
-    },
-    [accessToken],
-  );
+    } catch {
+      // Read receipt failure is non-fatal.
+    }
+  }, [accessToken]);
 
-  // Fetch conversations and resolve participant display names from Auth Service.
+  const openConversation = useCallback((c: ApiConversation) => {
+    setSelectedId(c.id);
+    syncUrl(c.participantId);
+    setMenuOpen(false);
+    setError(null);
+    if (c.unreadCount > 0) void markRead(c.id);
+  }, [markRead]);
+
+  const closeConversation = useCallback(() => {
+    setSelectedId(null);
+    syncUrl(null);
+    setMenuOpen(false);
+  }, []);
+
+  const removeConversation = useCallback((id: string) => {
+    setConversations((prev) => prev.filter((c) => c.id !== id));
+    if (selectedRef.current === id) closeConversation();
+  }, [closeConversation]);
+
+  // Adds a new message to the thread and moves its conversation to the top.
+  const addMessage = useCallback((msg: ApiMessage, unread = false) => {
+    if (selectedRef.current === msg.conversationId) {
+      autoScrollRef.current = true;
+      setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+    }
+    setConversations((prev) =>
+      prev
+        .map((c) => c.id !== msg.conversationId ? c : {
+          ...c,
+          lastMessage: msg,
+          updatedAt: msg.createdAt,
+          unreadCount: c.unreadCount + (unread ? 1 : 0),
+        })
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+    );
+  }, []);
+
+  // Conversations, names and online presence
   useEffect(() => {
     if (authLoading) return;
-
     if (!isAuthenticated || !accessToken) {
       setConversations([]);
       setMessages([]);
-      setSelectedConversationId(null);
-      setUsersById({});
+      setSelectedId(null);
+      setUsers({});
+      setOnline(new Set());
       setError(null);
       return;
     }
 
     const controller = new AbortController();
+    const { signal } = controller;
 
-    const loadConversations = async () => {
-      setIsLoadingConversations(true);
+    (async () => {
+      setLoadingList(true);
       setError(null);
-
       try {
-        const response = await fetch(`${CHAT_API_URL}/conversations`, {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(await readErrorMessage(response));
-        }
-
-        const data = (await response.json()) as ApiConversation[];
+        const data = await getConversations(accessToken, signal);
         setConversations(data);
-
-        const participantIds = Array.from(
-          new Set(data.map((conversation) => conversation.participantId)),
-        );
-
-        if (participantIds.length > 0) {
-          try {
-            const usersResponse = await fetch("/auth/users/batch", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${accessToken}`,
-              },
-              body: JSON.stringify({ userIds: participantIds }),
-              signal: controller.signal,
-            });
-
-            if (usersResponse.ok) {
-              const summaries = (await usersResponse.json()) as UserSummary[];
-              const mapped: Record<string, UserSummary> = {};
-              for (const summary of summaries) {
-                mapped[summary.id.toLowerCase()] = summary;
-              }
-              setUsersById(mapped);
-            }
-          } catch {
-            // Fall back to participant UUID prefix if Auth Service lookup fails.
-          }
-        }
+        const ids = [...new Set(data.map((c) => lower(c.participantId)))];
+        if (!ids.length) return;
+        const [resolved, onlineIds] = await Promise.all([
+          resolveUsersBatch(accessToken, ids, signal).catch(() => ({})),
+          getOnlinePresence(accessToken, ids, signal).catch(() => [] as string[]),
+        ]);
+        if (signal.aborted) return;
+        setUsers(resolved);
+        setOnline(new Set(onlineIds.map(lower)));
       } catch (err) {
-        if (controller.signal.aborted) return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load conversations",
-        );
+        if (!signal.aborted) setError(errorText(err, t("failedToLoadConversations")));
       } finally {
-        if (!controller.signal.aborted) {
-          setIsLoadingConversations(false);
-        }
+        if (!signal.aborted) setLoadingList(false);
       }
-    };
+    })();
 
-    void loadConversations();
+    return () => controller.abort();
+  }, [accessToken, authLoading, isAuthenticated, t]);
 
-    return () => {
-      controller.abort();
-    };
-  }, [accessToken, authLoading, isAuthenticated]);
-
-  // Fetch messages for the selected conversation.
+  // Open a conversation from the URL
   useEffect(() => {
-    if (!selectedConversationId || !accessToken) {
-      setMessages([]);
-      setNextCursor(null);
-      setHasMoreMessages(false);
+    if (!conversationParam && !targetUserId) {
+      autoOpenedRef.current = null;
       return;
     }
+    const key = `${conversationParam ?? ""}::${targetUserId ?? ""}`;
+    if (autoOpenedRef.current === key) return;
+
+    const match = conversations.find((c) =>
+      c.id === conversationParam ||
+      (targetUserId && [c.participantId, c.userAId, c.userBId].some((id) => id?.toLowerCase() === targetUserId)),
+    );
+    if (!match) return;
+    autoOpenedRef.current = key;
+    openConversation(match);
+  }, [conversations, conversationParam, targetUserId, openConversation]);
+
+  // Messages of the selected conversation
+  useEffect(() => {
+    setMessages([]);
+    setCursor(null);
+    setHasMore(false);
+    if (!selectedId || !accessToken) return;
 
     const controller = new AbortController();
-    shouldAutoScrollRef.current = true;
+    const { signal } = controller;
+    autoScrollRef.current = true;
 
-    const loadMessages = async () => {
-      setIsLoadingMessages(true);
+    (async () => {
+      setLoadingMessages(true);
       setError(null);
-
       try {
-        const response = await fetch(
-          `${CHAT_API_URL}/conversations/${selectedConversationId}/messages?limit=50`,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-            signal: controller.signal,
-          },
-        );
-
-        if (!response.ok) {
-          throw new Error(await readErrorMessage(response));
-        }
-
-        const page = (await response.json()) as MessagesPage;
+        const page = await getConversationMessages(accessToken, selectedId, { limit: 50, signal });
+        if (signal.aborted) return;
         setMessages(page.messages);
-        setNextCursor(page.nextCursor);
-        setHasMoreMessages(page.hasMore);
+        setCursor(page.nextCursor);
+        setHasMore(page.hasMore);
       } catch (err) {
-        if (controller.signal.aborted) return;
-        setError(
-          err instanceof Error ? err.message : "Failed to load messages",
-        );
+        if (!signal.aborted) setError(errorText(err, t("failedToLoadMessages")));
       } finally {
-        if (!controller.signal.aborted) {
-          setIsLoadingMessages(false);
-        }
+        if (!signal.aborted) setLoadingMessages(false);
       }
-    };
+    })();
 
-    void loadMessages();
+    return () => controller.abort();
+  }, [accessToken, selectedId, t]);
 
-    return () => {
-      controller.abort();
-    };
-  }, [accessToken, selectedConversationId]);
-
-  // Connect WebSocket for real-time messages and updates.
+  // Real-time events
   useEffect(() => {
-    if (!isAuthenticated || !accessToken) {
-      return;
-    }
+    if (!isAuthenticated || !accessToken) return;
 
-    const wsUrl = `${CHAT_WS_URL}?token=${encodeURIComponent(accessToken)}`;
-    const ws = new WebSocket(wsUrl);
-    wsRef.current = ws;
+    const setPresence = (userId: string, isOnline: boolean) =>
+      setOnline((prev) => {
+        const next = new Set(prev);
+        if (isOnline) next.add(lower(userId));
+        else next.delete(lower(userId));
+        return next;
+      });
 
-    ws.onmessage = (event) => {
-      let data: ServerWsEvent;
-      try {
-        data = JSON.parse(String(event.data)) as ServerWsEvent;
-      } catch {
-        return;
-      }
-
-      if (data.type === "message:new") {
-        const incoming = data.message;
-        const myId = currentUserIdRef.current;
-        const isCurrent = selectedIdRef.current === incoming.conversationId;
-        const fromOther = myId !== null && incoming.senderId.toLowerCase() !== myId;
-
-        if (isCurrent) {
-          shouldAutoScrollRef.current = true;
+    const ws = connectChatSocket({
+      token: accessToken,
+      onEvent: (data) => {
+        if (data.type === "message:new") {
+          const msg = data.message;
+          const current = selectedRef.current === msg.conversationId;
+          const fromOther = lower(msg.senderId) !== userRef.current;
+          addMessage(msg, fromOther && !current);
+          if (current && fromOther) void markRead(msg.conversationId);
+        }
+        if (data.type === "conversation:read" && lower(data.userId) !== userRef.current) {
+          const readAt = data.readAt ?? new Date().toISOString();
           setMessages((prev) =>
-            prev.some((msg) => msg.id === incoming.id)
-              ? prev
-              : [...prev, incoming],
+            prev.map((m) =>
+              m.conversationId === data.conversationId && lower(m.senderId) === userRef.current && m.readAt === null
+                ? { ...m, readAt }
+                : m,
+            ),
           );
-          if (fromOther) {
-            void markConversationRead(incoming.conversationId);
-          }
         }
-
-        setConversations((prev) => {
-          const exists = prev.some(
-            (conversation) => conversation.id === incoming.conversationId,
-          );
-          if (!exists) {
-            return prev;
-          }
-
-          const updated = prev.map((conversation) => {
-            if (conversation.id !== incoming.conversationId) {
-              return conversation;
-            }
-            return {
-              ...conversation,
-              lastMessage: incoming,
-              updatedAt: incoming.createdAt,
-              unreadCount:
-                fromOther && !isCurrent
-                  ? conversation.unreadCount + 1
-                  : conversation.unreadCount,
-            };
-          });
-
-          return updated.sort((a, b) =>
-            b.updatedAt.localeCompare(a.updatedAt),
-          );
-        });
-        return;
-      }
-
-      if (data.type === "conversation:read") {
-        if (data.userId.toLowerCase() === currentUserIdRef.current) {
-          return;
-        }
-        const resolvedReadAt = data.readAt ?? new Date().toISOString();
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.conversationId === data.conversationId &&
-            msg.senderId.toLowerCase() === currentUserIdRef.current &&
-            msg.readAt === null
-              ? { ...msg, readAt: resolvedReadAt }
-              : msg,
-          ),
-        );
-        return;
-      }
-
-      if (data.type === "conversation:deleted") {
-        setConversations((prev) =>
-          prev.filter((item) => item.id !== data.conversationId),
-        );
-        if (selectedIdRef.current === data.conversationId) {
-          setSelectedConversationId(null);
-          setMessages([]);
-          setIsMenuOpen(false);
-        }
-        return;
-      }
-
-      if (data.type === "error") {
-        setError(data.message);
-      }
-    };
-
-    ws.onerror = () => {
-      // REST fallback remains available for sending messages.
-    };
+        if (data.type === "conversation:deleted") removeConversation(data.conversationId);
+        if (data.type === "presence:snapshot") setOnline(new Set(data.onlineUserIds.map(lower)));
+        if (data.type === "presence:online") setPresence(data.userId, true);
+        if (data.type === "presence:offline") setPresence(data.userId, false);
+        if (data.type === "error") setError(data.message);
+      },
+      onError: () => {
+        // REST fallback remains available.
+      },
+    });
+    wsRef.current = ws;
 
     return () => {
       ws.close();
-      if (wsRef.current === ws) {
-        wsRef.current = null;
-      }
+      if (wsRef.current === ws) wsRef.current = null;
     };
-  }, [accessToken, isAuthenticated, markConversationRead]);
+  }, [accessToken, isAuthenticated, markRead, addMessage, removeConversation]);
 
-  const filteredConversations = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return conversations;
-
-    return conversations.filter((conversation) => {
-      const displayName = getDisplayName(
-        conversation.participantId,
-        usersById,
-      ).toLowerCase();
-      const summary = usersById[conversation.participantId.toLowerCase()];
-      const username = summary?.username.toLowerCase() ?? "";
-      return (
-        displayName.includes(query) ||
-        username.includes(query) ||
-        conversation.participantId.toLowerCase().includes(query)
-      );
-    });
-  }, [conversations, searchQuery, usersById]);
-
-  const handleSelectConversation = (conversation: ApiConversation) => {
-    setSelectedConversationId(conversation.id);
-    setIsMenuOpen(false);
+  async function loadOlder() {
+    if (!selectedId || !cursor || !accessToken) return;
+    autoScrollRef.current = false;
+    setLoadingMessages(true);
     setError(null);
-    if (conversation.unreadCount > 0) {
-      void markConversationRead(conversation.id);
-    }
-  };
-
-  const handleBackToUsers = () => {
-    setSelectedConversationId(null);
-    setIsMenuOpen(false);
-  };
-
-  const handleLoadOlderMessages = async () => {
-    if (!selectedConversationId || !nextCursor || !accessToken) return;
-
-    shouldAutoScrollRef.current = false;
-    setIsLoadingMessages(true);
-    setError(null);
-
     try {
-      const response = await fetch(
-        `${CHAT_API_URL}/conversations/${selectedConversationId}/messages?limit=50&cursor=${encodeURIComponent(nextCursor)}`,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error(await readErrorMessage(response));
-      }
-
-      const page = (await response.json()) as MessagesPage;
+      const page = await getConversationMessages(accessToken, selectedId, { limit: 50, cursor });
       setMessages((prev) => {
-        const existingIds = new Set(prev.map((msg) => msg.id));
-        const older = page.messages.filter((msg) => !existingIds.has(msg.id));
-        return [...older, ...prev];
+        const ids = new Set(prev.map((m) => m.id));
+        return [...page.messages.filter((m) => !ids.has(m.id)), ...prev];
       });
-      setNextCursor(page.nextCursor);
-      setHasMoreMessages(page.hasMore);
+      setCursor(page.nextCursor);
+      setHasMore(page.hasMore);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load older messages",
-      );
+      setError(errorText(err, t("failedToLoadOlderMessages")));
     } finally {
-      setIsLoadingMessages(false);
+      setLoadingMessages(false);
     }
-  };
+  }
 
-  const handleSendMessage = async () => {
-    const trimmed = messageInput.trim();
-    if (!trimmed || !selectedConversation || !accessToken || isSending) return;
-
-    if (trimmed.length > MAX_MESSAGE_LENGTH) {
-      setError(`Message cannot exceed ${MAX_MESSAGE_LENGTH} characters`);
-      return;
-    }
-
+  // WebSocket first, REST as fallback
+  async function sendMessage() {
+    const content = input.trim();
+    if (!content || !selected || !accessToken || sending) return;
+    if (content.length > MAX_LENGTH) return setError(t("messageTooLong"));
     setError(null);
-    const conversationId = selectedConversation.id;
+    if (sendWsMessage(wsRef.current, selected.id, content)) return setInput("");
 
-    const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(
-        JSON.stringify({
-          type: "message:send",
-          conversationId,
-          content: trimmed,
-        }),
-      );
-      setMessageInput("");
-      return;
-    }
-
-    setIsSending(true);
+    setSending(true);
     try {
-      const response = await fetch(
-        `${CHAT_API_URL}/conversations/${conversationId}/messages`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify({ content: trimmed }),
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error(await readErrorMessage(response));
-      }
-
-      const saved = (await response.json()) as ApiMessage;
-      shouldAutoScrollRef.current = true;
-      setMessages((prev) =>
-        prev.some((msg) => msg.id === saved.id) ? prev : [...prev, saved],
-      );
-      setConversations((prev) =>
-        prev
-          .map((conversation) =>
-            conversation.id === conversationId
-              ? {
-                  ...conversation,
-                  lastMessage: saved,
-                  updatedAt: saved.createdAt,
-                }
-              : conversation,
-          )
-          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
-      );
-      setMessageInput("");
+      addMessage(await sendMessageRest(accessToken, selected.id, content));
+      setInput("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send message");
+      setError(errorText(err, t("failedToSendMessage")));
     } finally {
-      setIsSending(false);
+      setSending(false);
     }
-  };
+  }
 
-  const handleDeleteConversation = async () => {
-    if (!selectedConversation || !accessToken || isDeleting) return;
-
-    const conversationId = selectedConversation.id;
-    setIsDeleting(true);
+  async function deleteConversation() {
+    if (!selected || !accessToken || deleting) return;
+    setDeleting(true);
     setError(null);
-
     try {
-      const response = await fetch(
-        `${CHAT_API_URL}/conversations/${conversationId}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error(await readErrorMessage(response));
-      }
-
-      setConversations((prev) =>
-        prev.filter((conversation) => conversation.id !== conversationId),
-      );
-      setMessages([]);
-      setSelectedConversationId(null);
-      setIsMenuOpen(false);
+      await deleteConversationApi(accessToken, selected.id);
+      removeConversation(selected.id);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to delete conversation",
-      );
+      setError(errorText(err, t("failedToDeleteConversation")));
     } finally {
-      setIsDeleting(false);
+      setDeleting(false);
     }
-  };
+  }
 
-  const selectedDisplayName = selectedConversation
-    ? getDisplayName(selectedConversation.participantId, usersById)
-    : null;
-
-  if (authLoading) {
+  if (authLoading || !isAuthenticated) {
     return (
-      <div className="flex h-[calc(100dvh-188px)] min-h-0 w-full items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-500 lg:h-[calc(100dvh-80px)]">
-        Loading chat...
+      <div dir={rtl ? "rtl" : "ltr"} className={`${BOX} items-center justify-center text-sm text-gray-500`}>
+        {authLoading ? t("loadingChat") : t("signInRequired")}
       </div>
     );
   }
 
-  if (!isAuthenticated) {
-    return (
-      <div className="flex h-[calc(100dvh-188px)] min-h-0 w-full items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-500 lg:h-[calc(100dvh-80px)]">
-        Please sign in to access your messages.
-      </div>
-    );
-  }
+  const query = lower(search.trim());
+  const filtered = conversations.filter((c) =>
+    [getName(c.participantId), users[lower(c.participantId)]?.username ?? "", c.participantId]
+      .some((value) => lower(value).includes(query)),
+  );
+  const canSend = !!input.trim() && !sending;
 
   return (
-    <div className="flex h-[calc(100dvh-188px)] min-h-0 w-full overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-900 lg:h-[calc(100dvh-80px)]">
-      {/* Conversations sidebar */}
-      <aside
-        className={`flex w-full shrink-0 flex-col border-r border-gray-200 md:w-80 ${
-          selectedConversation ? "hidden md:flex" : "flex"
-        }`}
-      >
+    <div dir={rtl ? "rtl" : "ltr"} className={`${BOX} overflow-hidden text-gray-900`}>
+      <aside className={`w-full shrink-0 flex-col ${rtl ? "border-l" : "border-r"} border-gray-200 md:flex md:w-80 ${selected ? "hidden" : "flex"}`}>
         <div className="p-5">
-          <h1 className="text-2xl font-bold">Messages</h1>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Connect with your community
-          </p>
-
+          <h1 className="text-2xl font-bold">{t("title")}</h1>
+          <p className="mt-1 text-sm text-gray-500">{t("subtitle")}</p>
           <div className="relative mt-5">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-
-            <Input
-              placeholder="Search conversations..."
-              className="pl-9 focus-visible:ring-2 focus-visible:ring-[#0055FF] focus-visible:ring-offset-0"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-            />
+            <Search className={`absolute top-3 h-4 w-4 text-gray-400 ${rtl ? "right-3" : "left-3"}`} />
+            <Input placeholder={t("searchPlaceholder")} className={`${rtl ? "pr-9" : "pl-9"} ${FOCUS}`} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
         </div>
-
         <Separator />
-
         <ScrollArea className="flex-1">
           <div className="p-3">
-            {isLoadingConversations ? (
-              <p className="p-3 text-center text-sm text-gray-500">
-                Loading conversations...
-              </p>
-            ) : filteredConversations.length === 0 ? (
-              <p className="p-3 text-center text-sm text-gray-500">
-                No conversations yet
-              </p>
-            ) : (
-              filteredConversations.map((conversation) => {
-                const displayName = getDisplayName(
-                  conversation.participantId,
-                  usersById,
-                );
-                return (
-                  <div
-                    key={conversation.id}
-                    onClick={() => handleSelectConversation(conversation)}
-                    className={`flex cursor-pointer items-center gap-3 rounded-lg p-3 hover:bg-gray-100 ${
-                      selectedConversation?.id === conversation.id
-                        ? "bg-gray-100"
-                        : ""
-                    }`}
-                  >
-                    <Avatar>
-                      <AvatarFallback>
-                        {displayName.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold">{displayName}</p>
-
-                      <p className="truncate text-sm text-gray-500">
-                        {conversation.lastMessage?.content ?? "No messages yet"}
-                      </p>
-                    </div>
-
-                    {conversation.unreadCount > 0 && (
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0055FF]" />
-                    )}
-                  </div>
-                );
-              })
-            )}
+            {loadingList ? (
+              <Hint>{t("loadingConversations")}</Hint>
+            ) : !filtered.length ? (
+              <Hint>{t("noConversations")}</Hint>
+            ) : filtered.map((c) => (
+              <div
+                key={c.id}
+                onClick={() => openConversation(c)}
+                className={`flex cursor-pointer items-center gap-3 rounded-lg p-3 hover:bg-gray-100 ${selected?.id === c.id ? "bg-gray-100" : ""}`}
+              >
+                <UserAvatar name={getName(c.participantId)} online={online.has(lower(c.participantId))} rtl={rtl} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{getName(c.participantId)}</p>
+                  <p className="truncate text-sm text-gray-500">{c.lastMessage?.content ?? t("messagePreview")}</p>
+                </div>
+                {c.unreadCount > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0055FF]" />}
+              </div>
+            ))}
           </div>
         </ScrollArea>
       </aside>
 
-      {/* Chat area */}
-      <section
-        className={`min-h-0 min-w-0 flex-1 flex-col ${
-          selectedConversation ? "flex" : "hidden md:flex"
-        }`}
-      >
-        {/* Chat header */}
+      <section className={`min-h-0 min-w-0 flex-1 flex-col md:flex ${selected ? "flex" : "hidden"}`}>
         <header className="flex items-center justify-between border-b border-gray-200 p-4">
           <div className="flex items-center gap-2">
-            {selectedConversation && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden"
-                onClick={handleBackToUsers}
-                aria-label="Back to conversations"
-              >
-                <ArrowLeft className="h-5 w-5" />
+            {selected && (
+              <Button variant="ghost" size="icon" className="md:hidden" onClick={closeConversation} aria-label={t("backToConversations")}>
+                <ArrowLeft className={`h-5 w-5 ${rtl ? "rotate-180" : ""}`} />
               </Button>
             )}
-
             <div className="flex items-center gap-3">
-              {selectedConversation && selectedDisplayName && (
-                <Avatar>
-                  <AvatarFallback>
-                    {selectedDisplayName.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              )}
-
+              {selectedName && <UserAvatar name={selectedName} rtl={rtl} />}
               <div>
-                <h2 className="font-semibold">
-                  {selectedDisplayName ?? "Select a conversation"}
-                </h2>
-
-                {!selectedConversation && (
-                  <p className="text-xs text-gray-500">
-                    your message will appear here
-                  </p>
+                <h2 className="font-semibold">{selectedName ?? t("selectConversation")}</h2>
+                {!selected ? (
+                  <p className="text-xs text-gray-500">{t("messagePreview")}</p>
+                ) : online.has(lower(selected.participantId)) && (
+                  <p className="text-xs text-emerald-600">{t("online")}</p>
                 )}
               </div>
             </div>
           </div>
-
-          {/* More options menu */}
-          {selectedConversation && (
+          {selected && (
             <div className="relative">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setIsMenuOpen((prev) => !prev)}
-              >
+              <Button variant="ghost" size="icon" onClick={() => setMenuOpen((v) => !v)} aria-label={t("conversationOptions")}>
                 <MoreVertical />
               </Button>
-
-              {isMenuOpen && (
-                <div className="absolute right-0 top-10 z-50 w-48 rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
-                  <button
-                    onClick={() => void handleDeleteConversation()}
-                    disabled={isDeleting}
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
-                  >
-                    <Trash2 size={17} />
-                    {isDeleting ? "Deleting..." : "Delete"}
+              {menuOpen && (
+                <div className={`absolute ${rtl ? "left-0" : "right-0"} top-10 z-50 w-48 rounded-lg border border-gray-200 bg-white p-1 shadow-lg`}>
+                  <button onClick={() => void deleteConversation()} disabled={deleting} className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50">
+                    <Trash2 size={17} /> {deleting ? t("deleting") : t("delete")}
                   </button>
                 </div>
               )}
@@ -775,128 +424,65 @@ const Chat = () => {
           )}
         </header>
 
-        {error && (
-          <div
-            role="alert"
-            className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700"
-          >
-            {error}
-          </div>
-        )}
+        {error && <div role="alert" className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
 
-        {/* Messages */}
         <ScrollArea className="min-h-0 flex-1 p-5">
-          {selectedConversation ? (
+          {selected ? (
             <div className="flex flex-col gap-3">
-              {hasMoreMessages && (
-                <div className="flex justify-center">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => void handleLoadOlderMessages()}
-                    disabled={isLoadingMessages}
-                  >
-                    {isLoadingMessages ? "Loading..." : "Load older messages"}
-                  </Button>
-                </div>
+              {hasMore && (
+                <Button variant="ghost" size="sm" className="self-center" onClick={() => void loadOlder()} disabled={loadingMessages}>
+                  {loadingMessages ? t("loadingMessages") : t("loadOlderMessages")}
+                </Button>
               )}
-
-              {isLoadingMessages && messages.length === 0 ? (
-                <p className="py-8 text-center text-sm text-gray-500">
-                  Loading messages...
-                </p>
-              ) : messages.length === 0 ? (
-                <p className="py-8 text-center text-sm text-gray-500">
-                  No messages yet. Say hello!
-                </p>
-              ) : (
-                messages.map((msg) => {
-                  const isMine =
-                    user !== null &&
-                    msg.senderId.toLowerCase() === user.id.toLowerCase();
-                  return (
-                    <div
-                      key={msg.id}
-                      className={`flex items-end gap-1.5 ${
-                        isMine ? "justify-end" : "justify-start"
-                      }`}
-                    >
-                      <div
-                        className={`max-w-[70%] rounded-lg px-4 py-2 ${
-                          isMine
-                            ? "bg-[#0055FF] text-white"
-                            : "bg-gray-100 text-gray-900"
-                        }`}
-                      >
-                        <p className="break-words">{msg.content}</p>
-                      </div>
-
-                      {isMine && (
-                        <CheckCheck
-                          size={15}
-                          aria-label={msg.readAt ? "Seen" : "Sent"}
-                          className={`shrink-0 ${
-                            msg.readAt ? "text-orange-500" : "text-gray-400"
-                          }`}
-                        />
-                      )}
+              {!messages.length && <Hint>{loadingMessages ? t("loadingMessages") : t("noMessages")}</Hint>}
+              {messages.map((msg) => {
+                const mine = lower(msg.senderId) === myId;
+                return (
+                  <div key={msg.id} className={`flex items-end gap-1.5 ${mine ? "justify-end" : "justify-start"}`}>
+                    <div className={`max-w-[70%] rounded-lg px-4 py-2 ${mine ? "bg-[#0055FF] text-white" : "bg-gray-100"}`}>
+                      <p className="break-words">{msg.content}</p>
                     </div>
-                  );
-                })
-              )}
+                    {mine && <CheckCheck size={15} aria-label={msg.readAt ? t("seen") : t("sent")} className={`shrink-0 ${msg.readAt ? "text-orange-500" : "text-gray-400"}`} />}
+                  </div>
+                );
+              })}
               <div ref={bottomRef} />
             </div>
           ) : (
             <div className="flex h-full min-h-[300px] flex-col items-center justify-center gap-4">
-              <MessagesSquare
-                size={58}
-                strokeWidth={1.5}
-                className="text-black"
-              />
-
-              <p className="text-center text-sm text-gray-500">
-                Select a conversation to start chatting
-              </p>
+              <MessagesSquare size={58} strokeWidth={1.5} className="text-black" />
+              <Hint>{t("startChatting")}</Hint>
             </div>
           )}
         </ScrollArea>
 
-        {/* Message input */}
-        {selectedConversation && (
+        {selected && (
           <div className="flex items-center gap-2 p-4">
             <Input
-              placeholder="write a message..."
-              value={messageInput}
-              maxLength={MAX_MESSAGE_LENGTH}
-              onChange={(event) => setMessageInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  void handleSendMessage();
-                }
+              placeholder={t("writeMessage")}
+              value={input}
+              maxLength={MAX_LENGTH}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                e.preventDefault();
+                void sendMessage();
               }}
-              className="focus-visible:ring-2 focus-visible:ring-[#0055FF] focus-visible:ring-offset-0 focus-visible:border-[#0055FF]"
+              className={`${FOCUS} focus-visible:border-[#0055FF]`}
             />
-
             <Button
               size="icon"
-              onClick={() => void handleSendMessage()}
-              disabled={!messageInput.trim() || isSending}
-              className={`${
-                messageInput.trim() && !isSending
-                  ? "bg-[#0055FF] hover:bg-[#0044CC] text-white"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
-              }`}
+              onClick={() => void sendMessage()}
+              disabled={!canSend}
+              aria-label={t("send")}
+              className={canSend ? "bg-[#0055FF] text-white hover:bg-[#0044CC]" : "cursor-not-allowed bg-gray-300 text-gray-500"}
             >
-              <span className="text-lg">➤</span>
+              <span className={`text-lg ${rtl ? "rotate-180" : ""}`}>➤</span>
             </Button>
           </div>
         )}
-
         <Separator />
       </section>
     </div>
   );
-};
-
-export default Chat;
+}

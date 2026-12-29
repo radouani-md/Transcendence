@@ -2,16 +2,29 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import {  Ellipsis ,Share2, Grid3X3, Bookmark, Heart, MessageCircleMore, Bell, Newspaper, ImageUp, Images, Video, ArrowRight, ChevronRight, Shirt } from "lucide-react";
+import { Copy,Share2, Grid3X3, UserRoundCheck, UsersRound, MessageCircleMore, Check, Newspaper, ImageUp, Images, Video, ArrowRight, ChevronRight, Shirt } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import ImagePost from "@/components/profile/ImagePost";
 import ImageAvatar from "@/components/profile/ImageAvatar";
 import ImageCover from "@/components/profile/ImageCover";
 import ImagePhoto from "@/components/profile/ImagePhoto";
-import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, uploadPhoto, getMyPofilePost, DeletePhoto, sendMessage } from "@/lib/api/profile";
-// import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
-import type { Profile, ProfilePhoto } from "@/types/profile";
-import type { Post ,PostsResponseProfile} from "@/types/post";
+import { getMyProfile,
+  getMyProfilePhoto,
+  getPublicProfile,
+  getPublicProfilePhoto,
+  uploadPhoto,
+  getMyPofilePost,
+  DeletePhoto,
+  sendMessage,
+  sendFollow,
+  sendUnFollow,
+  getFollow,
+  getCountFollow,
+  getMyCountFollow,
+  getFollowers,
+  getFollowing,
+} from "@/lib/api/profile";
+import type { Profile, ProfilePhoto, Follower, Folloing } from "@/types/profile";
+import type { Post } from "@/types/post";
 import PostCard from "@/components/PostCard";
 import {useAuth} from "@/context/AuthContext";
 import  FillField  from "@/components/FillField";
@@ -19,7 +32,10 @@ import { useTranslations } from "next-intl";
 import ProfileErrorPage from "@/components/profile/ErrorPage";
 import ProfileLoadingPage from "@/components/profile/LoadingPage";
 import { useRouter, useSearchParams } from "next/navigation";
-
+import FollowersDialog from "@/components/profile/FollowersDialog";
+import FollowingDialog from "@/components/profile/FollowingDialog";
+import { toast } from "react-toastify";
+import { ApiConversation } from "@/types/chat";
 
 
 export default function ProfilePage() {
@@ -31,8 +47,10 @@ export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { accessToken, isLoading: isAuthLoading } = useAuth();
+  const { accessToken, isLoading: isAuthLoading, user } = useAuth();
+
   const UploadPhotoRef = useRef<HTMLInputElement>(null);
+
   // Nextjs
   const searchParams = useSearchParams();
   const friendId = searchParams.get("userId");
@@ -40,55 +58,113 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<"Posts" | "Photos" | "Videos">("Posts");
   const [userTab, setuserTab] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [countfollowing, setCountFollow] = useState<number>(0);
+  const [countfollowers, setCountFollower] = useState<number>(0);
+  const [followersOpen, setFollowersOpen] = useState(false);
+  const [followingOpen, setFollowingOpen] = useState(false);
+  const [followers, setFollowers] = useState<Follower[]>([]);
+  const [following, setFollowing] = useState<Folloing[]>([]);
+  const [isFollowersLoading, setFollowersLoading] = useState(false);
+  const [isFollowingLoading, setFollowingLoading] = useState(false);
+  const [isFollowersError, setFollowersError] = useState<string | null>(null);
+  const [isFollowingError, setFollowingError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [isRenderPhoto, setIsRenderPhoto] = useState(false);
 
   const t = useTranslations("Profile");
   const router = useRouter();
 
+  type Follw = {
+    isFollowing: boolean,
+    
+  }
+
+  type countFollow = {
+    followers: number,
+    following: number,
+  }
   useEffect(() => {
     let cancelled = false;
 
     async function loadData() {
+      if (isAuthLoading)
+        return;
+
       setIsLoading(true);
       setError(null);
       setProfile(null);
       setPhoto([]);
+
       try {
-        if (isAuthLoading)
-          return;
         if (!accessToken) {
           throw new Error("You are not logged in");
         }
 
         let profileData: Profile;
+        let followData: Follw;
         let photosData: ProfilePhoto[];
         let posts: { posts: Post[] };
+        let countFollow: countFollow;
 
-        if (friendId !== null) {
+        if (friendId !== null && friendId !== user?.id) {
 
-          [profileData, photosData, posts] = await Promise.all([
+          [profileData, followData, countFollow] = await Promise.all([
             getPublicProfile(friendId),
-            getPublicProfilePhoto(friendId),
-            getMyPofilePost(accessToken, friendId),
-
+            getFollow(accessToken ,friendId),
+            getCountFollow(accessToken ,friendId),
           ]);
 
+          if (cancelled) return;
+
+          if (profileData?.role === "FAN")
+          {
+            photosData = await getPublicProfilePhoto(friendId);
+
+            if (cancelled) return;
+            setPhoto(photosData);
+            
+          } else {
+
+            posts = await getMyPofilePost(accessToken, friendId);
+            
+            if (cancelled) return;
+            setpostsFeed(posts.posts ?? []);
+          }
+
+          setIsFollowing(followData.isFollowing);
           setuserTab(false);
+
         } else {
 
-          [profileData, photosData,posts] = await Promise.all([
+          [profileData,countFollow] = await Promise.all([
             getMyProfile(accessToken),
-            getMyProfilePhoto(accessToken),
-            getMyPofilePost(accessToken, friendId),
+            getMyCountFollow(accessToken),
           ]);
+
+          if (cancelled) return;
+          
+          if (user?.role === "FAN")
+          {
+            photosData = await getMyProfilePhoto(accessToken);
+
+            if (cancelled) return;
+            setPhoto(photosData);
+
+          } else {
+            posts = await getMyPofilePost(accessToken, friendId);
+
+            if (cancelled) return;
+            setpostsFeed(posts.posts ?? []);
+          }
 
           setuserTab(true);
         }
 
         if (cancelled) return;
-
         setProfile(profileData);
-        setPhoto(photosData);
-        setpostsFeed(posts.posts ?? []);
+        setCountFollow(countFollow?.following);
+        setCountFollower(countFollow?.followers);
 
       } catch (error) {
         if (cancelled) return;
@@ -107,22 +183,41 @@ export default function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [friendId, accessToken, isAuthLoading]);
+  }, [friendId, accessToken, isAuthLoading, isRenderPhoto]);
 
-  function handelUpoadPhoto(event: React.ChangeEvent<HTMLInputElement>){
+
+  async function handelUpoadPhoto(event: React.ChangeEvent<HTMLInputElement>) {
+
     const file = event.target.files?.[0];
 
     if (!file) return;
+
     if (!file.type.startsWith("image/")) {
       return;
     }
 
-    uploadPhoto(accessToken, file);
+    try {
+
+      await uploadPhoto(accessToken, file);
+      toast.success(t("photoUploaded"));
+      setIsRenderPhoto(!isRenderPhoto);
+
+    } catch {
+      toast.error(t("photoUploadError"));
+    }
 
   }
 
-  function handleDeletePhoto(photoId: number) {
-    DeletePhoto(photoId);
+  async function handleDeletePhoto(photoId: number) {
+
+    try {
+      await DeletePhoto(accessToken, photoId);
+      toast.success(t("photoDeleted"));
+      setIsRenderPhoto(!isRenderPhoto);
+
+    } catch {
+      toast.error(t("photoDeleteError"))
+    }
   }
 
   async function handeMessage() {
@@ -131,13 +226,95 @@ export default function ProfilePage() {
     try {
       const conversation = await sendMessage(accessToken, friendId);
       router.push(
-        `/chat?userId=${encodeURIComponent(friendId)}&conversationId=${encodeURIComponent(conversation.id )}`,
+        `/chat?userId=${encodeURIComponent(friendId)}&conversationId=${encodeURIComponent(conversation.id)}`,
       );
     } catch (err) {
       console.error("Failed to open conversation:", err);
     }
   } 
- 
+
+  async function handeFollow() {
+    
+    try{
+
+      if (!accessToken || !friendId) return;
+
+      if (!isFollowing)
+         await sendFollow(accessToken, friendId);
+      else
+         await sendUnFollow(accessToken, friendId);
+
+      setIsFollowing(!isFollowing);
+      setIsRenderPhoto(!isRenderPhoto);
+
+    } catch (error) {
+      console.error(error);
+    }
+
+  }
+
+  async function handleOpenFollowers() {
+    setFollowersOpen(true);
+    setFollowersLoading(true);
+    setFollowersError(null);
+
+    try {
+      if (!accessToken || !profile) {
+        throw new Error("Profile is not available");
+      }
+
+      const data = await getFollowers(accessToken, profile.userId);
+
+      setFollowers(data);
+
+      setIsRenderPhoto(!isRenderPhoto);
+    } catch (error) {
+      console.error("Failed to load followers:", error);
+      setFollowersError("Failed to load followers");
+    } finally {
+      setFollowersLoading(false);
+    }
+  }
+  
+  async function handleOpenFollowing() {
+    setFollowingOpen(true);
+    setFollowingLoading(true);
+    setFollowingError(null);
+
+    try {
+      if (!accessToken || !profile) {
+        throw new Error("Profile is not available");
+      }
+
+      const data = await getFollowing(accessToken, profile.userId);
+
+      setFollowing(data);
+      setIsRenderPhoto(!isRenderPhoto);
+    } catch (error) {
+      console.error("Failed to load following:", error);
+      setFollowingError("Failed to load following");
+    } finally {
+      setFollowingLoading(false);
+    }
+  }
+
+  async function handleShare() {
+    try {
+      const url = `${window.location.origin}/profile?userId=${profile?.userId}`;
+
+      await navigator.clipboard.writeText(url);
+
+      setCopied(true);
+
+      setTimeout(() => {
+        setCopied(false);
+      }, 500);
+
+    } catch (error) {
+      console.error("Failed to copy profile link:", error);
+    }
+  }
+  
   const visiblePosts = postsFeed.filter((post) => {
     if (activeTab === "Posts") return true;
     const mediaType = activeTab === "Photos" ? "IMAGE" : "VIDEO";
@@ -161,7 +338,7 @@ export default function ProfilePage() {
               ref={UploadPhotoRef}
               type="file"
               accept="image/*"
-              onChange={handelUpoadPhoto}
+              onChange={(event) => handelUpoadPhoto(event)}
               className="hidden"
             />
 
@@ -179,7 +356,7 @@ export default function ProfilePage() {
 
                 {/* User information */}
                 <div className=" h-full w-[350px]">
-                  <h1 className="text-2xl font-bold">{profile?.fullName ?? "Unknown user"}</h1>
+                  <h1 className="text-2xl font-bold">{profile?.fullName ?? t("unknownUser")}</h1>
                   <p className="text-xl font-medium text-[#6B7280]">
                     <bdi dir="ltr">  
                       @{profile?.username ?? ""}
@@ -188,36 +365,105 @@ export default function ProfilePage() {
                   <p className="mt-2">{profile?.bio ?? t("noBio")}</p>
                 </div>
 
+                {/* follow */}
+                <div className="flex w-fit items-center rounded-2xl bg-[#ffffff] px-5 py-4">
+                    <button
+                      type="button"
+                      onClick={handleOpenFollowers}
+                      className="flex flex-col items-center gap-1 px-4"
+                    >
+                      <UsersRound className="size-5 text-[#0055FF]" />
+
+                      <span className="text-2xl font-bold">
+                          {countfollowers}
+                      </span>
+
+                      <span className="text-sm text-[#6B7280]">
+                          {t("followers")}
+                      </span>
+                    </button>
+
+                    <div className="h-14 w-px bg-[#D1D5DB]" />
+
+                    <button
+                      type="button"
+                      onClick={handleOpenFollowing}
+                      className="flex flex-col items-center gap-1 px-4"
+                    >
+                        <UserRoundCheck className="size-5 text-[#0055FF]" />
+
+                        <span className="text-2xl font-bold">
+                            {countfollowing}
+                        </span>
+
+                        <span className="text-sm text-[#6B7280]">
+                            {t("following")}
+                        </span>
+                    </button>
+
+                </div>
+                
                 {/* Profile actions */}
                 <div className="ms-auto self-end md:self-start flex items-center gap-2 font-medium">
 
                   {userTab === true ?
-                    <Link
-                      href="/settings"
-                      className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
-                    > {t("editProfile")} </Link>
-                    :
-                    <button
-                      type="button"
-                      onClick={() => handeMessage()}
-                      className="rounded-lg bg-[#0055FF] text-white px-4 py-2 flex items-center gap-2"
-                    >
-                      < MessageCircleMore className="text-white w-5 h-5" />
-                      {t("message")}
-                    </button>
-                  }
+                    <>
+                      <Link
+                        href="/settings"
+                        className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
+                      > 
+                        {t("editProfile")} 
+                      </Link>
 
-                  {/* Share */}
-                  <button
-                    type="button"
-                    className="rounded-lg bg-[#FF4D00] text-white px-4 py-2 flex items-center gap-2"
-                  >
-                    < Share2 className="text-white w-5 h-5" />
-                    {t("share")}
-                  </button>
+                      <button
+                        type="button"
+                        onClick={handleShare}
+                        className={`flex items-center gap-2 rounded-lg px-4 py-2 text-white transition-colors ${
+                          copied ? "bg-green-600" : "bg-[#FF4D00] hover:bg-[#e64500]"}`}
+                      >
+                        {copied ? 
+                          <>
+                            <Check className="h-5 w-5" />
+                            {t("copied")}
+                          </>
+                        :
+                          <>
+                            < Copy className="text-white w-5 h-5" />
+                            Copy
+                            {/* {t("share")} */}
+                          </>
+                        }
+                      </button>
+                    </>
+                    :
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handeFollow()}
+                        className={`rounded-lg px-10 py-2 font-medium transition-colors ${
+                              isFollowing
+                                ? "bg-[#DBEAFE] text-[#0055FF] hover:bg-[#BFDBFE]"
+                                : "bg-[#0055FF] text-white hover:bg-[#0044CC]"
+                            }`}
+                      >
+                        {isFollowing ? t("following") : t("follow")} 
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handeMessage()}
+                        className="rounded-lg bg-[#FF4D00] hover:bg-[#e64500] text-white px-4 py-2 flex items-center gap-2"
+                      >
+                        < MessageCircleMore className="text-white w-5 h-5" />
+                        {t("message")}
+                      </button>
+                    </>
+                  }
                   
                 </div>
-              </div>
+            </div>
+
+              
 
             {/* Profile tabs */}
             <div className="mx-5 flex flex-wrap items-center gap-4 border-b border-[#E5E7EB] sm:gap-6">
@@ -230,6 +476,7 @@ export default function ProfilePage() {
                 {t("posts")}
               </button>
 
+              {/* Club */}
               {profile?.role !== "FAN" && (
                 <>
                   <button
@@ -250,8 +497,10 @@ export default function ProfilePage() {
                     {t("videos")}
                   </button>
                 </>
-              )}
+                )
+              }
 
+              {/* FAN own */}
               {profile?.role === "FAN" && userTab && (
                 <button
                   type="button"
@@ -261,7 +510,10 @@ export default function ProfilePage() {
                   <ImageUp className="h-5 w-5" />
                   {t("uploadPhoto")}
                 </button>
-              )}
+                )
+              }
+
+
             </div>
             <div className="h-4" />
           </div>
@@ -270,7 +522,7 @@ export default function ProfilePage() {
 
             {/* FAN */}
             {profile?.role === "FAN" ? (
-              <div className="rounded-2xl bg-white p-4 shadow-sm">
+              <div className="min-h-[518px] rounded-2xl bg-white p-4 shadow-sm">
 
                 {/* Posts images */}
                 {profilePhotos.length === 0 ? (
@@ -310,10 +562,10 @@ export default function ProfilePage() {
                 )}
 
                 {visiblePosts.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center rounded-2xl bg-white px-4 py-24 text-center shadow-sm">
+                  <div className="min-h-[518px] flex flex-col items-center justify-center rounded-2xl bg-white px-4 py-24 text-center shadow-sm">
                     <Newspaper className="mb-4 h-12 w-12 text-[#0055FF]" />
                     <h2 className="text-xl font-semibold text-[#111111]">
-                      {t("noPostsTitle")}
+                      {t("noPosts")}
                     </h2>
                     <p className="mt-2 text-sm text-[#6B7280]">
                       {t("noPostsDescription")}
@@ -408,348 +660,25 @@ export default function ProfilePage() {
           <div className="h-12" />
         </div>
       )}
+
+      <FollowersDialog
+        open={followersOpen}
+        onOpenChange={setFollowersOpen}
+        followers={followers}
+        loading={isFollowersLoading}
+        error={isFollowersError}
+        
+      />
+
+      <FollowingDialog
+        open={followingOpen}
+        onOpenChange={setFollowingOpen}
+        following={following}
+        loading={isFollowingLoading}
+        error={isFollowingError}
+        
+      />
     </main>
   );
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// "use client";
-// import Image from "next/image";
-// import Link from "next/link";
-// import {  Ellipsis ,Share2, Grid3X3, Bookmark, Heart, MessageCircleMore, Bell, Newspaper, ImageUp } from "lucide-react";
-// import { useState, useEffect, useRef } from "react";
-// import ImagePost from "@/components/profile/ImagePost";
-// import ImageAvatar from "@/components/profile/ImageAvatar";
-// import ImageCover from "@/components/profile/ImageCover";
-// import ImagePhoto from "@/components/profile/ImagePhoto";
-// import { getMyProfile, getMyProfilePhoto, getPublicProfile, getPublicProfilePhoto, uploadPhoto, getMyPofilePost, DeletePhoto } from "@/lib/api/profile";
-// // import {getPublicProfile, getPublicUser} from "@/lib/api/publicProfile";
-// import type { Profile, ProfilePhoto } from "@/types/profile";
-// import type { Post ,PostsResponseProfile} from "@/types/post";
-// import PostCard from "@/components/PostCard";
-// import {useAuth} from "@/context/AuthContext";
-
-// import { useSearchParams } from "next/navigation";
-// import  FillField  from "@/components/FillField";
-// import { useTranslations } from "next-intl";
-
-
-// import ProfileErrorPage from "@/components/profile/ErrorPage";
-// import ProfileLoadingPage from "@/components/profile/LoadingPage";
-
-
-// export default function ProfilePage() {
-
-//   const [postsFeed, setpostsFeed] = useState<Post[]>([]);
-//   const [userTab, setuserTab] = useState(true);
-//   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
-//   const [profile, setProfile] = useState<Profile | null>(null);
-//   const [profilePhotos, setPhoto] = useState<ProfilePhoto[]>([]);
-//   const [isLoading, setIsLoading] = useState(true);
-//   const [error, setError] = useState<string | null>(null);
-//     const t = useTranslations();
-
-//   const searchParams = useSearchParams();
-
-//   const friendId = searchParams.get("userId");
-//   const UploadPhotoRef = useRef<HTMLInputElement>(null);
-
-
-//   const { accessToken, isLoading: isAuthLoading } = useAuth();
-
-
-//   useEffect(() => {
-//     let cancelled = false;
-
-//     async function loadData() {
-//       setIsLoading(true);
-//       setError(null);
-//       setProfile(null);
-//       setPhoto([]);
-//       try {
-//         if (isAuthLoading) return;
-//         if (!accessToken) {
-//           throw new Error("You are not logged in");
-//         }
-
-//         let profileData: Profile;
-//         let photosData: ProfilePhoto[];
-//         let posts: { posts: Post[] };
-
-//         if (friendId !== null) {
-//           const userId = friendId;
-
-//           [profileData, photosData, posts] = await Promise.all([
-//             getPublicProfile(friendId),
-//             getPublicProfilePhoto(friendId),
-//             getMyPofilePost(accessToken, friendId),
-
-//           ]);
-
-//           setuserTab(false);
-//         } else {
-
-//           [profileData, photosData,posts] = await Promise.all([
-//             getMyProfile(accessToken),
-//             getMyProfilePhoto(accessToken),
-//             getMyPofilePost(accessToken, friendId),
-//           ]);
-
-//           setuserTab(true);
-//         }
-
-//         if (cancelled) return;
-
-//         setProfile(profileData);
-//         setPhoto(photosData);
-//         setpostsFeed(posts.posts ?? []);
-
-//       } catch (error) {
-//         if (cancelled) return;
-
-//         console.error("Failed to load profile:", error);
-//         setError("Failed to load profile");
-//       } finally {
-//         if (!cancelled) {
-//           setIsLoading(false);
-//         }
-//       }
-//     }
-
-//     loadData();
-
-//     return () => {
-//       cancelled = true;
-//     };
-//   }, [friendId, accessToken, isAuthLoading]);
-
-//   function handelUpoadPhoto(event: React.ChangeEvent<HTMLInputElement>){
-//     const file = event.target.files?.[0];
-
-//     if (!file) return;
-//     if (!file.type.startsWith("image/")) {
-//       return;
-//     }
-
-//     uploadPhoto(accessToken, file);
-
-//   }
-
-//   // const isOwns = profile?.userId ===
-
-//   function handleDeletePhoto(photoId: number) {
-//     DeletePhoto(photoId);
-//   }
- 
-
-
-//   return (
-//     <main className="min-h-screen bg-[#ebebeb] p-4 flex flex-col ">
-      
-//       {isLoading ? (
-//           <ProfileLoadingPage />
-//         ) 
-//         : error ? (
-//             <ProfileErrorPage />
-//         ) 
-//         : (
-//           <div >
-//             <div className="relative flex-1 rounded-2xl bg-white">
-//               <input
-//                 ref={UploadPhotoRef}
-//                 type="file"
-//                 accept="image/*"
-//                 onChange={handelUpoadPhoto}
-//               />
-
-//               {/* Cover image */}
-//               < ImageCover coverUrl={profile?.coverUrl ?? null} />
-
-//               {/* Avatar image*/}
-//               < ImageAvatar avatarUrl={profile?.avatarUrl ?? null} />
-
-//               {/* Space below avatar */}
-//               <div className="h-12" />
-
-//               {/* Profile information and buttons */}
-//               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6">
-
-//                 {/* User information */}
-
-//                 <div className=" h-full w-[350px]">
-//                   <h1 className="text-2xl font-bold">{profile?.fullName ?? "Unknown user"}</h1>
-//                   <p className="text-xl font-medium text-[#6B7280]">@{profile?.username ?? ""}</p>
-//                   <p className="mt-2">{profile?.bio ?? "No bio yet."}</p>
-//                 </div>
-
-//                 {/* Profile actions */}
-//                 <div className="ml-auto self-end md:self-start flex items-center gap-2 font-medium">
-
-//                   {userTab === true ?
-//                     <Link
-//                       href="/settings"
-//                       className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
-//                     > Edit Profile </Link>
-//                     :
-//                     <Link
-//                       href="/chat"
-//                       className="rounded-lg bg-[#0055FF] text-white px-4 py-2 flex items-center gap-2"
-//                     >
-//                       < MessageCircleMore className="text-white w-5 h-5" />
-//                       Message
-//                     </Link>
-//                   }
-
-//                   {/* Share */}
-//                   <button
-//                     type="button"
-//                     className="rounded-lg bg-[#FF4D00] text-white px-4 py-2 flex items-center gap-2"
-//                   >
-//                     < Share2 className="text-white w-5 h-5" />
-//                     Share
-//                   </button>
-                    
-//                 </div>
-//               </div>
-//             </div>
-//             <div className="" />
-
-//             {/* FAN */}
-//             {profile?.role === "FAN" ?
-//               <div className="border-t border-[#E5E7EB] p-6">
-//                 {/* Posts */}
-//                 <div className="flex gap-6">
-//                   <button
-//                     type="button"
-//                     className={"flex items-center gap-3 font-semibold text-[#0055FF] border-b-[3px] border-[#0055FF] pb-3"}
-//                   >
-//                     <Grid3X3 className="w-4 h-4" />
-//                     Posts
-//                   </button>
-
-//                   {/* Upload Photo */}
-//                   <button
-//                     type="button"
-//                     onClick={() => UploadPhotoRef.current?.click()}
-//                     className="ml-auto -mt-2 flex items-center gap-3 rounded-xl bg-[#0055FF] hover:bg-[#3b3bff] px-4 py-2 text-white"
-//                   >
-//                     <ImageUp />
-//                     Upload Photo
-//                   </button>
-//                 </div>
-
-//                 <div className="border-t border-[#E5E7EB]" />
-
-//                 {/* posts image */}
-//                 {profilePhotos.length === 0 ?
-                
-//                   <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-40 text-center">
-
-//                       <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
-
-//                       <h2 className="text-xl font-semibold text-[#111111]">
-//                           {t("noPostsTitle")}
-//                       </h2>
-
-//                       <p className="text-sm text-[#6B7280] mt-2">
-//                           {t("noPostsDescription")}
-//                       </p>
-
-//                   </div>
-//                 :
-//                   <div className="mt-4 grid grid-cols-3 gap-0.5 lg:grid-cols-4">
-//                     {profilePhotos.map((photo) => (
-//                       <ImagePhoto
-//                         key={photo.id}
-//                         setSelectedPhoto={setSelectedPhoto}
-//                         src={`http://localhost:3003/images/photos/${photo.imageUrl}`}
-//                         alt={`Profile photo ${photo.id}`}
-//                         onDelete={
-//                           userTab
-//                             ? () => handleDeletePhoto(photo.id)
-//                             : undefined
-//                         }
-//                       />
-//                     ))}
-//                   </div>
-//                 }
-
-//               </div>
-
-//               :
-
-//               <>
-//                 {userTab === true &&
-//                 <div className="mx-auto flex w-full max-w-10xl flex-col gap-5 px-2 py-6">
-//                   <FillField userId={profile?.userId}/>
-
-//                 </div>
-//                 }
-//                 {postsFeed.length === 0 ? (
-//                     <div className="flex flex-col items-center justify-center bg-transparent rounded-xl p-30 text-center">
-
-//                         <Newspaper className="w-12 h-12 text-[#0055FF] mb-4" />
-
-//                         <h2 className="text-xl font-semibold text-[#111111]">
-//                             {t("noPostsTitle")}
-//                         </h2>
-
-//                         <p className="text-sm text-[#6B7280] mt-2">
-//                             {t("noPostsDescription")}
-//                         </p>
-
-//                     </div>
-//                 ) : (
-
-//                     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6">
-//                       {postsFeed.map((post) => (
-//                           <PostCard key={post.id} post={post} />
-//                       ))}
-                  
-//                     </div>
-//                 )}
-
-//               </>
-//             }
-
-//             <div className="h-12" />
-
-//           </div>
-//         )}
-//     </main>
-//   );
-// }

@@ -45,8 +45,11 @@ export default function ChangeCover({profile, setConverFile, coverRemover, setCo
     }
 
     function handelRemoveCover(){
-      setCoverRemover(true);
-      setCoverPreview(null);
+      if (profile?.coverUrl !== "default-cover.jpeg")
+      {
+        setCoverRemover(true);
+        setCoverPreview(null);
+      }
     }
 
     function handleRestoreOriginalCover(){

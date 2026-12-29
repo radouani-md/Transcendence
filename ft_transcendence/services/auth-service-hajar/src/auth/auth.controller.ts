@@ -8,6 +8,7 @@ import {
   Query,
   // Gives the IP address of the client.
   Ip,
+  BadRequestException,
   // Lets us choose the success code.
   HttpCode,
 } from "@nestjs/common";
@@ -324,10 +325,31 @@ export class AuthController {
     return responseBody;
   }
 
-  @Delete("delete:userId")
+  @Delete("delete")
   @UseGuards(JwtAuthGuard)
-  deleteUser(@Param("userId", ParseUUIDPipe) userId: string) {
-    return this.authService.deleteUser(userId);
+  deleteUser(@CurrentUser() payload: JWTPayloadType,
+    @Headers("authorization") authorization: string,
+  ) {
+
+    return this.authService.deleteUser(payload.sub, authorization);
+  }
+
+  @Post("internal/users/batch")
+  getUsersIds(
+      @Body("userIds") userIds: string[],
+    ) {
+
+      if (
+        !Array.isArray(userIds) ||
+        userIds.length > 100 ||
+        !userIds.every(
+          (id) => typeof id === "string" && id.length > 0
+        )
+      ) {
+        throw new BadRequestException("Invalid userIds");
+      }
+
+      return this.authService.getUsersIds(userIds);
   }
   //
 }
