@@ -28,6 +28,7 @@ import {useAuth} from "@/context/AuthContext";
 import SettingLoadingPage from "@/components/setting/loadingPage";
 import {useTranslations} from "next-intl";
 import ApiKeys from "@/components/settings/ApiKeys";
+import { useRouter } from "next/navigation";
 const Settings = () => {
 
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -53,6 +54,7 @@ const Settings = () => {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false); // 2FA: remember if 2FA is on
   const t = useTranslations("Settings");
   const twoFactorText = useTranslations("TwoFactorSettings"); // 2FA: texts of the 2FA section
+  const router = useRouter();
 
 
   useEffect(() => {
@@ -457,6 +459,17 @@ const Settings = () => {
               </AlertDialogContent>
             </AlertDialog>
 
+            <div className="flex items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push("/developers")}
+                disabled={isSaving}
+                className="text-gray-800 border-[#DAE0E8]"
+              >
+                API
+              </Button>
+            
 
 
             {/* Save Change */}
@@ -508,6 +521,7 @@ const Settings = () => {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
+            </div>
 
           </CardFooter>
 
