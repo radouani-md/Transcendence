@@ -28,7 +28,7 @@ export default function FollowingDialog({ open, onOpenChange, following, loading
       
       <Dialog open={open} onOpenChange={onOpenChange} >
           <DialogContent className="flex min-h-[60vh] flex-col  text-start bg-[#F3F5F9]">
-        {!loading ? 
+        {loading ? 
             <FollowingLoading />
         : error ?
             <FollowingErrorPage />

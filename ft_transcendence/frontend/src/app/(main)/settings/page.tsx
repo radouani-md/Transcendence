@@ -1,12 +1,10 @@
-
-
-
 "use client";
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea"
+import { toast } from "react-toastify";
 import {
   Card,
   CardHeader,
@@ -21,12 +19,15 @@ import { getMyProfile } from "@/lib/api/profile";
 import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changefullName, changePassword, DeleteAccontProfile, DeleteAccontAuth, RemoveCover, RemoveAvatar, DeleteAccontPost } from "@/lib/api/setting";
 import ChangeAvatar from "@/components/setting/changeAvatar";
 import ChangeCover from "@/components/setting/changeCover";
+import TwoFactorSettings from "@/components/setting/TwoFactorSettings"; // 2FA: 2FA section of the settings page
+import { getTwoFactorStatus } from "@/lib/api/twoFactor"; // 2FA: reads if 2FA is on or off
 import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import SettingErrorPage from "@/components/setting/ErrorPage";
 import {useAuth} from "@/context/AuthContext";
 import SettingLoadingPage from "@/components/setting/loadingPage";
 import {useTranslations} from "next-intl";
+import ApiKeys from "@/components/settings/ApiKeys";
 const Settings = () => {
 
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -49,7 +50,9 @@ const Settings = () => {
   const { accessToken, isLoading: isAuthLoading } = useAuth();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false); // 2FA: remember if 2FA is on
   const t = useTranslations("Settings");
+  const twoFactorText = useTranslations("TwoFactorSettings"); // 2FA: texts of the 2FA section
 
 
   useEffect(() => {
@@ -64,10 +67,12 @@ const Settings = () => {
       try {
         if (!accessToken) 
           return;
-        let data: Profile;
-        [data] = await Promise.all([
+        const [data, twoFactorStatus] = await Promise.all([ // 2FA: load the profile and the 2FA status together
           getMyProfile(accessToken),
+          getTwoFactorStatus(accessToken), // 2FA: ask the backend for the 2FA status
         ])
+
+        setTwoFactorEnabled(twoFactorStatus); // 2FA: save the 2FA status
 
         setProfile(data);
         setUsername(data.username ?? "");
@@ -94,61 +99,146 @@ const Settings = () => {
 
   }, [accessToken, isAuthLoading]);
 
-  async function handleSaveChanges() {
+  async function handleSaveChanges(): Promise<boolean> {
+    if (!accessToken || !profile) return false;
+
+    if (currentPassword || newPassword || confirmPassword) {
+      if (!currentPassword || !newPassword || newPassword !== confirmPassword) {
+        toast.error(t("invalidPasswordFields"));
+        return false;
+      }
+    }
 
     setIsSaving(true);
-    try {
-      if (avatarRemove)
-        await RemoveAvatar(accessToken);
-      else if (avatarFile)
-        await uploadAvatar(accessToken, avatarFile);
-      if (coverRemover)
-        await RemoveCover(accessToken);
-      else if (coverFile)
-        await uploadCover(accessToken, coverFile);
-      if (fullName && fullName !== profile?.fullName)
-        await changefullName(accessToken, fullName)
-      if (username && username !== profile?.username)
-        await changeUsername(accessToken, username);
-      if (bio && bio !== profile?.bio)
-        await changeBio(accessToken, bio);
-      if (email && email !== profile?.email)
-        await changeEmail(accessToken, email)
-      if (newPassword && currentPassword && newPassword === confirmPassword)
-        await changePassword(accessToken, currentPassword, newPassword, confirmPassword);
 
-      const updatedProfile = await getMyProfile(accessToken)
+    try {
+      const tasks: {
+        name: string;
+        promise: Promise<unknown>;
+      }[] = [];
+
+      if (avatarRemove)
+        tasks.push({ name: "Avatar", promise: RemoveAvatar(accessToken) });
+      else if (avatarFile)
+        tasks.push({ name: "Avatar", promise: uploadAvatar(accessToken, avatarFile) });
+
+      if (coverRemover)
+        tasks.push({ name: "Cover", promise: RemoveCover(accessToken) });
+      else if (coverFile)
+        tasks.push({ name: "Cover", promise: uploadCover(accessToken, coverFile) });
+
+      if (fullName !== (profile.fullName ?? ""))
+        tasks.push({ name: "Full Name", promise: changefullName(accessToken, fullName) });
+
+      if (username !== profile.username)
+        tasks.push({ name: "Username", promise: changeUsername(accessToken, username) });
+
+      if (bio !== (profile.bio ?? ""))
+        tasks.push({ name: "Bio", promise: changeBio(accessToken, bio) });
+
+      if (email !== profile.email)
+        tasks.push({ name: "Email", promise: changeEmail(accessToken, email) });
+
+      const results = await Promise.allSettled(
+        tasks.map((task) => task.promise)
+      );
+
+      const failed = results.map((result, index) => result.status === "rejected" ? tasks[index].name : null).filter((name) => name !== null);
+
+      if (newPassword) {
+        try {
+          await changePassword( accessToken, currentPassword, newPassword, confirmPassword );
+          setCurrentPassword("");
+          setNewPassword("");
+          setConfirmPassword("");
+        } catch {
+          failed.push("Password");
+        }
+      }
+
+      const updatedProfile = await getMyProfile(accessToken);
       setProfile(updatedProfile);
+
+      if (failed.length > 0) {
+        toast.error(`Failed: ${failed.join(", ")}`);
+        return false;
+      }
+
       setAvatarFile(null);
       setCoverFile(null);
-      setIsSaving(false);
+      setAvatarRemove(false);
+      setCoverRemover(false);
+
+      if (tasks.length === 0 && !newPassword) {
+        toast.info(t("noChangesToSave"));
+      } else {
+        toast.success(t("changesSaved"));
+      }
+
+      return true;
     } catch (error) {
-      console.error("Failed to save changes:", error);
-      setIsSaving(false);
-      return (false);
+      console.error(error);
+      toast.error(t("failedToSaveChanges"));
+      return false;
     } finally {
       setIsSaving(false);
     }
-    return (true);
   }
+
+  // async function handleSaveChanges() {
+
+  //   setIsSaving(true);
+  //   try {
+      
+  //     if (avatarRemove)
+  //       await RemoveAvatar(accessToken);
+  //     else if (avatarFile)
+  //       await uploadAvatar(accessToken, avatarFile);
+  //     if (coverRemover)
+  //       await RemoveCover(accessToken);
+  //     else if (coverFile)
+  //       await uploadCover(accessToken, coverFile);
+  //     if (fullName && fullName !== profile?.fullName)
+  //       await changefullName(accessToken, fullName)
+  //     if (username && username !== profile?.username)
+  //       await changeUsername(accessToken, username);
+  //     if (bio && bio !== profile?.bio)
+  //       await changeBio(accessToken, bio);
+  //     if (email && email !== profile?.email)
+  //       await changeEmail(accessToken, email)
+  //     if (newPassword && currentPassword && newPassword === confirmPassword)
+  //       await changePassword(accessToken, currentPassword, newPassword, confirmPassword);
+
+  //     const updatedProfile = await getMyProfile(accessToken)
+  //     setProfile(updatedProfile);
+  //     setAvatarFile(null);
+  //     setCoverFile(null);
+  //     setIsSaving(false);
+
+  //     toast.success("saved change");
+  //   } catch (error) {
+  //     console.error("Failed to save changes:", error);
+  //     setIsSaving(false);
+  //     return (false);
+  //   } finally {
+  //     setIsSaving(false);
+  //   }
+  //   return (true);
+  // }
 
 
   async function handleDeleteAccount() {
-    const confirmed = window.confirm(
-      " Are you sure you want to delete your account?"
-    );
+    const confirmed = window.confirm(t("confirmDeleteAccount"));
 
     if (!confirmed) return;
 
     try {
-      await DeleteAccontProfile(accessToken);
-      await DeleteAccontPost(accessToken);
       await DeleteAccontAuth(accessToken);
 
       window.location.replace("/login");
     } catch (error) {
       console.error("Failed to delete account:", error);
-      alert("Failed to delete account");
+      alert(t("failedToDeleteAccount"));
     }
   }
 
@@ -220,8 +310,12 @@ const Settings = () => {
                 placeholder={t("emailPlaceholder")}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
+                disabled={twoFactorEnabled} // 2FA: lock the email while 2FA is on
                 className="py-6 bg-[#F3F5F9] border-[#DAE0E8]"
               />
+              {twoFactorEnabled && ( // 2FA: only show this when 2FA is on
+                <p className="text-xs text-gray-600">{twoFactorText("emailLocked")}</p> // 2FA: explain why the email is locked
+              )}{/* 2FA: end of this block */}
             </div>
 
             {/* Bio */}
@@ -243,21 +337,21 @@ const Settings = () => {
             {/* Current Password */}
             <div className="space-y-2 mt-6">
               <Label htmlFor="CurrentPassword" className="font-bold">{t("currentPassword")}</Label>
-              <div className="flex">
+              <div className="relative">
                 <Input
                   id="CurrentPassword"
                   type={showCurrentPassword ? "text" : "password"}
                   placeholder={t("currentPasswordPlaceholder")}
                   value={currentPassword}
                   onChange={(event) => setCurrentPassword(event.target.value)}
-                  className="py-5 bg-[#F3F5F9] border-[#DAE0E8]"
+                  className="w-full py-5 ps-12 bg-[#F3F5F9] border-[#DAE0E8]"
                 />
 
                 <Button
                   type="button"
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                  className="absolute right-18 ml-auto  text-gray-500 hover:text-[#0055FF]"
-                  aria-label={showCurrentPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 start-2 my-auto h-8 w-8 p-0 text-gray-500 hover:text-[#0055FF]"
+                  aria-label={showCurrentPassword ? t("hidePassword"): t("showPassword")}
                 >
                   {showCurrentPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </Button>
@@ -267,21 +361,23 @@ const Settings = () => {
             {/* New Password */}
             <div className="space-y-2 mt-6">
               <Label htmlFor="NewPassword" className="font-bold">{t("newPassword")}</Label>
-              <div className="flex">
+              <div className="relative">
                 <Input
                   id="NewPassword"
                   type={showNewPassword ? "text" : "password"}
                   placeholder={t("newPasswordPlaceholder")}
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
-                  className="py-5 bg-[#F3F5F9] border-[#DAE0E8]"
+                  className="w-full py-5 ps-12 bg-[#F3F5F9] border-[#DAE0E8]"
                 />
 
                 <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-18   text-gray-500 hover:text-[#0055FF]"
-                  aria-label={showNewPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 start-2 my-auto h-8 w-8 p-0 text-gray-500 hover:text-[#0055FF]"
+                     
+                  aria-label={showNewPassword ? t("hidePassword") : t("showPassword")}
                 >
                   {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </Button>
@@ -291,31 +387,39 @@ const Settings = () => {
             {/* Confirm Password */}
             <div className="space-y-2 mt-6">
               <Label htmlFor="ConfirmPassword" className="font-bold">{t("confirmPassword")}</Label>
-              <div className="flex">
+              <div className="relative">
                 <Input
                   id="ConfirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder={t("confirmPasswordPlaceholder")}
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
-                  className="py-5 bg-[#F3F5F9] border-[#DAE0E8]"
+                  className="w-full py-5 ps-12 bg-[#F3F5F9] border-[#DAE0E8]"
                 />
 
                 <Button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-18   text-gray-500 hover:text-[#0055FF]"
-                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 start-2 my-auto h-8 w-8 p-0 text-gray-500 hover:text-[#0055FF]"
+                  aria-label={showConfirmPassword ? t("hidePassword") : t("showPassword")}
                 >
                   {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </Button>
               </div>
             </div>
+
+            <TwoFactorSettings // 2FA: show the 2FA section
+              accessToken={accessToken} // 2FA: token of the logged in user
+              enabled={twoFactorEnabled} // 2FA: tell the section if 2FA is on
+              onChange={(enabled) => { // 2FA: called after 2FA is turned on or off
+                setTwoFactorEnabled(enabled); // 2FA: update the status on the page
+                setEmail(profile?.email ?? ""); // 2FA: put back the saved email
+              }} // 2FA: end of this block
+            />{/* 2FA: end of this tag */}
           </CardContent>
 
 
           <div className="h-12" />
-
           {/* Save Change and remove Accont */}
           <CardFooter className="flex justify-between text-[#DAE0E8]">
 

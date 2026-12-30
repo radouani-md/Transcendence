@@ -41,17 +41,9 @@ import { ChangePasswordDto } from "./dto/change-password.dto.js";
 import { UpdateEmailDto } from "./dto/update-email.dto.js";
 //2FA
 import { EnableTwoFactorDto } from "./dto/enable-two-factor.dto";
-// 2FA: Validate the challenge token and authenticator code during login.
+import { DisableTwoFactorDto } from "./dto/disable-two-factor.dto"; // 2FA: checks the body of the disable route
+// 2FA: 2FA: Validate the challenge token and email code during login.
 import { VerifyTwoFactorDto } from "./dto/verify-two-factor.dto";
-
-// Represents the authenticated user attached by JwtAuthGuard.
-interface AuthenticatedRequest extends Request {
-  user: {
-    sub: string;
-    ver?: number;
-    role: string;
-  };
-}
 
 @Controller("auth")
 export class AuthController {
@@ -182,7 +174,6 @@ export class AuthController {
     }
   }
 
-  // 2FA: Generate the authenticator QR code for the logged-in user.
   @Post("2fa/setup")
   @HttpCode(200)
   @UseGuards(JwtAuthGuard)
@@ -190,29 +181,36 @@ export class AuthController {
     return this.authService.setupTwoFactor(payload.sub);
   }
 
-  // 2FA: Activate authenticator-based two-factor authentication.
   @Post("2fa/enable")
+  @HttpCode(200) // 2FA: answer 200, nothing is created
   @UseGuards(JwtAuthGuard)
-  async enableTwoFactor(
-    @Req() req: AuthenticatedRequest,
-    @Body() dto: EnableTwoFactorDto,
+  enableTwoFactor( // 2FA: turn 2FA on
+    @CurrentUser() payload: JWTPayloadType, // 2FA: the logged in user
+    @Body() body: EnableTwoFactorDto, // 2FA: contains the code
   ) {
-    return this.authService.enableTwoFactor(req.user.sub, dto.code);
+    return this.authService.enableTwoFactor(payload.sub, body.code); // 2FA: the service checks the code
+  } // 2FA: end of this block
+
+  @Post("2fa/disable") // 2FA: route to turn 2FA off
+  @HttpCode(200) // 2FA: answer 200, nothing is created
+  @UseGuards(JwtAuthGuard) // 2FA: only for logged in users
+  disableTwoFactor( // 2FA: turn 2FA off
+    @CurrentUser() payload: JWTPayloadType, // 2FA: the logged in user
+    @Body() body: DisableTwoFactorDto, // 2FA: contains the password
+    @Ip() ip: string, // 2FA: IP used to count the tries
+  ) { // 2FA: end of the parameters
+    return this.authService.disableTwoFactor(payload.sub, body.password, ip); // 2FA: the service checks the password
   }
 
-  // 2FA: Complete login after the user enters their authenticator code.
   @Post("2fa/verify")
   @HttpCode(200)
   async verifyTwoFactorLogin(
     @Body() body: VerifyTwoFactorDto,
-    @Ip() ip: string,
     @Res({ passthrough: true }) response: Response,
   ) {
-    // Verify the temporary challenge token and the authenticator code.
     const result = await this.authService.verifyTwoFactorLogin(
       body.challengeToken,
       body.code,
-      ip,
     );
 
     // Keep the refresh token out of the JSON response.
@@ -327,10 +325,13 @@ export class AuthController {
     return responseBody;
   }
 
-  @Delete("delete:userId")
+  @Delete("delete")
   @UseGuards(JwtAuthGuard)
-  deleteUser(@Param("userId", ParseUUIDPipe) userId: string) {
-    return this.authService.deleteUser(userId);
+  deleteUser(@CurrentUser() payload: JWTPayloadType,
+    @Headers("authorization") authorization: string,
+  ) {
+
+    return this.authService.deleteUser(payload.sub, authorization);
   }
 
   @Post("internal/users/batch")

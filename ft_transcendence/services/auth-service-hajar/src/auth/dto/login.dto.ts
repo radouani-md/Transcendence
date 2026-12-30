@@ -9,7 +9,7 @@ import {
 export class LoginDto {
   @IsEmail()
   @IsNotEmpty()
-  @MaxLength(254)
+  @MaxLength(60)
   email!: string;
 
   @IsString()
