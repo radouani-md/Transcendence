@@ -251,17 +251,26 @@ export class PostService {
         return ({ posts });
     }
     async deletePostsByUser(userId: string) {
+        const media = await this.prisma.postMedia.findMany({
+            where: { post: { userId } },
+            select: { url: true },
+        });
+
         const result = await this.prisma.post.deleteMany({
             where: {
                 userId,
             },
         });
 
+        await Promise.all(
+            media.map(({ url }) =>
+                unlink(join(process.cwd(), url)).catch((error) =>
+                    console.error('Failed to delete file:', error),
+                ),
+            ),
+        );
 
-        return {
-            message: 'User posts deleted successfully',
-            deletedPosts: result.count,
-        };
+        return { message: 'User posts deleted successfully'};
     }
 
 }

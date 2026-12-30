@@ -7,6 +7,7 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { join } from "node:path";
 import { unlinkSync } from "node:fs";
+import { RemoveRejectedFileInterceptor } from "./remove-rejected-file.interceptor.js";
 import { request } from "node:http";
 
 
@@ -16,7 +17,7 @@ export class PostController {
     constructor(private readonly postService: PostService) { }
 
     @Post('api/club/post')
-    @UseInterceptors(FileInterceptor('file', {
+    @UseInterceptors(RemoveRejectedFileInterceptor, FileInterceptor('file', {
         storage: diskStorage({
             destination: './upload',
             filename: (req, file, cb) => {
@@ -26,6 +27,9 @@ export class PostController {
             }
         }),
         fileFilter: (req, file, cb) => {
+            // Refuse before the file is saved.
+            if (req.user.role !== 'CLUB')
+                return cb(new ForbiddenException('Only club can create Post'), false);
             if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
                 cb(null, true); // handel image
             } else {

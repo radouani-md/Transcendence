@@ -8,6 +8,8 @@ import { toast } from "react-toastify";
 import { postBuyingProducts } from "@/lib/api/marketplace";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
+import { sendMessage } from "@/lib/api/profile";
 
 
 type ProductCardProps = {
@@ -18,9 +20,22 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
     const [isBought, setIsBought] = useState(product.isBought);
     const { accessToken, isLoading, user } = useAuth();
+    const router = useRouter();
 
 
     const t = useTranslations();
+
+    // Open the chat with the seller, to discuss the quantity and the details.
+    async function handelMessage() {
+        try {
+            const conversation = await sendMessage(accessToken, product.sellerId);
+            router.push(
+                `/chat?userId=${encodeURIComponent(product.sellerId)}&conversationId=${encodeURIComponent(conversation.id)}`,
+            );
+        } catch (err) {
+            console.error("Failed to open conversation:", err);
+        }
+    }
 
     async function handelBuying() {
         if (!accessToken || isLoading)
@@ -30,17 +45,12 @@ const ProductCard = ({ product }: ProductCardProps) => {
             await postBuyingProducts(accessToken, product.id);
             setIsBought(true);
             toast.success(t("productPurchasedToast"));
-
+            await handelMessage();
         }
         catch (error) {
             toast.error(t("purchaseProductFailedToast"));
             return;
         }
-    }
-
-    function redirecting() {
-        console.log("Nadi");
-        toast.success("Messageing");
     }
 
 
@@ -78,7 +88,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
                         className={` text-sm h-8 px-2 py-1 rounded-lg font-medium cursor-pointer disabled:bg-[#FFD6C4] disabled:text-[#A63B0A] disabled:cursor-not-allowed transition-colors duration-200  ${isBought ? "bg-[#0055FF] text-white hover:bg-[#0055ffe0]" : "hover:bg-[#E64500] bg-[#FF4D00]  text-white"} transition-colors duration-200`}
                         onClick={() => {
                             isBought ?
-                                redirecting()
+                                handelMessage()
                                 :
                                 handelBuying()
                         }}

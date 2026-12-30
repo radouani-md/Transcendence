@@ -78,7 +78,6 @@ export const ListingScalarFieldEnum = {
   title: 'title',
   price: 'price',
   imageUrl: 'imageUrl',
-  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

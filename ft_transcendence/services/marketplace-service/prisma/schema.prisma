@@ -15,20 +15,12 @@ datasource db {
 }
 
 
-enum ListingStatus {
-  AVAILABLE
-  SOLD
-  HIDDEN
-   @@schema("marketplace")
-}
-
 model Listing {
   id          Int           @id @default(autoincrement())
   sellerId    String @db.Uuid
   title       String        @db.VarChar(100)
   price       Decimal       @db.Decimal(10, 2)
   imageUrl    String
-  status      ListingStatus @default(AVAILABLE)
   buyers    ProductBuyer[]
 
 

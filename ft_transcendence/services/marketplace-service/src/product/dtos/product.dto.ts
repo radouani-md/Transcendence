@@ -31,6 +31,7 @@ export class UpdateProductDto {
 
     @MaxLength(30)
     @IsString()
+    @IsNotEmpty()
     @IsOptional()
     title?: string;
 
