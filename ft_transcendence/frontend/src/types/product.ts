@@ -17,7 +17,6 @@ export type Product = {
     title: string;
     price: string;
     imageUrl: string;
-    status: "AVAILABLE" | "SOLD" | "HIDDEN";
     buyers: ProductBuyer[]
     isBought: boolean;
     createdAt: string;

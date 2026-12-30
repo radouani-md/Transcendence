@@ -1,6 +1,3 @@
-
-
-
 "use client";
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react";
@@ -22,12 +19,16 @@ import { getMyProfile } from "@/lib/api/profile";
 import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changefullName, changePassword, DeleteAccontAuth, RemoveCover, RemoveAvatar } from "@/lib/api/setting";
 import ChangeAvatar from "@/components/setting/changeAvatar";
 import ChangeCover from "@/components/setting/changeCover";
+import TwoFactorSettings from "@/components/setting/TwoFactorSettings"; // 2FA: 2FA section of the settings page
+import { getTwoFactorStatus } from "@/lib/api/twoFactor"; // 2FA: reads if 2FA is on or off
 import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import SettingErrorPage from "@/components/setting/ErrorPage";
 import {useAuth} from "@/context/AuthContext";
 import SettingLoadingPage from "@/components/setting/loadingPage";
 import {useTranslations} from "next-intl";
+import ApiKeys from "@/components/settings/ApiKeys";
+import { useRouter } from "next/navigation";
 const Settings = () => {
 
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -50,7 +51,10 @@ const Settings = () => {
   const { accessToken, isLoading: isAuthLoading } = useAuth();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false); // 2FA: remember if 2FA is on
   const t = useTranslations("Settings");
+  const twoFactorText = useTranslations("TwoFactorSettings"); // 2FA: texts of the 2FA section
+  const router = useRouter();
 
 
   useEffect(() => {
@@ -65,10 +69,12 @@ const Settings = () => {
       try {
         if (!accessToken) 
           return;
-        let data: Profile;
-        [data] = await Promise.all([
+        const [data, twoFactorStatus] = await Promise.all([ // 2FA: load the profile and the 2FA status together
           getMyProfile(accessToken),
+          getTwoFactorStatus(accessToken), // 2FA: ask the backend for the 2FA status
         ])
+
+        setTwoFactorEnabled(twoFactorStatus); // 2FA: save the 2FA status
 
         setProfile(data);
         setUsername(data.username ?? "");
@@ -311,8 +317,12 @@ const Settings = () => {
                 placeholder={t("emailPlaceholder")}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
+                disabled={twoFactorEnabled} // 2FA: lock the email while 2FA is on
                 className="py-6 bg-[#F3F5F9] border-[#DAE0E8]"
               />
+              {twoFactorEnabled && ( // 2FA: only show this when 2FA is on
+                <p className="text-xs text-gray-600">{twoFactorText("emailLocked")}</p> // 2FA: explain why the email is locked
+              )}{/* 2FA: end of this block */}
             </div>
 
             {/* Bio */}
@@ -410,11 +420,19 @@ const Settings = () => {
                 </Button>
               </div>
             </div>
+
+            <TwoFactorSettings // 2FA: show the 2FA section
+              accessToken={accessToken} // 2FA: token of the logged in user
+              enabled={twoFactorEnabled} // 2FA: tell the section if 2FA is on
+              onChange={(enabled) => { // 2FA: called after 2FA is turned on or off
+                setTwoFactorEnabled(enabled); // 2FA: update the status on the page
+                setEmail(profile?.email ?? ""); // 2FA: put back the saved email
+              }} // 2FA: end of this block
+            />{/* 2FA: end of this tag */}
           </CardContent>
 
 
           <div className="h-12" />
-
           {/* Save Change and remove Accont */}
           <CardFooter className="flex justify-between text-[#DAE0E8]">
 
@@ -452,6 +470,17 @@ const Settings = () => {
               </AlertDialogContent>
             </AlertDialog>
 
+            <div className="flex items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push("/developers")}
+                disabled={isSaving}
+                className="text-gray-800 border-[#DAE0E8]"
+              >
+                API
+              </Button>
+            
 
 
             {/* Save Change */}
@@ -503,6 +532,7 @@ const Settings = () => {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
+            </div>
 
           </CardFooter>
 

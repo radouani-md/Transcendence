@@ -90,69 +90,6 @@ export class PostService {
         return ({ newPost });
     }
 
-    public async updatePost(updatePostDto: UpdatePostDto, postId: number, userId: string, file: Express.Multer.File) {
-        const { content } = updatePostDto;
-
-        const post = await this.prisma.post.findUnique({
-            where: { id: postId },
-            include: {
-                media: true
-            }
-        })
-
-        if (!post)
-            throw new NotFoundException("The post deosn't exist");
-
-
-        if (content === undefined && !file)
-            throw new BadRequestException('Try to Provide text or media (file)');
-
-        const oldMedia = post.media[0].url;
-
-        const updatedPost = await this.prisma.post.update({
-            where: {
-                id: postId,
-            },
-            data: {
-                ...(content !== undefined && { content }),
-                ...(file && {
-                    media: post.media[0]
-                        ? {
-                            update: {
-                                where: {
-                                    id: post.media[0].id
-                                },
-                                data: {
-                                    url: file.path,
-                                    type: file.mimetype.startsWith('video/') ? 'VIDEO' : 'IMAGE'
-                                }
-                            }
-                        }
-                        : {
-                            create: {
-                                url: file.path,
-                                type: file.mimetype.startsWith('video/') ? 'VIDEO' : 'IMAGE',
-                            },
-                        }
-                })
-            },
-            include: {
-                media: true
-            }
-
-        })
-        if (file && oldMedia) {
-            try {
-                const imagePath = join(process.cwd(), `./${oldMedia}`)
-                unlinkSync(imagePath);
-            } catch {
-                throw new BadRequestException('<Custom>: The file is already removed from server')
-            }
-        }
-
-        return ({ updatedPost });
-    }
-
     public async deletePost(postId: number, userId: string) {
 
         const post = await this.prisma.post.findUnique({
@@ -314,17 +251,26 @@ export class PostService {
         return ({ posts });
     }
     async deletePostsByUser(userId: string) {
+        const media = await this.prisma.postMedia.findMany({
+            where: { post: { userId } },
+            select: { url: true },
+        });
+
         const result = await this.prisma.post.deleteMany({
             where: {
                 userId,
             },
         });
 
+        await Promise.all(
+            media.map(({ url }) =>
+                unlink(join(process.cwd(), url)).catch((error) =>
+                    console.error('Failed to delete file:', error),
+                ),
+            ),
+        );
 
-        return {
-            message: 'User posts deleted successfully',
-            deletedPosts: result.count,
-        };
+        return { message: 'User posts deleted successfully'};
     }
 
 }

@@ -7,6 +7,7 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { join } from "node:path";
 import { unlinkSync } from "node:fs";
+import { RemoveRejectedFileInterceptor } from "./remove-rejected-file.interceptor.js";
 import { request } from "node:http";
 
 
@@ -16,7 +17,7 @@ export class PostController {
     constructor(private readonly postService: PostService) { }
 
     @Post('api/club/post')
-    @UseInterceptors(FileInterceptor('file', {
+    @UseInterceptors(RemoveRejectedFileInterceptor, FileInterceptor('file', {
         storage: diskStorage({
             destination: './upload',
             filename: (req, file, cb) => {
@@ -26,6 +27,9 @@ export class PostController {
             }
         }),
         fileFilter: (req, file, cb) => {
+            // Refuse before the file is saved.
+            if (req.user.role !== 'CLUB')
+                return cb(new ForbiddenException('Only club can create Post'), false);
             if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
                 cb(null, true); // handel image
             } else {
@@ -46,51 +50,6 @@ export class PostController {
         if (!file) throw new BadRequestException('no file provided');
 
         return (this.postService.sharePost(body, payload.id, file));
-    }
-
-    @Patch('api/club/post/:id')
-    @UseInterceptors(FileInterceptor('file', {
-        storage: diskStorage({
-            destination: './upload',
-            filename: (req, file, cb) => {
-                const prefix = `${Date.now()}-${Math.random() * 100000}`
-                const filename = `${prefix}-${file.originalname}`;
-                cb(null, filename);
-            }
-        }),
-        fileFilter: (req, file, cb) => {
-            if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
-                cb(null, true); // handel image
-            } else {
-                cb(new BadRequestException('Unsupported file format'), false);
-            }
-        },
-        limits: { fileSize: 50 * 1024 * 1024 }
-    }))
-    @UseGuards(JwtAuthGuard)
-    public async updatePost(
-        @Body() body: UpdatePostDto,
-        @Param('id', ParseIntPipe) postId: number,
-        @Req() request: AuthRequest,
-        @UploadedFile() file: Express.Multer.File
-    ) {
-        const payload = request.user;
-        try {
-            if (payload.role !== 'CLUB') throw new ForbiddenException('Only club can update Post');
-
-            return (await this.postService.updatePost(body, postId, payload.id, file));
-        } catch (error) {
-            if (file.path) {
-                try {
-                    const imagePath = join(process.cwd(), `./${file.path}`)
-                    unlinkSync(imagePath);
-                } catch {
-                    throw new BadRequestException('<Custom>: The file is already removed from server')
-                }
-
-            }
-            throw error;
-        }
     }
 
     @Delete('api/club/post/:id')

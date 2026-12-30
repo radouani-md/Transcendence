@@ -194,7 +194,7 @@ export const translations = {
       logIn: "Log in",
       signupAgreeError:
         "Please agree to the Terms of Service and Privacy Policy.",
-      passwordsDoNotMatch: "Passwords do not match!",
+    
       signupFanSuccess:
         "Your Fan account has been created successfully! Redirecting you to login...",
       signupClubSuccess:
@@ -202,14 +202,14 @@ export const translations = {
       username: "Username",
 
       twoFactorTitle: "Two-Factor Authentication",
-      twoFactorSubtitle: "Enter the 6-digit verification code",
+      twoFactorSubtitle: "Enter the 6-digit code we sent to your email",
       verificationCode: "Verification Code",
       enterVerificationCode: "Enter your 6-digit code",
+      verifying: "Verifying...",
       verifyButton: "Verify",
       backToLogin: "Back to Login",
       invalidVerificationCode: "Please enter a valid 6-digit code.",
-      verificationSuccess:
-        "Code submitted! Backend verification is not connected yet.",
+      verificationSuccess: "Code verified! Logging you in...",
       changeLanguage: "Change language",
       signingIn: "Signing in...",
       loginFailed: "Login failed. Please try again.",
@@ -234,6 +234,10 @@ export const translations = {
       passwordsDoNotMatch: "Passwords do not match.",
       invalidResetToken: "This password reset link is invalid or has expired.",
       saving: "Saving...",
+      checkingResetLink: "Checking your password reset link...",
+      requestNewLink: "Request a new reset link",
+      requestFailed: "Unable to reset your password. Please try again.",
+      tooManyAttempts: "Too many attempts. Please try again later.",
     },
 
     navbar: {
@@ -344,6 +348,22 @@ export const translations = {
       error: "The standings are not available right now.",
       retry: "Try again",
     },
+    TwoFactorSettings: {
+      // 2FA: texts of the 2FA section in settings
+      title: "Two-factor authentication", // 2FA: English title
+      description: "Receive a code by email each time you log in.", // 2FA: English explanation
+      enabled: "On", // 2FA: English status on
+      disabled: "Off", // 2FA: English status off
+      enable: "Turn on", // 2FA: English button to turn on
+      disable: "Turn off", // 2FA: English button to turn off
+      sending: "Please wait...", // 2FA: English text while waiting
+      codeLabel: "Enter the 6-digit code sent to your email", // 2FA: English label of the code
+      passwordLabel: "Enter your password to turn it off", // 2FA: English label of the password
+      confirm: "Confirm", // 2FA: English confirm button
+      cancel: "Cancel", // 2FA: English cancel button
+      emailLocked: "Turn off two-factor authentication to change your email.", // 2FA: English text for the locked email
+      error: "Something went wrong. Please try again.", // 2FA: English default error
+    }, // 2FA: end of this block
 
     Profile: {
       message: "Message",
@@ -422,7 +442,6 @@ export const translations = {
       currentPasswordPlaceholder: "Enter current password",
       newPassword: "New Password",
       newPasswordPlaceholder: "Enter new password",
-      confirmPassword: "Confirm Password",
       confirmPasswordPlaceholder: "Confirm your password",
       changePhoto: "Change Photo",
       viewPhoto: "View Photo",
@@ -812,13 +831,13 @@ export const translations = {
       username: "اسم المستخدم",
 
       twoFactorTitle: "المصادقة الثنائية",
-      twoFactorSubtitle: "أدخل رمز التحقق المكون من 6 أرقام",
+      twoFactorSubtitle:
+        "أدخل الرمز المكون من 6 أرقام الذي أرسلناه إلى بريدك الإلكتروني",
       verificationCode: "رمز التحقق",
       enterVerificationCode: "أدخل رمز التحقق المكون من 6 أرقام",
-      verifyButton: "تحقق",
       backToLogin: "العودة إلى تسجيل الدخول",
       invalidVerificationCode: "يرجى إدخال رمز تحقق صحيح مكون من 6 أرقام.",
-      verificationSuccess: "تم إرسال الرمز! لم يتم ربط التحقق بالخادم بعد.",
+      verificationSuccess: "تم التحقق من الرمز! جارٍ تسجيل الدخول...",
       changeLanguage: "تغيير اللغة",
       signingIn: "جارٍ تسجيل الدخول...",
       loginFailed: "فشل تسجيل الدخول. يُرجى المحاولة مرة أخرى.",
@@ -841,6 +860,14 @@ export const translations = {
       passwordResetSuccess: "تمت إعادة تعيين كلمة المرور بنجاح.",
       passwordResetFailed:
         "تعذرت إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى.",
+      invalidResetToken:
+        "رابط إعادة تعيين كلمة المرور غير صالح أو انتهت صلاحيته.",
+      saving: "جارٍ الحفظ...",
+      verifyButton: "تحقق",
+      checkingResetLink: "جارٍ التحقق من رابط إعادة تعيين كلمة المرور...",
+      requestNewLink: "طلب رابط إعادة تعيين جديد",
+      requestFailed: "تعذرت إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى.",
+      tooManyAttempts: "محاولات كثيرة جدًا. يرجى المحاولة لاحقًا.",
       passwordsDoNotMatch: "كلمتا المرور غير متطابقتين.",
       invalidResetToken:
         "رابط إعادة تعيين كلمة المرور غير صالح أو انتهت صلاحيته.",
@@ -955,6 +982,23 @@ export const translations = {
       error: "الترتيب غير متاح حاليًا.",
       retry: "حاول مرة أخرى",
     },
+
+    TwoFactorSettings: {
+      // 2FA: texts of the 2FA section in settings
+      title: "المصادقة الثنائية", // 2FA: Arabic title
+      description: "استلم رمزاً عبر البريد الإلكتروني عند كل تسجيل دخول.", // 2FA: Arabic explanation
+      enabled: "مفعّلة", // 2FA: Arabic status on
+      disabled: "غير مفعّلة", // 2FA: Arabic status off
+      enable: "تفعيل", // 2FA: Arabic button to turn on
+      disable: "إيقاف", // 2FA: Arabic button to turn off
+      sending: "يرجى الانتظار...", // 2FA: Arabic text while waiting
+      codeLabel: "أدخل الرمز المكون من 6 أرقام المرسل إلى بريدك الإلكتروني", // 2FA: Arabic label of the code
+      passwordLabel: "أدخل كلمة المرور لإيقافها", // 2FA: Arabic label of the password
+      confirm: "تأكيد", // 2FA: Arabic confirm button
+      cancel: "إلغاء", // 2FA: Arabic cancel button
+      emailLocked: "أوقف المصادقة الثنائية لتغيير بريدك الإلكتروني.", // 2FA: Arabic text for the locked email
+      error: "حدث خطأ. يرجى المحاولة مرة أخرى.", // 2FA: Arabic default error
+    }, // 2FA: end of this block
 
     Profile: {
       message: "مراسلة",
@@ -1441,15 +1485,15 @@ export const translations = {
         "Impossible de se connecter au serveur. Veuillez réessayer.",
 
       twoFactorTitle: "Authentification à deux facteurs",
-      twoFactorSubtitle: "Saisissez le code de vérification à 6 chiffres",
+      twoFactorSubtitle: "Saisissez le code à 6 chiffres envoyé par e-mail",
       verificationCode: "Code de vérification",
       enterVerificationCode: "Saisissez votre code à 6 chiffres",
       verifyButton: "Vérifier",
+      verifying: "Vérification...",
       backToLogin: "Retour à la connexion",
       invalidVerificationCode:
         "Veuillez saisir un code de vérification valide à 6 chiffres.",
-      verificationSuccess:
-        "Code envoyé ! La vérification par le serveur n'est pas encore connectée.",
+      verificationSuccess: "Code vérifié ! Connexion en cours...",
       changeLanguage: "Changer de langue",
       signingIn: "Connexion en cours...",
       loginFailed: "Échec de la connexion. Veuillez réessayer.",
@@ -1472,6 +1516,14 @@ export const translations = {
         "Votre mot de passe a été réinitialisé avec succès.",
       passwordResetFailed:
         "Impossible de réinitialiser votre mot de passe. Veuillez réessayer.",
+      invalidResetToken:
+        "Ce lien de réinitialisation est invalide ou a expiré.",
+      saving: "Enregistrement...",
+      checkingResetLink: "Vérification du lien de réinitialisation...",
+      requestNewLink: "Demander un nouveau lien de réinitialisation",
+      requestFailed:
+        "Impossible de réinitialiser votre mot de passe. Veuillez réessayer.",
+      tooManyAttempts: "Trop de tentatives. Veuillez réessayer plus tard.",
       passwordsDoNotMatch: "Les mots de passe ne correspondent pas.",
       invalidResetToken:
         "Ce lien de réinitialisation est invalide ou a expiré.",
@@ -1706,6 +1758,24 @@ export const translations = {
       showPassword: "Afficher le mot de passe",
       hidePassword: "Masquer le mot de passe",
     },
+
+    TwoFactorSettings: {
+      // 2FA: texts of the 2FA section in settings
+      title: "Authentification à deux facteurs", // 2FA: French title
+      description: "Recevez un code par e-mail à chaque connexion.", // 2FA: French explanation
+      enabled: "Activée", // 2FA: French status on
+      disabled: "Désactivée", // 2FA: French status off
+      enable: "Activer", // 2FA: French button to turn on
+      disable: "Désactiver", // 2FA: French button to turn off
+      sending: "Veuillez patienter...", // 2FA: French text while waiting
+      codeLabel: "Saisissez le code à 6 chiffres envoyé par e-mail", // 2FA: French label of the code
+      passwordLabel: "Saisissez votre mot de passe pour la désactiver", // 2FA: French label of the password
+      confirm: "Confirmer", // 2FA: French confirm button
+      cancel: "Annuler", // 2FA: French cancel button
+      emailLocked:
+        "Désactivez l'authentification à deux facteurs pour changer votre e-mail.", // 2FA: French text for the locked email
+      error: "Une erreur est survenue. Veuillez réessayer.", // 2FA: French default error
+    }, // 2FA: end of this block
 
     Matches: {
       allMatches: "Tous les matchs",

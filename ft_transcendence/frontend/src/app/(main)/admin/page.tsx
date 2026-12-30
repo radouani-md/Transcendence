@@ -19,6 +19,7 @@ import { toast } from "react-toastify";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { DeleteAccontAuth } from "@/lib/api/setting";
 
 
 
@@ -268,7 +269,6 @@ export default function AdminPage() {
     ) => {
         try {
             await deleteUser(accessToken, userId);
-
             setUsers(prev => prev.filter(user => user.id !== userId));
 
             toast.success(t("userDeletedToast"));

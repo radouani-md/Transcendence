@@ -7,7 +7,8 @@ import { useState, useEffect, useRef } from "react";
 import ImageAvatar from "@/components/profile/ImageAvatar";
 import ImageCover from "@/components/profile/ImageCover";
 import ImagePhoto from "@/components/profile/ImagePhoto";
-import { getMyProfile,
+import {
+  getMyProfile,
   getMyProfilePhoto,
   getPublicProfile,
   getPublicProfilePhoto,
@@ -26,8 +27,8 @@ import { getMyProfile,
 import type { Profile, ProfilePhoto, Follower, Folloing, Follw, countFollow } from "@/types/profile";
 import type { Post } from "@/types/post";
 import PostCard from "@/components/PostCard";
-import {useAuth} from "@/context/AuthContext";
-import  FillField  from "@/components/FillField";
+import { useAuth } from "@/context/AuthContext";
+import FillField from "@/components/FillField";
 import { useTranslations } from "next-intl";
 import ProfileErrorPage from "@/components/profile/ErrorPage";
 import ProfileLoadingPage from "@/components/profile/LoadingPage";
@@ -113,11 +114,11 @@ export default function ProfilePage() {
 
             if (cancelled) return;
             setPhoto(photosData);
-            
+
           } else {
 
             posts = await getMyPofilePost(accessToken, friendId);
-            
+
             if (cancelled) return;
             setpostsFeed(posts.posts ?? []);
           }
@@ -127,15 +128,14 @@ export default function ProfilePage() {
 
         } else {
 
-          [profileData,countFollow] = await Promise.all([
+          [profileData, countFollow] = await Promise.all([
             getMyProfile(accessToken),
             getMyCountFollow(accessToken),
           ]);
 
           if (cancelled) return;
-          
-          if (user?.role === "FAN")
-          {
+
+          if (user?.role === "FAN") {
             photosData = await getMyProfilePhoto(accessToken);
 
             if (cancelled) return;
@@ -221,18 +221,18 @@ export default function ProfilePage() {
     } catch (err) {
       console.error("Failed to open conversation:", err);
     }
-  } 
+  }
 
   async function handeFollow() {
-    
-    try{
+
+    try {
 
       if (!accessToken || !friendId) return;
 
       if (!isFollowing)
-         await sendFollow(accessToken, friendId);
+        await sendFollow(accessToken, friendId);
       else
-         await sendUnFollow(accessToken, friendId);
+        await sendUnFollow(accessToken, friendId);
 
       setIsFollowing(!isFollowing);
       setIsRender(!isRender);
@@ -264,7 +264,7 @@ export default function ProfilePage() {
       setFollowersLoading(false);
     }
   }
-  
+
   async function handleOpenFollowing() {
     setFollowingOpen(true);
     setFollowingLoading(true);
@@ -303,7 +303,7 @@ export default function ProfilePage() {
       console.error("Failed to copy profile link:", error);
     }
   }
-  
+
   const visiblePosts = postsFeed.filter((post) => {
     if (activeTab === "Posts") return true;
     const mediaType = activeTab === "Photos" ? "IMAGE" : "VIDEO";
@@ -360,41 +360,98 @@ export default function ProfilePage() {
                   </p>
                 </div>
 
-                {/* follow */}
-                <div className="flex w-fit items-center rounded-2xl bg-[#ffffff] px-5 py-4">
+              {/* follow */}
+              <div className="flex w-fit items-center rounded-2xl bg-[#ffffff] px-5 py-4">
+                <button
+                  type="button"
+                  onClick={handleOpenFollowers}
+                  className="flex flex-col items-center gap-1 px-4"
+                >
+                  <UsersRound className="size-5 text-[#0055FF]" />
+
+                  <span className="text-2xl font-bold">
+                    {countfollowers}
+                  </span>
+
+                  <span className="text-sm text-[#6B7280]">
+                    {t("followers")}
+                  </span>
+                </button>
+
+                <div className="h-14 w-px bg-[#D1D5DB]" />
+
+                <button
+                  type="button"
+                  onClick={handleOpenFollowing}
+                  className="flex flex-col items-center gap-1 px-4"
+                >
+                  <UserRoundCheck className="size-5 text-[#0055FF]" />
+
+                  <span className="text-2xl font-bold">
+                    {countfollowing}
+                  </span>
+
+                  <span className="text-sm text-[#6B7280]">
+                    {t("following")}
+                  </span>
+                </button>
+
+              </div>
+
+              {/* Profile actions */}
+              <div className="ms-auto self-end md:self-start flex items-center gap-2 font-medium">
+
+                {userTab === true ?
+                  <>
+                    <Link
+                      href="/settings"
+                      className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
+                    >
+                      {t("editProfile")}
+                    </Link>
+
                     <button
                       type="button"
-                      onClick={handleOpenFollowers}
-                      className="flex flex-col items-center gap-1 px-4"
+                      onClick={handleShare}
+                      className={`flex items-center gap-2 rounded-lg px-4 py-2 text-white transition-colors ${copied ? "bg-green-600" : "bg-[#FF4D00] hover:bg-[#e64500]"}`}
                     >
-                      <UsersRound className="size-5 text-[#0055FF]" />
-
-                      <span className="text-2xl font-bold">
-                          {countfollowers}
-                      </span>
-
-                      <span className="text-sm text-[#6B7280]">
-                          {t("followers")}
-                      </span>
+                      {copied ?
+                        <>
+                          <Check className="h-5 w-5" />
+                          {t("copied")}
+                        </>
+                        :
+                        <>
+                          < Copy className="text-white w-5 h-5" />
+                          Copy
+                          {/* {t("share")} */}
+                        </>
+                      }
                     </button>
-
-                    <div className="h-14 w-px bg-[#D1D5DB]" />
+                  </>
+                  :
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handeFollow()}
+                      className={`rounded-lg px-10 py-2 font-medium transition-colors ${isFollowing
+                          ? "bg-[#DBEAFE] text-[#0055FF] hover:bg-[#BFDBFE]"
+                          : "bg-[#0055FF] text-white hover:bg-[#0044CC]"
+                        }`}
+                    >
+                      {isFollowing ? t("following") : t("follow")}
+                    </button>
 
                     <button
                       type="button"
-                      onClick={handleOpenFollowing}
-                      className="flex flex-col items-center gap-1 px-4"
+                      onClick={() => handeMessage()}
+                      className="rounded-lg bg-[#FF4D00] hover:bg-[#e64500] text-white px-4 py-2 flex items-center gap-2"
                     >
-                        <UserRoundCheck className="size-5 text-[#0055FF]" />
-
-                        <span className="text-2xl font-bold">
-                            {countfollowing}
-                        </span>
-
-                        <span className="text-sm text-[#6B7280]">
-                            {t("following")}
-                        </span>
+                      < MessageCircleMore className="text-white w-5 h-5" />
+                      {t("message")}
                     </button>
+                  </>
+                }
 
                 </div>
                 
@@ -457,7 +514,7 @@ export default function ProfilePage() {
                 </div>
             </div>
 
-              
+
 
             {/* Profile tabs */}
             <div className="mx-5 flex flex-wrap items-center gap-4 border-b border-[#E5E7EB] sm:gap-6">
@@ -491,7 +548,7 @@ export default function ProfilePage() {
                     {t("videos")}
                   </button>
                 </>
-                )
+              )
               }
 
               {/* FAN own */}
@@ -504,7 +561,7 @@ export default function ProfilePage() {
                   <ImageUp className="h-5 w-5" />
                   {t("uploadPhoto")}
                 </button>
-                )
+              )
               }
 
 
@@ -660,7 +717,7 @@ export default function ProfilePage() {
         followers={followers}
         loading={isFollowersLoading}
         error={isFollowersError}
-        
+
       />
 
       <FollowingDialog
@@ -669,7 +726,7 @@ export default function ProfilePage() {
         following={following}
         loading={isFollowingLoading}
         error={isFollowingError}
-        
+
       />
     </main>
   );

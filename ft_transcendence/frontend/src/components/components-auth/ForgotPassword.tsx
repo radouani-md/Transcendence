@@ -61,9 +61,9 @@ export default function ForgotPassword() {
               type="email"
               value={email}
               onChange={(event) =>
-                setEmail(event.target.value.slice(0, 100))
+                setEmail(event.target.value.slice(0, 60))
               }
-              maxLength={100}
+              maxLength={60}
               placeholder={t("enterEmail")}
               autoComplete="email"
               required
