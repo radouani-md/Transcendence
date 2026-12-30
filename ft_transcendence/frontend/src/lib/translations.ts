@@ -854,15 +854,11 @@ export const translations = {
       resetPasswordTitle: "إنشاء كلمة مرور جديدة",
       resetPasswordSubtitle: "اختر كلمة مرور جديدة لحسابك.",
       newPassword: "كلمة المرور الجديدة",
-<<<<<<< HEAD
-=======
       confirmPassword: "تأكيد كلمة المرور الجديدة",
->>>>>>> main
       resetPasswordButton: "إعادة تعيين كلمة المرور",
       passwordResetSuccess: "تمت إعادة تعيين كلمة المرور بنجاح.",
       passwordResetFailed:
         "تعذرت إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى.",
-<<<<<<< HEAD
       invalidResetToken:
         "رابط إعادة تعيين كلمة المرور غير صالح أو انتهت صلاحيته.",
       saving: "جارٍ الحفظ...",
@@ -871,12 +867,10 @@ export const translations = {
       requestNewLink: "طلب رابط إعادة تعيين جديد",
       requestFailed: "تعذرت إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى.",
       tooManyAttempts: "محاولات كثيرة جدًا. يرجى المحاولة لاحقًا.",
-=======
       passwordsDoNotMatch: "كلمتا المرور غير متطابقتين.",
       invalidResetToken:
         "رابط إعادة تعيين كلمة المرور غير صالح أو انتهت صلاحيته.",
       saving: "جارٍ الحفظ...",
->>>>>>> main
     },
 
     navbar: {
@@ -1514,16 +1508,12 @@ export const translations = {
       resetPasswordSubtitle:
         "Choisissez un nouveau mot de passe pour votre compte.",
       newPassword: "Nouveau mot de passe",
-<<<<<<< HEAD
-=======
       confirmPassword: "Confirmer le nouveau mot de passe",
->>>>>>> main
       resetPasswordButton: "Réinitialiser le mot de passe",
       passwordResetSuccess:
         "Votre mot de passe a été réinitialisé avec succès.",
       passwordResetFailed:
         "Impossible de réinitialiser votre mot de passe. Veuillez réessayer.",
-<<<<<<< HEAD
       invalidResetToken:
         "Ce lien de réinitialisation est invalide ou a expiré.",
       saving: "Enregistrement...",
@@ -1532,12 +1522,10 @@ export const translations = {
       requestFailed:
         "Impossible de réinitialiser votre mot de passe. Veuillez réessayer.",
       tooManyAttempts: "Trop de tentatives. Veuillez réessayer plus tard.",
-=======
       passwordsDoNotMatch: "Les mots de passe ne correspondent pas.",
       invalidResetToken:
         "Ce lien de réinitialisation est invalide ou a expiré.",
       saving: "Enregistrement...",
->>>>>>> main
     },
     navbar: {
       home: "Accueil",
@@ -1649,8 +1637,6 @@ export const translations = {
       loading: "Chargement du classement...",
       error: "Le classement n'est pas disponible pour le moment.",
       retry: "Réessayer",
-<<<<<<< HEAD
-=======
     },
 
     Profile: {
@@ -1768,7 +1754,6 @@ export const translations = {
       failedToDeleteAccount: "Échec de la suppression du compte. Veuillez réessayer.",
       showPassword: "Afficher le mot de passe",
       hidePassword: "Masquer le mot de passe",
->>>>>>> main
     },
 
     TwoFactorSettings: {
