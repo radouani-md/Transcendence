@@ -12,6 +12,7 @@ import type { ApiKeyRequest } from '../guards/api-key.guard.js';
 import { ApiKeyThrottlerGuard } from '../guards/api-key-throttler.guard.js';
 import { ProductDto } from '../product/dtos/product.dto.js';
 import { imageUploadOptions } from '../product/image-upload.js';
+import { RemoveRejectedFileInterceptor } from '../product/remove-rejected-file.interceptor.js';
 import { ProductService } from '../product/product.service.js';
 
 // Describes the form for Swagger. POST and PUT both use it.
@@ -55,7 +56,7 @@ export class PublicProductController {
     }
 
     @Post()
-    @UseInterceptors(FileInterceptor('file', imageUploadOptions))
+    @UseInterceptors(RemoveRejectedFileInterceptor, FileInterceptor('file', imageUploadOptions))
     @ApiOperation({ summary: 'Create a product' })
     @ApiConsumes('multipart/form-data')
     @ApiBody(productForm(['title', 'price', 'file']))
@@ -74,7 +75,7 @@ export class PublicProductController {
     }
 
     @Put(':id')
-    @UseInterceptors(FileInterceptor('file', imageUploadOptions))
+    @UseInterceptors(RemoveRejectedFileInterceptor, FileInterceptor('file', imageUploadOptions))
     @ApiOperation({ summary: 'Update your product. Without a file, the old image stays.' })
     @ApiConsumes('multipart/form-data', 'application/json')
     @ApiBody(productForm(['title', 'price']))

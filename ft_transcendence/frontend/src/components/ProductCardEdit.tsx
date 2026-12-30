@@ -42,9 +42,10 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
             return;
         }
         try {
-            await updateProduct(accessToken, product.id, titleTxt, price === "" ? undefined : Number(price), media ?? undefined)
+            await updateProduct(accessToken, product.id, titleTxt.trim() || undefined, price === "" ? undefined : Number(price), media ?? undefined)
             setTitleTxt("");
             setPrice("");
+            setMedia(null);
             dialogRef.current?.close();
 
             toast.success(t("productUpdatedToast"))
@@ -182,7 +183,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                     <input
                                         type="file"
                                         accept="image/*"
-                                        id="photo-upload"
+                                        id={`photo-upload-${product.id}`}
                                         className="hidden"
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
@@ -216,7 +217,7 @@ const ProductCardEdit = ({ product }: ProductCardProps) => {
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={() => document.getElementById('photo-upload')?.click()}
+                                            onClick={() => document.getElementById(`photo-upload-${product.id}`)?.click()}
                                             className={`flex items-center justify-center gap-2 bg-[#0055FF] ${media?.type.startsWith('image') ? "border-2 bg-[#0055ff88] border-amber-50" : "border-2 bg-[#000000] border-amber-50"} text-white min-w-0 max-w-full px-2 sm:px-3 h-10 rounded-lg font-medium text-xs sm:text-sm lg:text-base cursor-pointer hover:bg-[#0044CC] transition-colors duration-200`}
                                         >
                                             <span className=""> {t("uploadProduct")} </span>

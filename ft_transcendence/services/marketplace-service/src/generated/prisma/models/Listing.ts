@@ -42,7 +42,6 @@ export type ListingMinAggregateOutputType = {
   title: string | null
   price: runtime.Decimal | null
   imageUrl: string | null
-  status: $Enums.ListingStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,7 +52,6 @@ export type ListingMaxAggregateOutputType = {
   title: string | null
   price: runtime.Decimal | null
   imageUrl: string | null
-  status: $Enums.ListingStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,7 +62,6 @@ export type ListingCountAggregateOutputType = {
   title: number
   price: number
   imageUrl: number
-  status: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -87,7 +84,6 @@ export type ListingMinAggregateInputType = {
   title?: true
   price?: true
   imageUrl?: true
-  status?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -98,7 +94,6 @@ export type ListingMaxAggregateInputType = {
   title?: true
   price?: true
   imageUrl?: true
-  status?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -109,7 +104,6 @@ export type ListingCountAggregateInputType = {
   title?: true
   price?: true
   imageUrl?: true
-  status?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -207,7 +201,6 @@ export type ListingGroupByOutputType = {
   title: string
   price: runtime.Decimal
   imageUrl: string
-  status: $Enums.ListingStatus
   createdAt: Date
   updatedAt: Date
   _count: ListingCountAggregateOutputType | null
@@ -241,7 +234,6 @@ export type ListingWhereInput = {
   title?: Prisma.StringFilter<"Listing"> | string
   price?: Prisma.DecimalFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFilter<"Listing"> | string
-  status?: Prisma.EnumListingStatusFilter<"Listing"> | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
   buyers?: Prisma.ProductBuyerListRelationFilter
@@ -253,7 +245,6 @@ export type ListingOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   buyers?: Prisma.ProductBuyerOrderByRelationAggregateInput
@@ -268,7 +259,6 @@ export type ListingWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Listing"> | string
   price?: Prisma.DecimalFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFilter<"Listing"> | string
-  status?: Prisma.EnumListingStatusFilter<"Listing"> | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Listing"> | Date | string
   buyers?: Prisma.ProductBuyerListRelationFilter
@@ -280,7 +270,6 @@ export type ListingOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ListingCountOrderByAggregateInput
@@ -299,7 +288,6 @@ export type ListingScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Listing"> | string
   price?: Prisma.DecimalWithAggregatesFilter<"Listing"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringWithAggregatesFilter<"Listing"> | string
-  status?: Prisma.EnumListingStatusWithAggregatesFilter<"Listing"> | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Listing"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Listing"> | Date | string
 }
@@ -309,7 +297,6 @@ export type ListingCreateInput = {
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
-  status?: $Enums.ListingStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   buyers?: Prisma.ProductBuyerCreateNestedManyWithoutProductInput
@@ -321,7 +308,6 @@ export type ListingUncheckedCreateInput = {
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
-  status?: $Enums.ListingStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   buyers?: Prisma.ProductBuyerUncheckedCreateNestedManyWithoutProductInput
@@ -332,7 +318,6 @@ export type ListingUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyers?: Prisma.ProductBuyerUpdateManyWithoutProductNestedInput
@@ -344,7 +329,6 @@ export type ListingUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buyers?: Prisma.ProductBuyerUncheckedUpdateManyWithoutProductNestedInput
@@ -356,7 +340,6 @@ export type ListingCreateManyInput = {
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
-  status?: $Enums.ListingStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -366,7 +349,6 @@ export type ListingUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -377,7 +359,6 @@ export type ListingUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -388,7 +369,6 @@ export type ListingCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -404,7 +384,6 @@ export type ListingMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -415,7 +394,6 @@ export type ListingMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   price?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
-  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -440,10 +418,6 @@ export type DecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
-export type EnumListingStatusFieldUpdateOperationsInput = {
-  set?: $Enums.ListingStatus
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -477,7 +451,6 @@ export type ListingCreateWithoutBuyersInput = {
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
-  status?: $Enums.ListingStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -488,7 +461,6 @@ export type ListingUncheckedCreateWithoutBuyersInput = {
   title: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl: string
-  status?: $Enums.ListingStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -514,7 +486,6 @@ export type ListingUpdateWithoutBuyersInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -525,7 +496,6 @@ export type ListingUncheckedUpdateWithoutBuyersInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumListingStatusFieldUpdateOperationsInput | $Enums.ListingStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -567,7 +537,6 @@ export type ListingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   title?: boolean
   price?: boolean
   imageUrl?: boolean
-  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   buyers?: boolean | Prisma.Listing$buyersArgs<ExtArgs>
@@ -580,7 +549,6 @@ export type ListingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   title?: boolean
   price?: boolean
   imageUrl?: boolean
-  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["listing"]>
@@ -591,7 +559,6 @@ export type ListingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   title?: boolean
   price?: boolean
   imageUrl?: boolean
-  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["listing"]>
@@ -602,12 +569,11 @@ export type ListingSelectScalar = {
   title?: boolean
   price?: boolean
   imageUrl?: boolean
-  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sellerId" | "title" | "price" | "imageUrl" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["listing"]>
+export type ListingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sellerId" | "title" | "price" | "imageUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["listing"]>
 export type ListingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   buyers?: boolean | Prisma.Listing$buyersArgs<ExtArgs>
   _count?: boolean | Prisma.ListingCountOutputTypeDefaultArgs<ExtArgs>
@@ -626,7 +592,6 @@ export type $ListingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     title: string
     price: runtime.Decimal
     imageUrl: string
-    status: $Enums.ListingStatus
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["listing"]>
@@ -1058,7 +1023,6 @@ export interface ListingFieldRefs {
   readonly title: Prisma.FieldRef<"Listing", 'String'>
   readonly price: Prisma.FieldRef<"Listing", 'Decimal'>
   readonly imageUrl: Prisma.FieldRef<"Listing", 'String'>
-  readonly status: Prisma.FieldRef<"Listing", 'ListingStatus'>
   readonly createdAt: Prisma.FieldRef<"Listing", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Listing", 'DateTime'>
 }

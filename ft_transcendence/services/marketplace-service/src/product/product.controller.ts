@@ -7,14 +7,14 @@ import { UseGuards } from '@nestjs/common';
 import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from 'multer';
 import { join } from "node:path";
-import { unlinkSync } from "node:fs";
+import { RemoveRejectedFileInterceptor } from "./remove-rejected-file.interceptor.js";
 
 @Controller('api')
 export class ProductController {
     constructor(private readonly productService: ProductService) { }
 
     @Post('product')
-    @UseInterceptors(FileInterceptor('file', {
+    @UseInterceptors(RemoveRejectedFileInterceptor, FileInterceptor('file', {
         storage: diskStorage({
             destination: './marketplace-upload',
             filename: (req, file, cb) => {
@@ -43,7 +43,7 @@ export class ProductController {
 
 
     @Patch('product/:id')
-    @UseInterceptors(FileInterceptor('file', {
+    @UseInterceptors(RemoveRejectedFileInterceptor, FileInterceptor('file', {
         storage: diskStorage({
             destination: './marketplace-upload',
             filename: (req, file, cb) => {
@@ -62,21 +62,15 @@ export class ProductController {
         limits: { fileSize: 50 * 1024 * 1024 }
     }))
     @UseGuards(JwtAuthGuard)
-    public async updateProduct(
+    public updateProduct(
         @Body() body: UpdateProductDto,
         @Param('id', ParseIntPipe) productId: number,
         @Req() request: AuthRequest,
         @UploadedFile() file?: Express.Multer.File
     ) {
         const payload = request.user;
-        try {
-            return await this.productService.updateProduct(body, productId, payload.id, file);
-        } catch (error) {
-            if (file?.path) {
-                unlinkSync(file.path);
-            }
-            throw error;
-        }
+
+        return (this.productService.updateProduct(body, productId, payload.id, file));
     }
 
 

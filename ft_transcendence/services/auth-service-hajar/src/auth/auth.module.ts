@@ -44,11 +44,8 @@ import { TwoFactorService } from './services/two-factor.service';
         MailService,
         // ACC-03: profile creation with undo.
         ProfileClientService,
-<<<<<<< HEAD
         //2FA: Sends and verifies the email codes.
-=======
         // 2FA: Generates, encrypts and verifies authenticator secrets.
->>>>>>> main
         TwoFactorService,
     ],
 })
