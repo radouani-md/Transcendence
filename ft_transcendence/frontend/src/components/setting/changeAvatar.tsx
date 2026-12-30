@@ -85,7 +85,7 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
                             src={avatarRemove ? 
                                 "/images/users/default-avatar.jpeg"
                                 :
-                                avatarPreview || `http://localhost:3003/images/users/${profile?.avatarUrl}`}
+                                avatarPreview || `/images/users/${profile?.avatarUrl}`}
                             alt="profile avatar"
                             className="object-cover border-4 border-white"
                         />
@@ -108,7 +108,7 @@ export default function ChangeAvatar({ profile, setAvatarFile, avatarRemove, set
                         src={avatarRemove ? 
                             "/images/users/default-avatar.jpeg"
                             :
-                            avatarPreview || `http://localhost:3003/images/users/${profile?.avatarUrl}`}
+                            avatarPreview || `/images/users/${profile?.avatarUrl}`}
                         alt={t("profileAvatar")}
                         className="w-24 h-24 rounded-full object-cover border-4 border-white"
                     />

@@ -75,7 +75,7 @@ export default function ChangeCover({profile, setConverFile, coverRemover, setCo
                   <img
                       src={coverRemover ? "/images/cover/default-cover.jpeg"
                         :
-                          coverPreview || `http://localhost:3003/images/cover/${profile?.coverUrl}`
+                          coverPreview || `/images/cover/${profile?.coverUrl}`
                       }
                       alt="profile avatar"
                       className="object-cover border-white"
@@ -95,7 +95,7 @@ export default function ChangeCover({profile, setConverFile, coverRemover, setCo
             <img
                 src={coverRemover ? "/images/cover/default-cover.jpeg"
                   :
-                    coverPreview || `http://localhost:3003/images/cover/${profile?.coverUrl}`
+                    coverPreview || `/images/cover/${profile?.coverUrl}`
                 }
                 alt={t("profileCover")}
                 className="w-full h-48 object-cover rounded-xl"

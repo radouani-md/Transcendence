@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, UnsupportedMediaTypeException, BadGatewayException ,ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import * as bcrypt from 'bcryptjs'; 
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
@@ -10,6 +10,10 @@ import { DEFAULT_AVATAR_IMAGE,
     IMAGE_PATH_COVER,
     IMAGE_PATH_PHOTO,
  } from '../constants/constants.js';
+ import { fileTypeFromFile } from 'file-type';
+
+import { rename, mkdir } from "node:fs/promises";//add youssef
+import { randomUUID } from "node:crypto"; //add youssef
 
 @Injectable()
 export class ProfileService {
@@ -17,7 +21,7 @@ export class ProfileService {
         private readonly prisma : PrismaService,
     ){}
 
-
+    // create Profile
 
     async createProfile(userId: string) {
         return this.prisma.profile.upsert({
@@ -31,14 +35,16 @@ export class ProfileService {
         });
     }
 
+    // get profile
+
+
     async getProfile(userId : string) {
         return this.prisma.profile.findUnique({
             where: {userId}
         });
     }
 
-
-    
+    // Bio profile
 
     async updateBio(userId: string | undefined, newBio: string | undefined) {
 
@@ -58,52 +64,25 @@ export class ProfileService {
         return updatedProfile;
     }
 
-    public async setProfileImage(userId: string, newProfileImage: string){
-        const user = await this.getProfile(userId);
-        if (!user)
-            throw new NotFoundException("user not found");
-        const oldAvatar = user.avatarUrl;
+    public async removeBio (userId: string) {
+        const profile = await this.getProfile(userId);
+        if(!profile)
+            throw new NotFoundException("Profile not found");
 
-        const uploadImage = await this.prisma.profile.update({
-            where: { userId: userId },
+        await this.prisma.profile.update({
+            where: {userId},
             data: {
-                avatarUrl: newProfileImage,
+                bio: null,
             }
         });
 
-        if (oldAvatar !== DEFAULT_AVATAR_IMAGE){
-            const imagePath = join(process.cwd(), `${IMAGE_PATH_USERS}${user.avatarUrl}`);
-            unlink(imagePath);
+        return {
+            message: 'Bio delete successfully',
         }
-
-        return uploadImage;
     }
 
 
-
-
-
-
-    // async addFollow(FollowersId : string, FollowingId : string) {
-    //     const profileFollowing = await this.getProfile(FollowingId);
-    //     const profileFollowers = await this.getProfile(FollowersId);
-
-    //     if (FollowersId === FollowingId) {
-    //         throw new BadRequestException(
-    //             "You cannot follow yourself"
-    //         );
-    //     }
-
-    //     if (!profileFollowing || !profileFollowers) {
-    //         throw new NotFoundException("Profile not found");
-    //     }
-    //     return this.prisma.follow.create({
-    //         data: {
-    //             followerId: profileFollowers?.id,
-    //             followingId: profileFollowing?.id,
-    //         },
-    //     });
-    // }
+    // Follow  profile
 
     async addFollow(followerId: string, followingId: string) {
 
@@ -160,6 +139,32 @@ export class ProfileService {
         };
     }
 
+    async getFollowCount(userId: string) {
+
+        const profile = await this.getProfile(userId);
+
+        if (!profile) {
+            throw new NotFoundException("Profile not found");
+        }
+
+        const followers = await this.prisma.follow.count({
+            where: {
+                followingId: profile.id,
+            },
+        });
+
+        const following = await this.prisma.follow.count({
+            where: {
+                followerId: profile.id,
+            },
+        });
+
+        return {
+            followers,
+            following,
+        };
+    }
+
     async getFollowers(userId: string) {
         const profile = await this.getProfile(userId);
 
@@ -205,27 +210,7 @@ export class ProfileService {
         );
 
         // 5. Fetch users from Auth Service
-        const response = await fetch(
-            `http://auth-service-hajar:3000/auth/internal/users/batch`,
-            {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ userIds }),
-            signal: AbortSignal.timeout(5000),
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error("Failed to fetch users from Auth Service");
-        }
-
-        const users: {
-            id: string;
-            fullName: string;
-            username: string;
-        }[] = await response.json();
+        const users = await this.fetchUsersInBatches(userIds);
 
         // 6. Create lookup Map
         const usersMap = new Map(
@@ -246,6 +231,7 @@ export class ProfileService {
             }];
         });
     }
+
 
    async getFollowing(userId: string) {
         const profile = await this.getProfile(userId);
@@ -292,27 +278,8 @@ export class ProfileService {
         );
 
         // 5. Fetch users from Auth Service
-        const response = await fetch(
-            `http://auth-service-hajar:3000/auth/internal/users/batch`,
-            {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ userIds }),
-            signal: AbortSignal.timeout(5000),
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error("Failed to fetch users from Auth Service");
-        }
-
-        const users: {
-            id: string;
-            fullName: string;
-            username: string;
-        }[] = await response.json();
+        
+        const users = await this.fetchUsersInBatches(userIds);
 
         // 6. Create lookup Map
         const usersMap = new Map(
@@ -334,31 +301,41 @@ export class ProfileService {
         });
     }
 
-    async getFollowCount(userId: string) {
+    private async fetchUsersInBatches(userIds: string[]) {
+        const users: {
+            id: string;
+            fullName: string;
+            username: string;
+        }[] = [];
 
-        const profile = await this.getProfile(userId);
+        for (let i = 0; i < userIds.length; i += 100) {
+            const batch = userIds.slice(i, i + 100);
 
-        if (!profile) {
-            throw new NotFoundException("Profile not found");
+            const response = await fetch(
+                "http://auth-service-hajar:3000/auth/internal/users/batch",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ userIds: batch }),
+                    signal: AbortSignal.timeout(5000),
+                }
+            );
+
+            if (!response.ok) {
+                throw new BadGatewayException(
+                    "Failed to fetch users from Auth Service"
+                );
+            }
+            const data = await response.json();
+
+            users.push(...data);
         }
 
-        const followers = await this.prisma.follow.count({
-            where: {
-                followingId: profile.id,
-            },
-        });
-
-        const following = await this.prisma.follow.count({
-            where: {
-                followerId: profile.id,
-            },
-        });
-
-        return {
-            followers,
-            following,
-        };
+        return users;
     }
+
 
     async removeFollow(followerId: string, followingId: string) {
         const profileFollower = await this.getProfile(followerId);
@@ -378,24 +355,57 @@ export class ProfileService {
 
 
 
-    public async removeBio (userId: string) {
-        const profile = await this.getProfile(userId);
-        if(!profile)
-            throw new NotFoundException("Profile not found");
 
-        await this.prisma.profile.update({
-            where: {userId},
-            data: {
-                bio: null,
+    // avatar
+
+    private async validateImage( //add youssef
+        file: Express.Multer.File,
+        directory: string,
+    ) {
+        try {
+            const type = await fileTypeFromFile(file.path);
+
+            if (!type || !["jpg", "png", "webp"].includes(type.ext)) {
+                throw new UnsupportedMediaTypeException("Invalid image");
             }
-        });
 
-        return {
-            message: 'Bio delete successfully',
+            const filename = `${randomUUID()}.${type.ext}`;
+
+            await mkdir(directory, { recursive: true });
+            await rename(file.path, join(directory, filename));
+
+            return filename;
+        } finally {
+            await this.removeFile(file.path);
         }
     }
 
-    public async removeImgae(userId: string){
+    public async setProfileAvatar(userId: string, file: Express.Multer.File){
+        const user = await this.getProfile(userId);
+
+        if (!user )
+            throw new NotFoundException("user not found");
+
+        const filename = await this.validateImage(file, IMAGE_PATH_USERS);
+
+        const oldAvatar = user.avatarUrl;
+
+        const uploadImage = await this.prisma.profile.update({
+            where: { userId: userId },
+            data: {
+                avatarUrl: filename,
+            }
+        });
+
+        if (oldAvatar !== DEFAULT_AVATAR_IMAGE){
+            const imagePath = join(process.cwd(), `${IMAGE_PATH_USERS}${user.avatarUrl}`);
+            await this.removeFile(imagePath);
+        }
+
+        return uploadImage;
+    }
+
+    public async removeAvatar(userId: string){
         const user = await this.getProfile(userId);
         if (!user)
             throw new NotFoundException("user not found");
@@ -404,7 +414,7 @@ export class ProfileService {
             throw new NotFoundException("image not found");
 
         const imagePath = join(process.cwd(), `${IMAGE_PATH_USERS}${user.avatarUrl}`);
-        unlink(imagePath);
+        await this.removeFile(imagePath);
 
         await this.prisma.profile.update({
             where: {userId},
@@ -424,24 +434,27 @@ export class ProfileService {
 
     // Cover
 
-    public async setProfileCoverImage(userId: string, newProfileConverImage: string){
-        const user = await this.getProfile(userId);
+    public async setProfileCoverImage(userId: string, file: Express.Multer.File){
 
-        if (!user)
-            throw new NotFoundException("user not found");
+        const profile = await this.getProfile(userId);
 
-        const oldCover =  user.coverUrl;
+        if (!profile)
+            throw new NotFoundException("profile not found");
+
+        const filename = await this.validateImage(file, IMAGE_PATH_COVER);
+
+        const oldCover =  profile.coverUrl;
 
         const uploadImage = await this.prisma.profile.update({
             where: { userId: userId },
             data: {
-                coverUrl: newProfileConverImage,
+                coverUrl: filename,
             }
         });
 
         if (oldCover !== DEFAULT_COVER_IMAGE) {
-            const imagePath = join(process.cwd(), `${IMAGE_PATH_COVER}${user.coverUrl}`);
-            unlink(imagePath);
+            const imagePath = join(process.cwd(), `${IMAGE_PATH_COVER}${profile.coverUrl}`);
+            await this.removeFile(imagePath);
         }
 
         return uploadImage;
@@ -456,7 +469,7 @@ export class ProfileService {
             throw new NotFoundException("image not found");
 
         const imagePath = join(process.cwd(), `${IMAGE_PATH_COVER}${user.coverUrl}`);
-        unlink(imagePath);
+        await this.removeFile(imagePath);
 
         await this.prisma.profile.update({
             where: {userId},
@@ -493,17 +506,19 @@ export class ProfileService {
         });
     }
 
-    async uploadPhoto(userId: string, imageUrl: string) {
+    async uploadPhoto(userId: string,  file: Express.Multer.File) {
         const profile = await this.getProfile(userId);
 
         if (!profile) {
             throw new NotFoundException("Profile not found");
         }
 
+        const filename = await this.validateImage(file, IMAGE_PATH_PHOTO);
+
         return this.prisma.profilePhoto.create({
             data: {
                 profileId: profile.id,
-                imageUrl,
+                imageUrl: filename,
             },
         });
     }
@@ -528,7 +543,7 @@ export class ProfileService {
         }
 
         const imagePath = join(process.cwd(), `${IMAGE_PATH_PHOTO}${photo.imageUrl}`);
-        unlink(imagePath);
+        await this.removeFile(imagePath);
 
         return this.prisma.profilePhoto.delete({
             where: {
@@ -537,22 +552,16 @@ export class ProfileService {
         });
     }
 
-    // Delete Accont
-    private async removeFile(filePath: string) {
-        try {
-            await unlink(filePath);
-        } catch (error) {
-            if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-                throw error;
-            }
-        }
-    }
+    // Delete Profile
+
 
     async deleteProfile(userId: string) {
         const profile = await this.getProfile(userId);
 
         if (!profile) {
-            throw new NotFoundException("Profile not found");
+            return {
+                message: "Profile already deleted",
+            };
         }
        
         if (profile.coverUrl !== DEFAULT_COVER_IMAGE) {
@@ -580,8 +589,18 @@ export class ProfileService {
         });
         
         return {
-            message: "Account deleted successfully",
+            message: "Profile deleted successfully",
         };
+    }
+
+    private async removeFile(filePath: string) {
+        try {
+            await unlink(filePath);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+                throw error;
+            }
+        }
     }
     
 }

@@ -2,7 +2,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { Copy,Share2, Grid3X3, UserRoundCheck, UsersRound, MessageCircleMore, Check, Newspaper, ImageUp, Images, Video, ArrowRight, ChevronRight, Shirt } from "lucide-react";
+import { Copy, Grid3X3, UserRoundCheck, UsersRound, MessageCircleMore, Check, Newspaper, ImageUp, Images, Video, ArrowRight, ChevronRight, Shirt } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import ImageAvatar from "@/components/profile/ImageAvatar";
 import ImageCover from "@/components/profile/ImageCover";
@@ -23,7 +23,7 @@ import { getMyProfile,
   getFollowers,
   getFollowing,
 } from "@/lib/api/profile";
-import type { Profile, ProfilePhoto, Follower, Folloing } from "@/types/profile";
+import type { Profile, ProfilePhoto, Follower, Folloing, Follw, countFollow } from "@/types/profile";
 import type { Post } from "@/types/post";
 import PostCard from "@/components/PostCard";
 import {useAuth} from "@/context/AuthContext";
@@ -35,7 +35,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import FollowersDialog from "@/components/profile/FollowersDialog";
 import FollowingDialog from "@/components/profile/FollowingDialog";
 import { toast } from "react-toastify";
-import { ApiConversation } from "@/types/chat";
 
 
 export default function ProfilePage() {
@@ -57,7 +56,6 @@ export default function ProfilePage() {
 
   const [activeTab, setActiveTab] = useState<"Posts" | "Photos" | "Videos">("Posts");
   const [userTab, setuserTab] = useState(true);
-  const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [countfollowing, setCountFollow] = useState<number>(0);
   const [countfollowers, setCountFollower] = useState<number>(0);
@@ -70,20 +68,12 @@ export default function ProfilePage() {
   const [isFollowersError, setFollowersError] = useState<string | null>(null);
   const [isFollowingError, setFollowingError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [isRenderPhoto, setIsRenderPhoto] = useState(false);
+  const [isRender, setIsRender] = useState(false);
 
   const t = useTranslations("Profile");
   const router = useRouter();
 
-  type Follw = {
-    isFollowing: boolean,
-    
-  }
-
-  type countFollow = {
-    followers: number,
-    following: number,
-  }
+  
   useEffect(() => {
     let cancelled = false;
 
@@ -110,7 +100,7 @@ export default function ProfilePage() {
         if (friendId !== null && friendId !== user?.id) {
 
           [profileData, followData, countFollow] = await Promise.all([
-            getPublicProfile(friendId),
+            getPublicProfile(accessToken, friendId),
             getFollow(accessToken ,friendId),
             getCountFollow(accessToken ,friendId),
           ]);
@@ -119,7 +109,7 @@ export default function ProfilePage() {
 
           if (profileData?.role === "FAN")
           {
-            photosData = await getPublicProfilePhoto(friendId);
+            photosData = await getPublicProfilePhoto(accessToken,friendId);
 
             if (cancelled) return;
             setPhoto(photosData);
@@ -183,7 +173,7 @@ export default function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [friendId, accessToken, isAuthLoading, isRenderPhoto]);
+  }, [friendId, accessToken, isAuthLoading, isRender]);
 
 
   async function handelUpoadPhoto(event: React.ChangeEvent<HTMLInputElement>) {
@@ -200,7 +190,7 @@ export default function ProfilePage() {
 
       await uploadPhoto(accessToken, file);
       toast.success(t("photoUploaded"));
-      setIsRenderPhoto(!isRenderPhoto);
+      setIsRender(!isRender);
 
     } catch {
       toast.error(t("photoUploadError"));
@@ -213,7 +203,7 @@ export default function ProfilePage() {
     try {
       await DeletePhoto(accessToken, photoId);
       toast.success(t("photoDeleted"));
-      setIsRenderPhoto(!isRenderPhoto);
+      setIsRender(!isRender);
 
     } catch {
       toast.error(t("photoDeleteError"))
@@ -226,7 +216,7 @@ export default function ProfilePage() {
     try {
       const conversation = await sendMessage(accessToken, friendId);
       router.push(
-        `/chat?userId=${encodeURIComponent(friendId)}&conversationId=${encodeURIComponent(conversation.id)}`,
+        `/chat?userId=${encodeURIComponent(friendId)}&conversationId=${encodeURIComponent(conversation.id )}`,
       );
     } catch (err) {
       console.error("Failed to open conversation:", err);
@@ -245,12 +235,11 @@ export default function ProfilePage() {
          await sendUnFollow(accessToken, friendId);
 
       setIsFollowing(!isFollowing);
-      setIsRenderPhoto(!isRenderPhoto);
+      setIsRender(!isRender);
 
     } catch (error) {
       console.error(error);
     }
-
   }
 
   async function handleOpenFollowers() {
@@ -267,7 +256,7 @@ export default function ProfilePage() {
 
       setFollowers(data);
 
-      setIsRenderPhoto(!isRenderPhoto);
+      setIsRender(!isRender);
     } catch (error) {
       console.error("Failed to load followers:", error);
       setFollowersError("Failed to load followers");
@@ -289,7 +278,7 @@ export default function ProfilePage() {
       const data = await getFollowing(accessToken, profile.userId);
 
       setFollowing(data);
-      setIsRenderPhoto(!isRenderPhoto);
+      setIsRender(!isRender);
     } catch (error) {
       console.error("Failed to load following:", error);
       setFollowingError("Failed to load following");
@@ -298,7 +287,7 @@ export default function ProfilePage() {
     }
   }
 
-  async function handleShare() {
+  async function handleCopyLink() {
     try {
       const url = `${window.location.origin}/profile?userId=${profile?.userId}`;
 
@@ -356,13 +345,19 @@ export default function ProfilePage() {
 
                 {/* User information */}
                 <div className=" h-full w-[350px]">
-                  <h1 className="text-2xl font-bold">{profile?.fullName ?? t("unknownUser")}</h1>
+                  <h1 className="text-2xl font-bold">
+                    {profile?.fullName ?? t("unknownUser")}
+                  </h1>
+
                   <p className="text-xl font-medium text-[#6B7280]">
                     <bdi dir="ltr">  
                       @{profile?.username ?? ""}
                     </bdi>
                   </p>
-                  <p className="mt-2">{profile?.bio ?? t("noBio")}</p>
+
+                  <p className="mt-2">
+                    {profile?.bio ?? t("noBio")}
+                  </p>
                 </div>
 
                 {/* follow */}
@@ -417,7 +412,7 @@ export default function ProfilePage() {
 
                       <button
                         type="button"
-                        onClick={handleShare}
+                        onClick={handleCopyLink}
                         className={`flex items-center gap-2 rounded-lg px-4 py-2 text-white transition-colors ${
                           copied ? "bg-green-600" : "bg-[#FF4D00] hover:bg-[#e64500]"}`}
                       >
@@ -429,8 +424,7 @@ export default function ProfilePage() {
                         :
                           <>
                             < Copy className="text-white w-5 h-5" />
-                            Copy
-                            {/* {t("share")} */}
+                            {t("copy")}
                           </>
                         }
                       </button>
@@ -540,8 +534,7 @@ export default function ProfilePage() {
                     {profilePhotos.map((photo) => (
                       <ImagePhoto
                         key={photo.id}
-                        setSelectedPhoto={setSelectedPhoto}
-                        src={`http://localhost:3003/images/photos/${photo.imageUrl}`}
+                        src={`/images/photos/${photo.imageUrl}`}
                         alt={`Profile photo ${photo.id}`}
                         onDelete={
                           userTab

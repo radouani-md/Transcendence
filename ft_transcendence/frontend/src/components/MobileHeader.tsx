@@ -22,7 +22,8 @@ const MobileHeader = () => {
     }
 
     return (
-        <header className="fixed top-0 left-0 w-full h-16">
+        // <header className="fixed top-0 left-0 w-full h-16">
+        <header className="fixed top-0 left-0 z-50 w-full bg-white lg:hidden"> // add youss
             <div className="flex items-center justify-between px-4 py-3 bg-white lg:hidden border-b border-[#E5E7EB]">
 
                 {/* FanZone Logo */}

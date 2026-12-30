@@ -3,16 +3,17 @@ import {
   IsString,
   IsOptional,
   IsNotEmpty,
-  MinLength,
 } from 'class-validator';
 
 export class UpdateProfileDto {
 
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   avatarUrl?: string;
 
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   coverUrl?: string;
 }

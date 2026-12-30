@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Profile } from "@/types/profile";
 import { getMyProfile } from "@/lib/api/profile";
-import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changefullName, changePassword, DeleteAccontProfile, DeleteAccontAuth, RemoveCover, RemoveAvatar, DeleteAccontPost } from "@/lib/api/setting";
+import { uploadAvatar, uploadCover, changeBio, changeUsername, changeEmail, changefullName, changePassword, DeleteAccontAuth, RemoveCover, RemoveAvatar } from "@/lib/api/setting";
 import ChangeAvatar from "@/components/setting/changeAvatar";
 import ChangeCover from "@/components/setting/changeCover";
 import { AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialog, AlertDialogTrigger, AlertDialogDescription, AlertDialogCancel, AlertDialogAction, AlertDialogFooter } from "@/components/ui/alert-dialog";
@@ -272,6 +272,8 @@ const Settings = () => {
 
                 <Input
                   id="fullName"
+                  minLength={2}
+                  maxLength={20}
                   type="text"
                   placeholder={t("fullNamePlaceholder")}
                   value={fullName}
@@ -287,6 +289,8 @@ const Settings = () => {
 
                 <Input
                   id="username"
+                  minLength={3}
+                  maxLength={20}
                   type="text"
                   placeholder={t("usernamePlaceholder")}
                   value={username}
@@ -302,6 +306,7 @@ const Settings = () => {
               <Label htmlFor="email" className="font-bold">{t("email")}</Label>
               <Input
                 id="email"
+                maxLength={60}
                 type="text"
                 placeholder={t("emailPlaceholder")}
                 value={email}
@@ -332,6 +337,8 @@ const Settings = () => {
               <div className="relative">
                 <Input
                   id="CurrentPassword"
+                  minLength={8}
+                  maxLength={40}
                   type={showCurrentPassword ? "text" : "password"}
                   placeholder={t("currentPasswordPlaceholder")}
                   value={currentPassword}
@@ -356,6 +363,8 @@ const Settings = () => {
               <div className="relative">
                 <Input
                   id="NewPassword"
+                  minLength={8}
+                  maxLength={40}
                   type={showNewPassword ? "text" : "password"}
                   placeholder={t("newPasswordPlaceholder")}
                   value={newPassword}
@@ -382,6 +391,8 @@ const Settings = () => {
               <div className="relative">
                 <Input
                   id="ConfirmPassword"
+                  minLength={8}
+                  maxLength={40}
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder={t("confirmPasswordPlaceholder")}
                   value={confirmPassword}
