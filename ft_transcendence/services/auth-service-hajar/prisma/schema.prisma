@@ -29,23 +29,13 @@ model User {
   // SEC-07: Invalidates old access tokens after a password change.
   sessionVersion Int @default(0)
 
-  // 2FA: True only after the user successfully verifies their first authenticator code.
+  // 2FA: 2FA: True only after the user confirms the code sent by email.
   twoFactorEnabled Boolean @default(false)
-
-  // 2FA: Encrypted TOTP secret. Never store the raw secret here.
-  twoFactorSecret String?
-
-  // 2FA: Encrypted secret awaiting confirmation during enrollment.
-  pendingTwoFactorSecret String?
-
-  // 2FA: Expiration of the pending enrollment secret.
-  pendingTwoFactorSecretExpiresAt DateTime?
 
   // 2FA: Activation timestamp.
   twoFactorEnabledAt DateTime?
 
-  // 2FA: Last accepted TOTP time-step, to prevent code replay.
-  twoFactorLastUsedStep Int?
+  twoFactorCodes TwoFactorCode[] // 2FA: email codes of this user
 
   refreshTokens RefreshToken[]
 
@@ -91,3 +81,24 @@ model PasswordResetToken {
   // Same schema as the other auth tables.
   @@schema("auth-hajar")
 }
+
+enum TwoFactorPurpose { // 2FA: why a code was sent
+  ENABLE // 2FA: to turn 2FA on
+  LOGIN // 2FA: to log in
+  @@schema("auth-hajar") // 2FA: same schema as the other auth tables
+} // 2FA: end of this block
+
+model TwoFactorCode { // 2FA: one row per email code
+  id        String           @id @default(uuid()) @db.Uuid // 2FA: id of the row
+  userId    String           @db.Uuid // 2FA: owner of the code
+  purpose   TwoFactorPurpose // 2FA: turn on 2FA, or log in
+  codeHash  String // 2FA: only the hash is saved, never the code
+  attempts  Int              @default(0) // 2FA: number of tries
+  expiresAt DateTime // 2FA: the code stops working after this date
+  createdAt DateTime         @default(now()) // 2FA: creation date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade) // 2FA: deleting the user also deletes the codes
+
+  @@unique([userId, purpose]) // 2FA: one code per user and purpose
+  @@schema("auth-hajar") // 2FA: same schema as the other auth tables
+} // 2FA: end of this block
