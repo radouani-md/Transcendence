@@ -244,11 +244,13 @@ export class AuthController {
   }
 
   @Get("users/search")
+  // @UseGuards(JwtAuthGuard)
   public getSearchUser(@Query("q") query: string) {
     return this.authService.searchUser(query ?? "");
   }
 
   @Get("users/:userId")
+  // @UseGuards(JwtAuthGuard)
   async getPublicUser(@Param("userId", ParseUUIDPipe) userId: string) {
     return this.authService.getPublicUsers(userId);
   }
@@ -335,9 +337,8 @@ export class AuthController {
   }
 
   @Post("internal/users/batch")
-  getUsersIds(
-      @Body("userIds") userIds: string[],
-    ) {
+  // @UseGuards(JwtAuthGuard)
+  getUsersIds(@Body("userIds") userIds: string[],) {
 
       if (
         !Array.isArray(userIds) ||

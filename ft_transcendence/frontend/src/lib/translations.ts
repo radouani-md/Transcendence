@@ -425,6 +425,7 @@ export const translations = {
       unknownUser: "Unknown user",
       photoUploadError: "Failed to upload photo. Please try again.",
       photoDeleteError: "Failed to delete photo. Please try again.",
+      copy: "Copy",
     },
 
     Settings: {
@@ -1061,6 +1062,7 @@ export const translations = {
       unknownUser: "مستخدم غير معروف",
       photoUploadError: "فشل رفع الصورة. يرجى المحاولة مرة أخرى.",
       photoDeleteError: "فشل حذف الصورة. يرجى المحاولة مرة أخرى.",
+      copy: "نسخ",
     },
 
     Settings: {
@@ -1700,6 +1702,7 @@ export const translations = {
       unknownUser: "Utilisateur inconnu",
       photoUploadError: "Échec de l'ajout de la photo. Veuillez réessayer.",
       photoDeleteError: "Échec de la suppression de la photo. Veuillez réessayer.",
+      copy: "Copier",
     },
 
     Settings: {

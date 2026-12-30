@@ -61,9 +61,20 @@ export async function getMyProfile(token: string | null): Promise<Profile> {
   return response.json();
 }
 
-export async function getPublicProfile(userId: string | undefined) : Promise<Profile>{
-    const responseUser =  await fetch(`/auth/users/${userId}`);
-    const response = await fetch(`/api/profile/users/${userId}`);
+export async function getPublicProfile(token: string, userId: string | undefined) : Promise<Profile>{
+    const responseUser =  await fetch(`/auth/users/${userId}`,{
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const response = await fetch(`/api/profile/users/${userId}`,{
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
     if (!responseUser.ok){
         throw new Error("Failed to get user");
@@ -111,10 +122,13 @@ export async function getMyProfilePhoto(token: string): Promise<ProfilePhoto[]> 
   return response.json();
 }
 
-export async function getPublicProfilePhoto(userId: string) : Promise<ProfilePhoto[]> {
+export async function getPublicProfilePhoto(token: string, userId: string) : Promise<ProfilePhoto[]> {
     const response = await fetch(`/api/profile/users/${userId}/photos`,
       {
         method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
         cache: "no-store",
       }
     );

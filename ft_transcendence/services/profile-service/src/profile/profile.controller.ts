@@ -12,7 +12,6 @@ import {
     UseGuards,
     UseInterceptors,
     UploadedFile,
-    BadGatewayException,
     BadRequestException,
     NotFoundException,
     Param
@@ -24,12 +23,10 @@ import { UpdateBioDto } from './dto/update-bio.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import type { Express, Response } from 'express';
-
-// add chatgpt
 import { ParseUUIDPipe } from "@nestjs/common";
-//
 
-interface AuthenticateReqoust {
+
+interface AuthenticatedRequest {
   user?: {
     id: string;
     username: string;
@@ -46,148 +43,31 @@ export class ProfileController {
         private readonly profileService: ProfileService,
     ){}
 
+    // Create Profile
+
     @Post("/me/internal")
+    // @UseGuards(ProfileAuthGuard)
     async createProfileInternal(
-        @Body("userId") userId: string,
+        @Body("userId", ParseUUIDPipe) userId: string,
         @Headers("x-internal-key") key: string,
         ) {
-        if (
-            !process.env.INTERNAL_API_KEY ||
-            key !== process.env.INTERNAL_API_KEY
-        ) {
+        if (!process.env.INTERNAL_API_KEY ||
+            key !== process.env.INTERNAL_API_KEY) {
+
             throw new UnauthorizedException();
         }
 
         return this.profileService.createProfile(userId);
     }
 
-    @Post("follow/:userId")
-    @UseGuards(ProfileAuthGuard)
-    async AddFollow(
-        @Param("userId") followingId: string,
-        @Req() req: AuthenticateReqoust
-    ) {
+    // get Profile
 
-        const followerId = req.user?.id;
-
-        if (!followerId)
-            throw new UnauthorizedException();
-
-        return this.profileService.addFollow(
-            followerId,
-            followingId
-        );
-    }
-
-    @Get("follow/:userId")
-    @UseGuards(ProfileAuthGuard)
-    async GetFollow(
-        @Param("userId") followingId: string,
-        @Req() req: AuthenticateReqoust
-    ) {
-
-        const followerId = req.user?.id;
-
-        if (!followerId)
-            throw new UnauthorizedException();
-
-        return this.profileService.getFollow(
-            followerId,
-            followingId
-        );
-    }
-
-    @Get("/followers/:userId")
-    @UseGuards(ProfileAuthGuard)
-    async GetFollowers(
-        @Param("userId") frindeId: string,
-        @Req() req: AuthenticateReqoust,
-    ) {
-        let UserId;
-        if (frindeId != null) {
-            UserId = frindeId; 
-        } else {
-            UserId = req.user?.id; 
-        }
-        if (!UserId)
-            throw new UnauthorizedException();          
-
-
-        return this.profileService.getFollowers(UserId);
-    }
-
-    @Get("/following/:userId")
-    @UseGuards(ProfileAuthGuard)
-    async GetFollowing(
-        @Param("userId") frindeId: string,
-        @Req() req: AuthenticateReqoust,
-    ) {
-        let UserId;
-        if (frindeId != null) {
-            UserId = frindeId; 
-        } else {
-            UserId = req.user?.id; 
-        }
-        if (!UserId)
-            throw new UnauthorizedException();          
-
-
-        return this.profileService.getFollowing(UserId);
-    }
-
-    @Get("/me/follow/count")
-    @UseGuards(ProfileAuthGuard)
-    async GetMyFollowCount(
-        @Req() req: AuthenticateReqoust,
-    ) {
-        const UserId = req.user?.id; 
-        if (!UserId)
-            throw new UnauthorizedException();
-
-        return this.profileService.getFollowCount(UserId);
-    }
-
-    @Get("follow/count/:userId")
-    @UseGuards(ProfileAuthGuard)
-    async GetFollowCount(
-        @Param("userId") UserId: string,
-    ) {
-        if (!UserId)
-            throw new UnauthorizedException();
-
-        return this.profileService.getFollowCount(UserId);
-    }
-
-    @Delete("follow/:userId")
-    @UseGuards(ProfileAuthGuard)
-    async removeFollow(@Param("userId") followingId: string, @Req() req: AuthenticateReqoust) {
-        const followerId = req.user?.id; 
-        if (!followerId)
-            throw new UnauthorizedException();
-        
-        return await this.profileService.removeFollow(followerId, followingId);
-    }
-
-    @Get("users/:usreId")
-    async getUserProfile(@Param("usreId", ParseUUIDPipe) userId: string) {
-
-        // const user = await this.getuserdata(userId);
-        const profile = await this.profileService.getProfile(userId);
-        if (!profile)
-            throw new NotFoundException("Profile not found");
-
-        return profile;
-
-    }
-    
     @Get("/me")
     @UseGuards(ProfileAuthGuard)
-    async getMyProfile(@Req() req: AuthenticateReqoust) {
+    async getMyProfile(@Req() req: AuthenticatedRequest) {
 
         const userId = req.user?.id;
-        // if (!Number.isSafeInteger(userId) || !userId) {
-        //     throw new UnauthorizedException();
-        // }
+        
 
         if (!userId) {
             throw new UnauthorizedException();
@@ -207,13 +87,150 @@ export class ProfileController {
         }
     }
 
+    @Get("users/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async getUserProfile(@Param("userId", ParseUUIDPipe) userId: string) {
+
+        // const user = await this.getuserdata(userId);
+        const profile = await this.profileService.getProfile(userId);
+        if (!profile)
+            throw new NotFoundException("Profile not found");
+
+        return profile;
+
+    }
+
+
+    // Bio Profile 
+
     @Patch('/me/bio')
     @UseGuards(ProfileAuthGuard)
-    updateBio(@Req() req:AuthenticateReqoust, @Body() body: UpdateBioDto) {
+    updateBio(@Req() req:AuthenticatedRequest, @Body() body: UpdateBioDto) {
 
         return this.profileService.updateBio(req.user?.id, body.bio);
     }
 
+
+    @Delete('/me/bio')
+    @UseGuards(ProfileAuthGuard)
+    public async removeProfileBio(@Req() req: AuthenticatedRequest){
+        const userId = req.user?.id;
+        if (!userId)
+            throw new UnauthorizedException();
+
+        return this.profileService.removeBio(userId);
+    }
+
+
+    // Follow profile
+
+    @Post("follow/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async AddFollow(
+        @Param("userId", ParseUUIDPipe) followingId: string,
+        @Req() req: AuthenticatedRequest
+    ) {
+
+        const followerId = req.user?.id;
+
+        if (!followerId)
+            throw new UnauthorizedException();
+
+        return this.profileService.addFollow(
+            followerId,
+            followingId
+        );
+    }
+
+    @Get("follow/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async getFollow(
+        @Param("userId", ParseUUIDPipe) followingId: string,
+        @Req() req: AuthenticatedRequest
+    ) {
+
+        const followerId = req.user?.id;
+
+        if (!followerId)
+            throw new UnauthorizedException();
+
+        return this.profileService.getFollow(
+            followerId,
+            followingId
+        );
+    }
+
+
+    @Get("/me/follow/count")
+    @UseGuards(ProfileAuthGuard)
+    async GetMyFollowCount(
+        @Req() req: AuthenticatedRequest,
+    ) {
+        const UserId = req.user?.id; 
+        if (!UserId)
+            throw new UnauthorizedException();
+
+        return this.profileService.getFollowCount(UserId);
+    }
+
+    @Get("follow/count/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async GetFollowCount(
+        @Param("userId", ParseUUIDPipe) userId: string,
+    ) {
+
+        return this.profileService.getFollowCount(userId);
+    }
+
+    @Get("/followers/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async getFollowers(
+        @Param("userId") friendId: string,
+        @Req() req: AuthenticatedRequest,
+    ) {
+        let UserId;
+        if (friendId != null) {
+            UserId = friendId; 
+        } else {
+            UserId = req.user?.id; 
+        }
+        if (!UserId)
+            throw new UnauthorizedException();          
+
+
+        return this.profileService.getFollowers(UserId);
+    }
+
+    @Get("/following/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async getFollowing(
+        @Param("userId") friendId: string,
+        @Req() req: AuthenticatedRequest,
+    ) {
+        let UserId;
+        if (friendId != null) {
+            UserId = friendId; 
+        } else {
+            UserId = req.user?.id; 
+        }
+        if (!UserId)
+            throw new UnauthorizedException();          
+
+
+        return this.profileService.getFollowing(UserId);
+    }
+
+    @Delete("follow/:userId")
+    @UseGuards(ProfileAuthGuard)
+    async removeFollow(@Param("userId", ParseUUIDPipe) followingId: string, @Req() req: AuthenticatedRequest) {
+        const followerId = req.user?.id; 
+        if (!followerId)
+            throw new UnauthorizedException();
+        
+        return await this.profileService.removeFollow(followerId, followingId);
+    }    
+
+    // Avatar
 
     @Patch('me/avatar')
     @UseGuards(ProfileAuthGuard)
@@ -237,9 +254,9 @@ export class ProfileController {
         limits: { fileSize: 10 * 1024 * 1024 },
     }),
     )
-    public uploadProfileImage(
+    public uploadProfileAvatar(
         @UploadedFile() file: Express.Multer.File,
-        @Req() req: AuthenticateReqoust,
+        @Req() req: AuthenticatedRequest,
         ) {
         const userId = req.user?.id;
 
@@ -250,8 +267,20 @@ export class ProfileController {
             throw new BadRequestException('No image provided');
         }
 
-        return this.profileService.setProfileImage(userId, file.filename);
+        return this.profileService.setProfileAvatar(userId, file);
     } 
+
+    @Delete('/me/avatar')
+    @UseGuards(ProfileAuthGuard)
+    public async removeProfileAvatar(@Req() req: AuthenticatedRequest){
+        const userId = req.user?.id;
+        if (!userId)
+            throw new UnauthorizedException();
+
+        return this.profileService.removeAvatar(userId);
+    }
+
+    // Cover 
 
     @Patch('/me/cover')
     @UseGuards(ProfileAuthGuard)
@@ -260,9 +289,9 @@ export class ProfileController {
         storage: diskStorage({
         destination: './images/cover',
         filename: (req, file, cb) => {
-            const prefix = `${Date.now()}-${Math.round(Math.random() * 1000000)}`;
+            const name = `${Date.now()}-${Math.round(Math.random() * 1000000)}`;
             const extension = file.originalname.split('.').pop();
-            cb(null, `${prefix}.${extension}`);
+            cb(null, `${name}.${extension}`);
         },
         }),
         fileFilter: (req, file, cb) => {
@@ -277,7 +306,7 @@ export class ProfileController {
     )
     public uploadProfileCoverImage(
         @UploadedFile() file: Express.Multer.File,
-        @Req() req: AuthenticateReqoust,
+        @Req() req: AuthenticatedRequest,
         ) {
         const userId = req.user?.id;
 
@@ -288,34 +317,12 @@ export class ProfileController {
             throw new BadRequestException('No image provided');
         }
 
-        return this.profileService.setProfileCoverImage(userId, file.filename);
-    }
-
-    
-
-    @Delete('/me/bio')
-    @UseGuards(ProfileAuthGuard)
-    public async removeProfileBio(@Req() req: AuthenticateReqoust){
-        const userId = req.user?.id;
-        if (!userId)
-            throw new UnauthorizedException();
-
-        return this.profileService.removeBio(userId);
-    }
-
-    @Delete('/me/avatar')
-    @UseGuards(ProfileAuthGuard)
-    public async removeProfileImage(@Req() req: AuthenticateReqoust){
-        const userId = req.user?.id;
-        if (!userId)
-            throw new UnauthorizedException();
-
-        return this.profileService.removeImgae(userId);
+        return this.profileService.setProfileCoverImage(userId, file);
     }
 
     @Delete('/me/cover')
     @UseGuards(ProfileAuthGuard)
-    public async removeProfileCoverImage(@Req() req: AuthenticateReqoust){
+    public async removeProfileCoverImage(@Req() req: AuthenticatedRequest){
         const userId = req.user?.id;
         if (!userId)
             throw new UnauthorizedException();
@@ -327,13 +334,14 @@ export class ProfileController {
     // Photo FAN
 
     @Get("users/:userId/photos")
+    @UseGuards(ProfileAuthGuard)
     async getPublicPhotos(@Param("userId", ParseUUIDPipe) userId: string) {
         return this.profileService.getPhotos(userId);
     }
 
     @Get("/me/photos")
     @UseGuards(ProfileAuthGuard)
-    async getPhotos(@Req() req: AuthenticateReqoust) {
+    async getPhotos(@Req() req: AuthenticatedRequest) {
         const userId = req.user?.id;
 
         if (!userId) {
@@ -346,31 +354,31 @@ export class ProfileController {
     @Post("/me/photos")
     @UseGuards(ProfileAuthGuard)
     @UseInterceptors(
-    FileInterceptor("file", {
-        storage: diskStorage({
-        destination: "./images/photos",
-        filename: (req, file, cb) => {
-            const name = `${Date.now()}-${Math.round(Math.random() * 1000000)}`;
-            const extension = file.originalname.split(".").pop();
+        FileInterceptor("file", {
+            storage: diskStorage({
+            destination: "./images/photos",
+            filename: (req, file, cb) => {
+                const name = `${Date.now()}-${Math.round(Math.random() * 1000000)}`;
+                const extension = file.originalname.split(".").pop();
 
-            cb(null, `${name}.${extension}`);
-        },
-        }),
-        fileFilter: (req, file, cb) => {
-        if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
-            cb(null, true);
-        } else {
-            cb(new BadRequestException("Unsupported image format"), false);
-        }
-        },
+                cb(null, `${name}.${extension}`);
+            },
+            }),
+            fileFilter: (req, file, cb) => {
+                if (["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
+                    cb(null, true);
+                } else {
+                    cb(new BadRequestException("Unsupported image format"), false);
+                }
+            },
             limits: {
-            fileSize: 10 * 1024 * 1024,
-        },
-    }),
+                fileSize: 10 * 1024 * 1024,
+            },
+        }),
     )
     async uploadPhoto( 
             @UploadedFile() file: Express.Multer.File,
-            @Req() req: AuthenticateReqoust,
+            @Req() req: AuthenticatedRequest,
         ) {
         const userId = req.user?.id;
 
@@ -382,12 +390,12 @@ export class ProfileController {
             throw new BadRequestException("No image provided");
         }
 
-        return this.profileService.uploadPhoto(userId, file.filename);
+        return this.profileService.uploadPhoto(userId, file);
     }
 
     @Delete("/me/photo/:photoId")
     @UseGuards(ProfileAuthGuard)
-    async removePhoto(@Param("photoId", ParseIntPipe) photoId: number, @Req() req: AuthenticateReqoust) {
+    async removePhoto(@Param("photoId", ParseIntPipe) photoId: number, @Req() req: AuthenticatedRequest) {
         const userId = req.user?.id;
 
         if (!userId) {
@@ -405,7 +413,7 @@ export class ProfileController {
 
     @Delete('/me/delete')
     @UseGuards(ProfileAuthGuard)
-    deleteProfile(@Req() req: AuthenticateReqoust){
+    deleteProfile(@Req() req: AuthenticatedRequest){
         const userId = req.user?.id;
 
         if (!userId)

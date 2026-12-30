@@ -18,7 +18,7 @@ import { useTranslations } from 'next-intl';
 
 export default function FollowersDialog({ open, onOpenChange, followers, loading, error, }: FollowersDialogProps) {
 
-    const IMAGE_BASE_URL = "http://localhost:3003/images/users";
+    const IMAGE_BASE_URL = "/images/users";
     const t = useTranslations("Profile");
 
     return (
@@ -60,7 +60,7 @@ export default function FollowersDialog({ open, onOpenChange, followers, loading
                                     <Image
                                         src={
                                             follower.avatarUrl
-                                                ? `http://localhost:3003/images/users/${follower.avatarUrl}`
+                                                ? `/images/users/${follower.avatarUrl}`
                                                 : "/images/default-avatar.png"
                                         }
                                         alt={follower.fullName || t("followerAvatar")}

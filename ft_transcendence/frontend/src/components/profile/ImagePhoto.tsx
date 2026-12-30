@@ -8,14 +8,12 @@ import { useTranslations } from "next-intl";
 type ImagePhotoProps = {
   src: string;
   alt: string;
-  setSelectedPhoto: (src: string) => void;
   onDelete?: () => void;
 };
 
 export default function ImagePhoto({
     src,
     alt,
-    setSelectedPhoto,
     onDelete,
   }: ImagePhotoProps) {
 
@@ -26,7 +24,7 @@ export default function ImagePhoto({
     <div className="relative aspect-square">
       <div
         className="relative w-full h-full cursor-pointer overflow-hidden"
-        onClick={() => setSelectedPhoto(src)}
+        
       >
         <Image
           src={src}
@@ -72,14 +70,9 @@ export default function ImagePhoto({
 
             </div>
           )}
-
         </div>
-
-        
       )}  
-
-
-          
+      
     </div>
   );
 }

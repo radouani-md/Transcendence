@@ -19,7 +19,7 @@ import { useTranslations } from 'next-intl';
 export default function FollowingDialog({ open, onOpenChange, following, loading, error, }: FollowingDialogProps) {
 
 
-    const IMAGE_BASE_URL = "http://localhost:3003/images/users";
+    const IMAGE_BASE_URL = "/images/users";
     const t = useTranslations("Profile");
 
   return (

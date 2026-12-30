@@ -13,6 +13,14 @@ export type Profile = {
     role: string | null;
 };
 
+export type ImageCoverProps = {
+  coverUrl: string | null;
+};
+
+export type ImageAvatarProps = {
+  avatarUrl: string | null;
+};
+
 
 export type ProfilePhoto = {
   id: number;
@@ -75,3 +83,12 @@ export type Folloing = {
   username: string;
   avatarUrl: string | null;
 };
+
+export type Follw = {
+  isFollowing: boolean,
+}
+
+export type countFollow = {
+  followers: number,
+  following: number,
+}
