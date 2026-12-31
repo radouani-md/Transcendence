@@ -27,7 +27,7 @@ import SettingErrorPage from "@/components/setting/ErrorPage";
 import {useAuth} from "@/context/AuthContext";
 import SettingLoadingPage from "@/components/setting/loadingPage";
 import {useTranslations} from "next-intl";
-import ApiKeys from "@/components/settings/ApiKeys";
+// import ApiKeys from "@/components/settings/ApiKeys";
 import { useRouter } from "next/navigation";
 const Settings = () => {
 
@@ -397,7 +397,7 @@ const Settings = () => {
 
             {/* Confirm Password */}
             <div className="space-y-2 mt-6">
-              <Label htmlFor="ConfirmPassword" className="font-bold">{t("confirmPassword")}</Label>
+              <Label htmlFor="ConfirmPassword" className="font-bold">{t("confirmPasswordPlaceholder")}</Label>
               <div className="relative">
                 <Input
                   id="ConfirmPassword"

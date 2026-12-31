@@ -399,61 +399,7 @@ export default function ProfilePage() {
               </div>
 
               {/* Profile actions */}
-              <div className="ms-auto self-end md:self-start flex items-center gap-2 font-medium">
-
-                {userTab === true ?
-                  <>
-                    <Link
-                      href="/settings"
-                      className="rounded-lg bg-[#0055FF] px-4 py-2 text-white"
-                    >
-                      {t("editProfile")}
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={handleShare}
-                      className={`flex items-center gap-2 rounded-lg px-4 py-2 text-white transition-colors ${copied ? "bg-green-600" : "bg-[#FF4D00] hover:bg-[#e64500]"}`}
-                    >
-                      {copied ?
-                        <>
-                          <Check className="h-5 w-5" />
-                          {t("copied")}
-                        </>
-                        :
-                        <>
-                          < Copy className="text-white w-5 h-5" />
-                          Copy
-                          {/* {t("share")} */}
-                        </>
-                      }
-                    </button>
-                  </>
-                  :
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handeFollow()}
-                      className={`rounded-lg px-10 py-2 font-medium transition-colors ${isFollowing
-                          ? "bg-[#DBEAFE] text-[#0055FF] hover:bg-[#BFDBFE]"
-                          : "bg-[#0055FF] text-white hover:bg-[#0044CC]"
-                        }`}
-                    >
-                      {isFollowing ? t("following") : t("follow")}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handeMessage()}
-                      className="rounded-lg bg-[#FF4D00] hover:bg-[#e64500] text-white px-4 py-2 flex items-center gap-2"
-                    >
-                      < MessageCircleMore className="text-white w-5 h-5" />
-                      {t("message")}
-                    </button>
-                  </>
-                }
-
-                </div>
+             
                 
                 {/* Profile actions */}
                 <div className="ms-auto self-end md:self-start flex items-center gap-2 font-medium">

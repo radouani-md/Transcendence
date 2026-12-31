@@ -51,9 +51,7 @@ export class ProfileAuthGuard implements CanActivate {
         signal: AbortSignal.timeout(3007),
       });
     } catch {
-      throw new ServiceUnavailableException(
-        'Auth service is unavailable',
-      );
+      throw new ServiceUnavailableException('Auth service is unavailable');
     }
 
     if (response.status === 401 || response.status === 403) {
@@ -71,13 +69,10 @@ export class ProfileAuthGuard implements CanActivate {
     } catch {
       throw new ServiceUnavailableException('Invalid Auth response');
     }
-
-    // add chatgpt
+ 
     if ( !user || typeof user.id !== "string" || !isUUID(user.id)) {
-
       throw new ServiceUnavailableException("Invalid user ID");
     }
-    //
 
     request.user = user;
 

@@ -32,6 +32,7 @@ import {
   Delete,
   ParseUUIDPipe,
   Param,
+  Headers
 } from "@nestjs/common";
 import { CurrentUser } from "./decorators/current-user.decorator";
 

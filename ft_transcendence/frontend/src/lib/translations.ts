@@ -426,6 +426,7 @@ export const translations = {
       photoUploadError: "Failed to upload photo. Please try again.",
       photoDeleteError: "Failed to delete photo. Please try again.",
       copy: "Copy",
+      
     },
 
     Settings: {

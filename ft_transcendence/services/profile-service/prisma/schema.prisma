@@ -46,6 +46,5 @@ model Follow {
   following Profile @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
 
   @@unique([followerId, followingId])
-  @@index([followingId]) // add youssef delete index
   @@schema("profile")
 }

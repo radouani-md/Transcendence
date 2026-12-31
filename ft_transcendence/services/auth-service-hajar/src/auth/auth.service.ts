@@ -843,8 +843,18 @@ export class AuthService {
     })
 
     if (!profile.ok)
-      throw new Error(`Failed to upload avatar: ${profile.status}`);
+      throw new Error(`Failed to delet profile: ${profile.status}`);
     
+    // const chat = await fetch("http://profile-service:3000/api/chat/me/delete",{
+    //   method: "DELETE",
+    //   headers: {
+    //     Authorization: `${token}`,
+    //   },
+    // })
+
+    // if (!chat.ok)
+    //   throw new Error(`Failed to delete chat: ${chat.status}`);
+
     const Post = await fetch(`http://social-service:3000/api/post/user`,{
         method: "DELETE",
         headers: {

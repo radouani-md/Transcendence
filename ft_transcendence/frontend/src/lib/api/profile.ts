@@ -61,7 +61,7 @@ export async function getMyProfile(token: string | null): Promise<Profile> {
   return response.json();
 }
 
-export async function getPublicProfile(token: string, userId: string | undefined) : Promise<Profile>{
+export async function getPublicProfile(token: string | null, userId: string | undefined) : Promise<Profile>{
     const responseUser =  await fetch(`/auth/users/${userId}`,{
       method: "GET",
       headers: {
