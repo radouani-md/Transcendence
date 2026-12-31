@@ -220,7 +220,7 @@ services:
       - sh
       - -c
       - |
-        npx prisma migrate deploy &&
+        npx prisma db push &&
         npx prisma generate &&
         exec npm run start:dev -- --no-shell
 
@@ -272,7 +272,7 @@ services:
       - sh
       - -c
       - |
-        npx prisma migrate deploy &&
+        npx prisma db push &&
         npx prisma generate &&
         exec npm run start:dev -- --no-shell
 
@@ -343,7 +343,7 @@ services:
       - sh
       - -c
       - |
-        npx prisma migrate deploy &&
+        npx prisma db push &&
         npx prisma generate &&
         exec npm run start:dev -- --no-shell
 
@@ -385,7 +385,7 @@ services:
       - sh
       - -c
       - |
-        npx prisma migrate deploy &&
+        npx prisma db push &&
         npx prisma generate &&
         exec npm run start:dev -- --no-shell
 
@@ -423,7 +423,13 @@ services:
     restart: unless-stopped
     user: root
 
-    command: npm run start:dev -- --no-shell
+    command:
+      - sh
+      - -c
+      - |
+        npx prisma db push &&
+        npx prisma generate &&
+        exec npm run start:dev -- --no-shell
 
     env_file:
       - .env

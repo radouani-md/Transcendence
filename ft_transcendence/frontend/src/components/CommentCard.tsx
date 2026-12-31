@@ -12,12 +12,12 @@ type PostCardProps = {
 };
 
 const CommentCard = ({ comment }: PostCardProps) => {
-    const { user } = useAuth();
+    const { accessToken, user } = useAuth();
     const [profile, setProfile] = useState<Profile | null>(null);
 
     useEffect(() => {
 
-        getPublicProfile(comment.userId)
+        getPublicProfile(accessToken, comment.userId)
             .then(setProfile)
             .catch(console.error);
     }, [comment.userId]);

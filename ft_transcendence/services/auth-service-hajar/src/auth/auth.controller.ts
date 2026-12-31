@@ -9,6 +9,7 @@ import {
   // Gives the IP address of the client.
   Ip,
   BadRequestException,
+  Headers,
   // Lets us choose the success code.
   HttpCode,
 } from "@nestjs/common";
@@ -48,7 +49,7 @@ import { VerifyTwoFactorDto } from "./dto/verify-two-factor.dto";
 
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
 
   @Post("register")
   async register(
@@ -341,17 +342,17 @@ export class AuthController {
   // @UseGuards(JwtAuthGuard)
   getUsersIds(@Body("userIds") userIds: string[],) {
 
-      if (
-        !Array.isArray(userIds) ||
-        userIds.length > 100 ||
-        !userIds.every(
-          (id) => typeof id === "string" && id.length > 0
-        )
-      ) {
-        throw new BadRequestException("Invalid userIds");
-      }
+    if (
+      !Array.isArray(userIds) ||
+      userIds.length > 100 ||
+      !userIds.every(
+        (id) => typeof id === "string" && id.length > 0
+      )
+    ) {
+      throw new BadRequestException("Invalid userIds");
+    }
 
-      return this.authService.getUsersIds(userIds);
+    return this.authService.getUsersIds(userIds);
   }
   //
 }
