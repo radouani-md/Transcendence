@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+services/profile-service/images/users/*
+services/profile-service/images/cover/*
+services/profile-service/images/photos/*

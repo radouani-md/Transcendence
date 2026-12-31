@@ -8,7 +8,7 @@ import {
 export class UpdateBioDto {
   @IsOptional()
   @IsString()
-  @MaxLength(150)
+  @MaxLength(160)
   bio?: string;
 
 }

@@ -74,7 +74,8 @@ export default function HomePage() {
                 setPosts(data.posts);
                 setNextCursor(data.nextCursor);
                 setHasMorePosts(data.hasMorePosts);
-                setUserId(data.userId);// add youssef
+                // add youssef
+                setUserId(data.userId);
 
                 // setPosts((prev) => { console.log(prev); return prev })
 
