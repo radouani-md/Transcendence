@@ -65,7 +65,7 @@ export default function PostCard({ post }: PostCardProps) {
 
     useEffect(() => {
 
-        getPublicProfile(post.userId)
+        getPublicProfile(accessToken, post.userId)
             .then(setProfile)
             .catch(console.error);
     }, [post.userId]);
@@ -74,7 +74,7 @@ export default function PostCard({ post }: PostCardProps) {
 
         if (!accessToken || isLoading || user?.role === "ADMIN") return;
 
-        getPublicProfile(user?.id)
+        getPublicProfile(accessToken, user?.id)
             .then(setProfileT)
             .catch(console.error);
     }, [accessToken]);

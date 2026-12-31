@@ -31,7 +31,7 @@ const FillField = ({userId}:userId) => {
 
         if (!accessToken || isLoading || user?.role !== "CLUB" || !userId) return;
 
-        getPublicProfile(userId)
+        getPublicProfile(accessToken, userId)
             .then(setProfile)
             .catch(console.error);
     }, [accessToken, isLoading, user?.role, userId]);
