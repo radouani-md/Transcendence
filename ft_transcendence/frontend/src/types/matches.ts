@@ -33,3 +33,7 @@ export type Match = {
 export type MatchesResponse = {
     matches: Match[];
 };
+
+export type MatchCardProps = {
+    match: Match;
+};

@@ -9,7 +9,6 @@ import {
   // Gives the IP address of the client.
   Ip,
   BadRequestException,
-  Headers,
   // Lets us choose the success code.
   HttpCode,
 } from "@nestjs/common";
@@ -246,13 +245,13 @@ export class AuthController {
   }
 
   @Get("users/search")
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   public getSearchUser(@Query("q") query: string) {
     return this.authService.searchUser(query ?? "");
   }
 
   @Get("users/:userId")
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   async getPublicUser(@Param("userId", ParseUUIDPipe) userId: string) {
     return this.authService.getPublicUsers(userId);
   }
@@ -339,7 +338,7 @@ export class AuthController {
   }
 
   @Post("internal/users/batch")
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   getUsersIds(@Body("userIds") userIds: string[],) {
 
     if (

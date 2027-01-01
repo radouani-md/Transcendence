@@ -1,16 +1,8 @@
 import { Card, CardHeader, CardContent} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Match } from "@/types/matches";
-import {
-    Avatar,
-    AvatarImage,
-    AvatarFallback
-} from "@/components/ui/avatar";
+import {Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useTranslations } from "next-intl";
-
-type MatchCardProps = {
-    match: Match;
-};
+import { MatchCardProps } from "@/types/matches";
 
 
 
@@ -32,15 +24,17 @@ export function MatchCard({match}:MatchCardProps){
     const t = useTranslations("Matches");
 
     return(
-        <Card className="">
+        <Card >
             
             <CardHeader>
                 <p>{match.competition.name}</p>
                 
                 <Badge variant={isLive ? "destructive" : "secondary"}>
-                    {isLive ? t("live") :
+                    {isLive ? 
+                        t("live") :
                         isUpcoming ? t("upcoming") :
-                        isFinished ? t("finished") : match.status
+                        isFinished ? t("finished") :
+                        match.status
                     }
                 </Badge>
             </CardHeader>
@@ -49,16 +43,17 @@ export function MatchCard({match}:MatchCardProps){
                     <Avatar className="size-14 rounded-none">
                         <AvatarImage
                             src={match.homeTeam.crest ?? undefined}
+                            alt={`${match.homeTeam.name || "Unknown team"} logo`}
                             className="object-contain"
-                            // alt={match.homeTeam.name ?? null}
                         />
 
                         <AvatarFallback>
-                            {match.homeTeam.name?.slice(0, 2)}
+                            {match.homeTeam.name?.slice(0, 2) || "FC"}
                         </AvatarFallback>
                     </Avatar>
+
                     <p className="text-sm font-semibold text-center">
-                        {match.homeTeam.name}
+                        {match.homeTeam.name || "Unknown team"}
                     </p>
                 </div>
                 
@@ -76,20 +71,20 @@ export function MatchCard({match}:MatchCardProps){
                     )}
                 </div>
 
-                 <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center gap-2">
                     <Avatar className="size-14 rounded-none">
                         <AvatarImage
                             src={match.awayTeam.crest ?? undefined}
+                            alt={`${match.awayTeam.name || "Unknown team"} logo`}
                             className="object-contain"
-                            // alt={match.homeTeam.name ?? null}
                         />
 
                         <AvatarFallback>
-                            {match.awayTeam.name?.slice(0, 2)}
+                            {match.awayTeam.name?.slice(0, 2) || "FC"}
                         </AvatarFallback>
                     </Avatar>
                     <p className="text-sm font-semibold text-center">
-                        {match.awayTeam.name}
+                        {match.awayTeam.name || "Unknown Team"}
                     </p>
                 </div>
             </CardContent>
