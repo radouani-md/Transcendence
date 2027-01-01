@@ -1,19 +1,13 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { useState, useEffect } from "react";
+import { Radio } from "lucide-react";
 import { Match } from "@/types/matches";
 import { getMatches } from "@/lib/api/matches";
-import { useState, useEffect } from "react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { MatchCard } from "@/components/matches/MatchCard";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent
-} from "@/components/ui/tabs";
-import { TbAvocado } from "react-icons/tb";
-import { Radio } from "lucide-react";
 import Skeleton from "@/components/matches/loadingPage";
 import ErrorPageMatche from "@/components/matches/ErrorPage";
-import { useTranslations } from "next-intl";
 
 const Matches = () => {
 
@@ -84,7 +78,7 @@ const Matches = () => {
         <Skeleton />
         : error ?
           <ErrorPageMatche />
-          :
+        :
           <div className="p-10">
             <Tabs
               value={activeTab}
@@ -105,6 +99,7 @@ const Matches = () => {
                     {t("finished")}
                   </TabsTrigger>
                 </TabsList>
+                
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
                   {visibleMatches.length === 0 ? (
@@ -113,7 +108,8 @@ const Matches = () => {
                       <h2 className="text-xl font-semibold">
                         {activeTab === "LIVE"
                           ? t("noLiveMatches")
-                          : t("noMatches")}
+                          : t("noMatches")
+                        }
                       </h2>
                       <p className="text-sm text-[#6B7280] mt-2">
                         {activeTab === "LIVE"

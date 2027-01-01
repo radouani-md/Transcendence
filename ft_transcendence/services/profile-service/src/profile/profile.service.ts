@@ -165,7 +165,7 @@ export class ProfileService {
         };
     }
 
-    async getFollowers(userId: string) {
+    async getFollowers(token: string, userId: string) {
         const profile = await this.getProfile(userId);
 
         if (!profile) {
@@ -210,7 +210,7 @@ export class ProfileService {
         );
 
         // 5. Fetch users from Auth Service
-        const users = await this.fetchUsersInBatches(userIds);
+        const users = await this.fetchUsersInBatches(token ,userIds);
 
         // 6. Create lookup Map
         const usersMap = new Map(
@@ -233,7 +233,7 @@ export class ProfileService {
     }
 
 
-   async getFollowing(userId: string) {
+   async getFollowing(token: string, userId: string) {
         const profile = await this.getProfile(userId);
 
         if (!profile) {
@@ -279,7 +279,7 @@ export class ProfileService {
 
         // 5. Fetch users from Auth Service
         
-        const users = await this.fetchUsersInBatches(userIds);
+        const users = await this.fetchUsersInBatches(token,userIds);
 
         // 6. Create lookup Map
         const usersMap = new Map(
@@ -301,7 +301,7 @@ export class ProfileService {
         });
     }
 
-    private async fetchUsersInBatches(userIds: string[]) {
+    private async fetchUsersInBatches(token: string | undefined, userIds: string[]) {
         const users: {
             id: string;
             fullName: string;
@@ -317,6 +317,7 @@ export class ProfileService {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
                     },
                     body: JSON.stringify({ userIds: batch }),
                     signal: AbortSignal.timeout(5000),

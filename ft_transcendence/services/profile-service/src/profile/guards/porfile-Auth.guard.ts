@@ -25,6 +25,7 @@ interface AuthenticatedRequest extends Request {
 
 @Injectable()
 export class ProfileAuthGuard implements CanActivate {
+
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = request.headers.authorization;

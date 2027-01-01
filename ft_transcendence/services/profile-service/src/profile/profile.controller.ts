@@ -22,11 +22,11 @@ import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { UpdateBioDto } from './dto/update-bio.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
-import type { Express, Response } from 'express';
+import type { Express, Response, Request } from 'express';
 import { ParseUUIDPipe } from "@nestjs/common";
 
 
-interface AuthenticatedRequest {
+interface AuthenticatedRequest extends Request {
   user?: {
     id: string;
     username: string;
@@ -189,16 +189,17 @@ export class ProfileController {
         @Req() req: AuthenticatedRequest,
     ) {
         let UserId;
+        const token = req.headers.authorization?.split(" ")[1];
         if (friendId != null) {
             UserId = friendId; 
         } else {
             UserId = req.user?.id; 
         }
-        if (!UserId)
+        if (!UserId  || !token)
             throw new UnauthorizedException();          
 
 
-        return this.profileService.getFollowers(UserId);
+        return this.profileService.getFollowers(token,UserId);
     }
 
     @Get("/following/:userId")
@@ -208,16 +209,17 @@ export class ProfileController {
         @Req() req: AuthenticatedRequest,
     ) {
         let UserId;
+        const token = req.headers.authorization?.split(" ")[1];
         if (friendId != null) {
             UserId = friendId; 
         } else {
             UserId = req.user?.id; 
         }
-        if (!UserId)
+        if (!UserId  || !token)
             throw new UnauthorizedException();          
 
 
-        return this.profileService.getFollowing(UserId);
+        return this.profileService.getFollowing(token,UserId);
     }
 
     @Delete("follow/:userId")
