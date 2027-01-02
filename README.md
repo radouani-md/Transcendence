@@ -154,13 +154,16 @@ No mail server? Leave `SMTP_HOST=` empty. In development, the codes and reset li
 docker logs touchline-auth-hajar
 ```
 
-### 4. Create the HTTPS certificate
+### 4. HTTPS certificate
+
+Nothing to do: `make` creates a self-signed certificate in `infrastructure/nginx/ssl/` if there is none. The certificate and its private key are ignored by Git.
+
+To create a new one, delete the two files and run `make certs`, then restart nginx:
 
 ```bash
-mkdir -p infrastructure/nginx/ssl
-openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=localhost" \
-  -keyout infrastructure/nginx/ssl/server.key \
-  -out infrastructure/nginx/ssl/server.crt
+rm infrastructure/nginx/ssl/server.crt infrastructure/nginx/ssl/server.key
+make certs
+docker restart touchline-nginx
 ```
 
 ### 5. Start the project
