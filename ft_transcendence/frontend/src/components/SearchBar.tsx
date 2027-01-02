@@ -36,11 +36,7 @@ export default function SearchBar() {
 
             try {
 
-                const data = await searchUsers(
-                    accessToken,
-                    query,
-                    controller.signal
-                );
+                const data = await searchUsers(accessToken, query, controller.signal);
 
                 if (!controller.signal.aborted)
                     setUsers(data);
@@ -54,7 +50,6 @@ export default function SearchBar() {
 
                 if (!controller.signal.aborted)
                     setIsLoading(false);
-
             }
 
         }, 300);
@@ -71,7 +66,6 @@ export default function SearchBar() {
         <div className="relative w-full max-w-md">
 
             {/* Search Input */}
-
             <div className="flex items-center gap-3 bg-[#F3F4F6] rounded-full px-4 py-3">
 
                 <Search className="size-5 text-[#6B7280]" />
@@ -83,33 +77,25 @@ export default function SearchBar() {
                     onChange={(event) => setQuery(event.target.value)}
                     className="w-full bg-transparent outline-none text-sm"
                 />
-
             </div>
 
             {/* Search Results */}
-
             {query.trim().length >= 2 && accessToken && (
 
                 <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-[#E5E7EB] rounded-xl shadow-lg z-50">
 
                     {isLoading ? (
-
                         <p className="p-4 text-sm">
                             {t("searching")}
                         </p>
-
                     ) : error ? (
-
                         <p className="p-4 text-sm text-red-500">
                             {error}
                         </p>
-
                     ) : users.length === 0 ? (
-
                         <p className="p-4 text-sm text-[#6B7280]">
                             {t("noUsersFound")}
                         </p>
-
                     ) : (
 
                         users.filter((user) => user.fullName.toLocaleLowerCase() !== "administrator" && user.username.toLocaleLowerCase() !== "admin").map((user) => (

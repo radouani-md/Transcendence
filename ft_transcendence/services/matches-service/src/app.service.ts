@@ -14,7 +14,7 @@ export class AppService {
 
     const apiUrl = this.confing.getOrThrow<string>("FOOTBALL_API_URL");
 
-    const response = await fetch(`${apiUrl}/matches`,{
+    const response = await fetch(`${apiUrl}/matches?competitions=PL,PD`,{
       method: 'GET',
       headers: {
         'X-Auth-Token': apiKey, 
