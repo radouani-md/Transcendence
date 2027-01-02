@@ -9,6 +9,7 @@ import {
   // Gives the IP address of the client.
   Ip,
   BadRequestException,
+  Headers,
   // Lets us choose the success code.
   HttpCode,
 } from "@nestjs/common";
