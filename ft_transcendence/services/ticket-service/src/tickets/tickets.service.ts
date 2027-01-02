@@ -20,6 +20,8 @@ export class TicketsService {
   create(user: AuthUser, dto: CreateTicketDto) {
     if (user.role !== "CLUB") throw new ForbiddenException("Clubs only");
     if (new Date(dto.startsAt) <= new Date()) throw new BadRequestException("Date must be in the future");
+    if (dto.price > 50000)
+      throw new BadRequestException("Price too large");
     return this.prisma.ticket.create({
       data: {
         ...dto,
